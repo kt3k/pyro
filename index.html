@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>架空元素パズル</title>
+<meta name="claude:search" content="架空の元素を隣同士で合成するスマホ向けパズルゲームの試作。3種の形と1〜9の数字を持つ元素をスワイプで重ね、指定の元素を1つだけ残すか、全部消すとクリア。落下あり・なしを同じ問題で切り替えられ、ステージは自動で際限なく作られる。青い背景に白い盤面、顔のついた元素。Element merge puzzle game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#2f45dc;--deep:#2233b0;--ink:#17194a;--paper:#fff;--well:#dfe2fa;--sun:#ffc21f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:500 16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+main{max-width:440px;margin:auto;padding:10px 16px 40px;display:grid;gap:10px}
+h1{font-size:18px;font-weight:800;line-height:1.2;margin:0}
+button{font:inherit;font-weight:800;color:inherit;border:0;background:none;min-height:44px;border-radius:14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.seg{display:flex;background:var(--deep);border-radius:16px;padding:4px}
+.seg button{flex:1;padding:0 4px;border-radius:12px;font-size:15px}
+.seg [aria-pressed=true]{background:#fff;color:var(--ink)}
+#nav{display:flex;align-items:center;gap:8px}
+#nav h1{flex:1}
+#nav button{width:44px;font-size:26px;line-height:1;background:var(--deep)}
+#no{font-size:16px;min-width:76px;font-weight:800;text-align:center}
+#goal{display:flex;align-items:center;gap:14px;min-height:68px}
+#goal svg{width:64px;height:64px;flex:none}
+#goal b{display:block;font-size:20px;font-weight:800;line-height:1.25}
+#tray{background:var(--paper);border-radius:28px;padding:10px;box-shadow:0 8px 0 var(--deep);display:grid;place-items:center}
+#board{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.well,.tile{position:absolute;width:var(--s);height:var(--s);left:0;top:0}
+.well::before{content:"";position:absolute;inset:4px;border-radius:22%;background:var(--well)}
+.tile{padding:7px;border-radius:22%;transition:transform .17s ease-out,opacity .17s;touch-action:none}
+.tile svg{width:100%;height:100%;display:block;pointer-events:none}
+.tile:focus-visible{outline-color:var(--bg);outline-offset:-5px}
+.tile.sel::before,.tile.hint::before{content:"";position:absolute;inset:4px;border-radius:22%;border:4px solid var(--bg)}
+.tile.hint::before{border-style:dashed}
+.tile.gone{opacity:0;pointer-events:none}
+.tile.born svg{animation:pop .28s .1s backwards}
+.tile.no svg{animation:no .25s}
+@keyframes pop{0%{transform:scale(0)}65%{transform:scale(1.15)}}
+@keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#msg{min-height:44px;line-height:1.35;font-size:15px;margin:6px 0 0;display:grid;place-items:center;text-align:center}
+#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#tools button{background:var(--deep)}
+#won{display:flex;gap:8px}
+#won button{background:var(--sun);color:var(--ink);flex:1}
+#won #other{background:var(--deep);color:#fff}
+[hidden]{display:none!important}
+h2{font-size:17px;font-weight:800;margin:10px 0 0}
+#rules{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+#rules li{display:flex;align-items:center;gap:6px;font-weight:800}
+#rules svg{width:46px;height:46px;flex:none}
+#rules span{margin-left:auto;text-align:right;font-weight:500;font-size:15px}
+p{margin:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div id="nav"><h1>架空元素パズル</h1><button id="prev" aria-label="前の問題">‹</button><div id="no"></div><button id="next" aria-label="次の問題">›</button></div>
+  <div class="seg" id="courses" role="group" aria-label="コース"></div>
+  <div class="seg" id="modes" role="group" aria-label="落下の有無"></div>
+  <div id="goal"></div>
+  <div id="tray"><div id="board"></div></div>
+  <p id="msg" role="status"></p>
+  <div id="tools"><button id="undo">1手戻す</button><button id="reset">最初から</button><button id="hint">ヒント</button></div>
+  <div id="won" hidden><button id="go">次の問題へ</button><button id="other"></button></div>
+  <h2>合成のルール</h2>
+  <ul id="rules"></ul>
+  <p>隣り合う2つだけを合成でき、結果はスワイプした先に残ります。10以上になる合成はできません。タップで選んでから、隣をタップしても合成できます。</p>
+</main>
+<script src="logic.js"></script>
+<script>
+{
+const L = Logic, $ = id => document.getElementById(id);
+const NAMES = [
+  'ルミニウム', 'エンベリウム', 'ソラニウム', 'オーリウム', 'ヘリアジウム', 'カンデニウム', 'アストリウム', 'フレアニウム', 'フェニキウム',
+  'スピニウム', 'ラメンチウム', 'ルベリウム', 'コルニウム', 'ガルニウム', 'ヴェスピウム', 'クリムゾニウム', 'ドラコニウム', 'ティタノイウム',
+  'モスニウム', 'ノクチウム', 'マリニウム', 'ヴェルジウム', 'アビシウム', 'シレニウム', 'グラシウム', 'レヴィアウム', 'オケアニウム'];
+const SHAPES = ['丸', '三角', '四角'], COURSE = { basic: '基本', easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい' };
+const MODE = ['落下なし', '落下あり'];
+const label = v => `${SHAPES[L.fam(v)]}の${L.num(v)}`;
+
+function sprite(v) {
+  const f = L.fam(v), n = L.num(v), [c, d] = [['#ffc21f', '#f09a00'], ['#ff7a7a', '#e64a5c'], ['#2fd0b5', '#0fa38f']][f];
+  const shape = [
+    a => `<circle cx="50" cy="50" r="44" ${a}/>`,
+    a => `<path d="M50 14 90 84H10Z" stroke-width="14" stroke-linejoin="round" ${a}/>`,
+    a => `<rect x="8" y="8" width="84" height="84" rx="17" ${a}/>`][f];
+  const ey = [32, 40, 30][f], ex = f === 1 ? 9 : 13, ty = [78, 82, 78][f], fs = f === 1 ? 38 : 44;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${shape(`fill="${d}" stroke="${d}"`)}<g transform="translate(0 -5) scale(1 .98)">${shape(`fill="${c}" stroke="${c}"`)}</g>
+<g fill="#17194a"><circle cx="${50 - ex}" cy="${ey}" r="4.5"/><circle cx="${50 + ex}" cy="${ey}" r="4.5"/><text x="50" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="800">${n}</text></g>
+<g fill="#fff"><circle cx="${51.5 - ex}" cy="${ey - 1.5}" r="1.6"/><circle cx="${51.5 + ex}" cy="${ey - 1.5}" r="1.6"/></g></svg>`;
+}
+
+// 保存。moves を持っておき、再読み込みしても途中から続けられる
+const KEY = 'fictional-elements-1';
+let S = { course: 'basic', fall: 0, at: { basic: 1, easy: 1, normal: 1, hard: 1 }, done: {}, moves: [] };
+try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+let st, w, h, size, uid = 0, hist, sel = -1, won = false;
+const els = new Map();
+const pieces = () => hist[hist.length - 1];               // [{id, v} | null]
+const cells = () => pieces().map(p => p ? p.v : 0);
+const pos = i => `translate(${i % w * size}px,${Math.floor(i / w) * size}px)`;
+const say = t => { $('msg').textContent = t; };
+const doneKey = m => `${S.course}-${S.at[S.course]}-${m}`;
+
+// 1手進めた盤面を作る。生まれた元素は born に合成地点を持つ
+function step(ps, i, j) {
+  const r = L.merge(ps[i].v, ps[j].v), t = ps.slice();
+  t[i] = null; t[j] = r ? { id: ++uid, v: r, born: j } : null;
+  return S.fall ? L.fallMap(t.map(p => p ? p.v : 0), w).map(k => k < 0 ? null : t[k]) : t;
+}
+
+function load(keep) {
+  st = L.stage(S.course, S.at[S.course]);
+  w = st.w; h = st.cells.length / w;
+  hist = [st.cells.map(v => v ? { id: ++uid, v } : null)];
+  if (!keep) S.moves = [];
+  for (const [i, j] of S.moves) {
+    if (!L.play(cells(), i, j, w, S.fall)) { S.moves = []; hist.length = 1; break; }
+    hist.push(step(pieces(), i, j));
+  }
+  els.clear(); $('board').innerHTML = '';
+  $('goal').innerHTML = st.goal
+    ? `${sprite(st.goal)}<div>お題<b>${label(st.goal)}を1つだけ残す</b>${NAMES[st.goal - 1]}</div>`
+    : '<div>お題<b>全部消す</b>盤面に何も残さない</div>';
+  layout(); say(st.tip || ''); update();
+  scrollTo(0, 0);
+}
+
+function layout() {
+  size = Math.min(124, Math.floor(($('tray').clientWidth - 20) / Math.max(w, 3)),
+    Math.max(76, Math.floor((innerHeight - 410) / h)));    // 操作ボタンまで1画面に収める
+  const b = $('board');
+  b.style.cssText = `width:${w * size}px;height:${h * size}px;--s:${size}px`;
+  b.querySelectorAll('.well').forEach(e => e.remove());
+  b.insertAdjacentHTML('afterbegin', st.cells.map((_, i) => `<div class="well" style="transform:${pos(i)}"></div>`).join(''));
+  draw();
+}
+
+function draw() {
+  const live = new Set();
+  pieces().forEach((p, i) => {
+    if (!p) return;
+    live.add(p.id);
+    let e = els.get(p.id);
+    if (!e) {
+      e = document.createElement('button');
+      e.className = 'tile' + (p.born === undefined ? '' : ' born');
+      e.innerHTML = sprite(p.v);
+      e.setAttribute('aria-label', `${label(p.v)} ${NAMES[p.v - 1]}`);
+      e.style.transform = pos(p.born ?? i);
+      $('board').append(e); els.set(p.id, e);
+      e.offsetWidth;                                       // 合成地点に置いてから落とす
+    }
+    e.dataset.i = i;
+    e.style.transform = pos(i);
+    e.classList.toggle('sel', i === sel);
+    e.classList.remove('hint');
+  });
+  for (const [id, e] of els) if (!live.has(id)) {
+    els.delete(id); e.classList.add('gone'); e.disabled = true; setTimeout(() => e.remove(), 200);
+  }
+}
+
+function update() {
+  const c = S.course, no = S.at[c];
+  won = L.isClear(cells(), st.goal);
+  if (won) S.done[doneKey(S.fall)] = 1;
+  save();
+  $('courses').innerHTML = L.COURSES.map(k => `<button id="c-${k}" aria-pressed="${k === c}">${COURSE[k]}</button>`).join('');
+  $('modes').innerHTML = MODE.map((t, m) => `<button id="m-${m}" aria-pressed="${m === S.fall}">${t}${S.done[doneKey(m)] ? ' ✓' : ''}</button>`).join('');
+  $('no').textContent = c === 'basic' ? `第${no}問 / ${L.BASIC_COUNT}` : `第${no}問`;
+  $('prev').disabled = no === 1;
+  $('next').disabled = c === 'basic' && no === L.BASIC_COUNT;
+  $('undo').disabled = $('reset').disabled = hist.length === 1;
+  $('tools').hidden = won; $('won').hidden = !won;
+  $('go').textContent = $('next').disabled ? '無限ステージへ' : '次の問題へ';
+  $('other').textContent = `${MODE[1 - S.fall]}で解く`;
+  $('other').hidden = !!S.done[doneKey(1 - S.fall)];
+  if (won) say(`クリア！ ${hist.length - 1}手で完成。`);
+  else if (!L.moves(cells(), w).length) say('もう合成できる組がない。1手戻してみよう。');
+}
+
+function refuse(i, text) {
+  const e = els.get(pieces()[i].id);
+  e.classList.remove('no'); e.offsetWidth; e.classList.add('no');
+  say(text);
+}
+
+function tryMerge(i, j) {
+  if (won) return;
+  const ps = pieces();
+  sel = -1;
+  if (j < 0 || !ps[j] || !L.adjacent(i, j, w)) { draw(); return refuse(i, 'そこには合成できる元素がない。'); }
+  const r = L.merge(ps[i].v, ps[j].v);
+  if (r < 0) { draw(); return refuse(i, '足すと10以上になるので合成できない。'); }
+  const e = els.get(ps[i].id);
+  e.style.zIndex = 2; e.style.transform = pos(j);
+  hist.push(step(ps, i, j)); S.moves.push([i, j]);
+  say(r ? `${NAMES[r - 1]}ができた。` : '対消滅した。');
+  draw(); update();
+}
+
+// スワイプ、タップ2回、矢印キーのどれでも操作できる
+let drag = null, swiped = false;
+const dir = (i, dx, dy) => {
+  const x = i % w + dx, y = Math.floor(i / w) + dy;
+  return x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x;
+};
+const board = $('board');
+board.addEventListener('pointerdown', e => {
+  const t = e.target.closest('.tile:not(.gone)');
+  swiped = false;
+  drag = t && { i: +t.dataset.i, x: e.clientX, y: e.clientY, id: e.pointerId };
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.hypot(dx, dy) < size * .3) return;
+  const { i } = drag; drag = null; swiped = true;
+  tryMerge(i, Math.abs(dx) > Math.abs(dy) ? dir(i, Math.sign(dx), 0) : dir(i, 0, Math.sign(dy)));
+});
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { drag = null; });
+board.addEventListener('click', e => {
+  const t = e.target.closest('.tile:not(.gone)');
+  if (swiped) { swiped = false; return; }
+  if (!t || won) return;
+  const i = +t.dataset.i;
+  if (sel >= 0 && sel !== i && L.adjacent(sel, i, w)) return tryMerge(sel, i);
+  sel = sel === i ? -1 : i; draw();
+});
+board.addEventListener('keydown', e => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  const t = e.target.closest('.tile');
+  if (!d || !t) return;
+  e.preventDefault();
+  const j = dir(+t.dataset.i, ...d);
+  tryMerge(+t.dataset.i, j);
+  if (!board.contains(document.activeElement) || document.activeElement.disabled) (board.querySelector(`.born:not(.gone)[data-i="${j}"]`) || board.querySelector('.tile:not(.gone)'))?.focus();
+});
+
+$('undo').onclick = () => { hist.pop(); S.moves.pop(); sel = -1; say(''); draw(); update(); };
+$('reset').onclick = () => { hist.length = 1; S.moves = []; sel = -1; say(st.tip || ''); draw(); update(); };
+$('hint').onclick = () => {
+  const path = L.solve(cells(), w, S.fall, st.goal);
+  sel = -1; draw();
+  if (!path) return say('この先にクリアはない。1手戻してみよう。');
+  const [i, j] = path[0], ps = pieces();
+  for (const k of [i, j]) els.get(ps[k].id).classList.add('hint');
+  say(`${label(ps[i].v)}を${j === i - 1 ? '左' : j === i + 1 ? '右' : j < i ? '上' : '下'}へ。`);
+};
+const move = d => { S.at[S.course] += d; sel = -1; load(); };
+$('prev').onclick = () => move(-1);
+$('next').onclick = () => move(1);
+$('go').onclick = () => { if ($('next').disabled) { S.course = 'normal'; sel = -1; load(); } else move(1); };
+const setMode = m => { if (m !== S.fall) { S.fall = m; sel = -1; load(); } };
+$('other').onclick = () => setMode(1 - S.fall);
+$('modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(+b.id.slice(2)); };
+$('courses').onclick = e => { const b = e.target.closest('button'); if (b && b.id.slice(2) !== S.course) { S.course = b.id.slice(2); sel = -1; load(); } };
+
+$('rules').innerHTML = [
+  [L.el(0, 3), L.el(0, 2), '同じ形は足し算'],
+  [L.el(0, 5), L.el(1, 2), '違う形は引き算、<br>残りの形になる'],
+  [L.el(0, 2), L.el(1, 2), '違う形で同じ数字は<br>両方消える'],
+].map(([a, b, t]) => { const r = L.merge(a, b); return `<li>${sprite(a)}＋${sprite(b)}＝${r ? sprite(r) : 'なし'}<span>${t}</span></li>`; }).join('');
+
+const ro = new ResizeObserver(() => { if (st) layout(); });
+load(true);
+ro.observe($('tray'));
+}
+</script>
+</body>
+</html>

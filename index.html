@@ -111,27 +111,27 @@ p{margin:0}
 </head>
 <body>
 <svg id="slab" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="shade" r=".75"><stop offset=".45" stop-opacity="0"/><stop offset="1" stop-opacity=".45"/></radialGradient></defs><g fill="none" stroke="#1c1a20" stroke-width="3"><path d="M0 150H400M0 560H400M130 0V150M290 0V150M60 150V560M350 150V560M190 560V800M330 560V800"/><path d="M130 60l-24 22 6 20-18 14M350 430l-16 14 4 22-12 10M190 650l22 16-4 18" stroke-width="1.5"/></g><path fill="url(#shade)" d="M0 0h400v800H0Z"/></svg>
-<main>
+<main class="js-screens">
   <section id="map">
-    <header id="top"><h1>Pyro</h1><span id="count"></span></header>
-    <div id="road"></div>
-    <div id="foot"><button id="resume"></button></div>
+    <header id="top"><h1>Pyro</h1><span id="count" class="js-count"></span></header>
+    <div id="road" class="js-road"></div>
+    <div id="foot"><button id="resume" class="js-resume"></button></div>
   </section>
   <section id="play" hidden>
-  <div id="nav"><button id="back">‹ 地図</button><span id="no"></span></div>
-  <div id="goal"></div>
-  <div id="circle"><svg id="ring" viewBox="-100 -100 200 200" aria-hidden="true"></svg><div id="board"></div><div id="fx" aria-hidden="true"></div></div>
-  <p id="msg" role="status"></p>
-  <div id="tools"><button id="reset">最初から</button><button id="hint">ヒント</button></div>
+  <div id="nav" class="js-nav"><button id="back">‹ 地図</button><span id="no"></span></div>
+  <div id="goal" class="js-goal"></div>
+  <div id="circle" class="js-circle"><svg id="ring" viewBox="-100 -100 200 200" aria-hidden="true"></svg><div id="board"></div><div id="fx" aria-hidden="true"></div></div>
+  <p id="msg" class="js-message" role="status"></p>
+  <div id="tools" class="js-tools"><button id="reset">最初から</button><button id="hint">ヒント</button></div>
   <section id="book">
   <h2>合成のルール</h2>
-  <ul id="rules"></ul>
+  <ul id="rules" class="js-rules"></ul>
   <p>隣り合う2つだけを合成でき、結果はスワイプした先に残ります。下が空くと、上の元素は落ちます。10以上になる合成はできません。タップで選んでから、隣をタップしても合成できます。</p>
   </section>
   </section>
 </main>
 <div id="iris" hidden></div><div id="title" aria-hidden="true"></div>
-<div id="veil" hidden><span>タップでとばす</span></div>
+<div id="veil" class="js-veil" hidden><span>タップでとばす</span></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

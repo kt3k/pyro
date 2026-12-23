@@ -1,0 +1,166 @@
+// 錬成陣と盤面。元素を動かして合成する
+import type { Context } from '@kt3k/cell';
+import { pointer } from '../dom.ts';
+import { COLOR, NAMES, label, sprite } from '../elements.ts';
+import { game, hinted, merge, message, values } from '../game.ts';
+import * as L from '../logic.ts';
+import { showing } from '../show.ts';
+
+// 外周の輪。done の弧が、クリアまでの進み具合だけ光る
+const A = 8, H = A * Math.sqrt(3);                        // 陣の中を埋める六芒星の網目
+const RING = `<defs><pattern id="stars" width="${2 * A}" height="${2 * H}" patternUnits="userSpaceOnUse" patternTransform="translate(${-1.5 * A} ${-H / 2})"><path d="M0 0H${2 * A}M0 ${H}H${2 * A}M0 ${2 * H}H${2 * A}M0 0L${2 * A} ${2 * H}M${A} 0L${-A} ${2 * H}M${3 * A} 0L${A} ${2 * H}" stroke-width=".7" opacity=".42"/></pattern></defs><circle r="91" fill="url(#stars)" stroke="none"/><circle r="91"/><circle r="98"/>${Array.from({ length: 48 }, (_, i) => `<path d="M0 -91V${i % 4 ? -94 : -98}" transform="rotate(${i * 7.5})"/>`).join('')}<circle id="done" r="98" pathLength="100" stroke-dasharray="101 100" transform="rotate(-90)"/>`;
+
+const ARROWS: Record<string, [number, number] | undefined> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+const tileAt = (e: Event) => (e.target as Element).closest<HTMLElement>('.tile:not(.gone)');
+
+export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
+  const ring = query('#ring')!, board = query('#board')!;
+  ring.innerHTML = RING;
+  const done = query('#done')!;
+  const els = new Map<number, HTMLButtonElement>();
+  let w = 0, h = 0, size = 0, run = 0, sel = -1;
+  const pos = (i: number) => `translate(${i % w * size}px,${Math.floor(i / w) * size}px)`;
+
+  function layout() {
+    const side = Math.min(el.parentElement!.clientWidth, Math.max(270, innerHeight - 280));   // 操作ボタンまで1画面に収める
+    size = Math.floor(side * (Math.max(w, h) > 2 ? .3 : .34));
+    el.style.cssText = `width:${side}px;height:${side}px`;
+    board.style.cssText = `width:${w * size}px;height:${h * size}px;--s:${size}px`;
+    board.querySelectorAll('.well,.way').forEach(e => e.remove());
+    const { cells } = game.get()!.stage;
+    // 隣り合う円をつなぐ線。合成と落下はこの線の上で起きる
+    const way = (i: number, j: number, turn: number) => `<div class="way" data-w="${i}-${j}" style="width:${size * .2}px;transform:translate(${(i % w + (turn ? .5 : .9)) * size}px,${(Math.floor(i / w) + (turn ? .9 : .5)) * size}px) rotate(${turn}deg)"></div>`;
+    board.insertAdjacentHTML('afterbegin', cells.map((_, i) =>
+      `<div class="well" style="transform:${pos(i)}"></div>` + (i % w < w - 1 ? way(i, i + 1, 0) : '') + (i + w < cells.length ? way(i, i + w, 90) : '')).join(''));
+    draw();
+  }
+
+  function light(i: number, j: number, v: number, delay = 0) {
+    const e = board.querySelector<HTMLElement>(`[data-w="${Math.min(i, j)}-${Math.max(i, j)}"]`)!;
+    e.classList.remove('lit'); e.offsetWidth;
+    e.style.setProperty('--c', COLOR[L.fam(v)]); e.style.setProperty('--d', delay + 's');
+    e.classList.add('lit');
+  }
+
+  function draw() {
+    const live = new Set<number>();
+    game.get()!.board.forEach((p, i) => {
+      if (!p) return;
+      live.add(p.id);
+      let e = els.get(p.id);
+      if (!e) {
+        e = document.createElement('button');
+        e.className = 'tile' + (p.born === undefined ? '' : ' born');
+        e.innerHTML = sprite(p.v);
+        e.setAttribute('aria-label', `${label(p.v)} ${NAMES[p.v - 1]}`);
+        e.style.transform = pos(p.born ?? i);
+        board.append(e); els.set(p.id, e);
+        e.offsetWidth;                                       // 合成地点に置いてから落とす
+      }
+      // 合成が済んでから、光る線を伝って落ちる
+      const from = +(e.dataset.i ?? p.born ?? i);
+      e.style.transitionDelay = from === i ? '' : '.24s';
+      for (let k = from; k < i; k += w) light(k, k + w, p.v, .2);
+      e.dataset.i = String(i);
+      e.style.transform = pos(i);
+      e.classList.toggle('sel', i === sel);
+      e.classList.remove('hint');
+    });
+    for (const [id, e] of els) if (!live.has(id)) {
+      els.delete(id); e.classList.add('gone'); e.disabled = true; setTimeout(() => e.remove(), 300);
+    }
+  }
+
+  function refuse(i: number, text: string) {
+    const e = els.get(game.get()!.board[i]!.id)!;
+    e.classList.remove('no'); e.offsetWidth; e.classList.add('no');
+    message.update(text);
+  }
+
+  function tryMerge(i: number, j: number) {
+    const { board: ps, won } = game.get()!, a = ps[i]!, b = ps[j];
+    if (won) return;
+    sel = -1;
+    if (j < 0 || !b || !L.adjacent(i, j, w)) { draw(); return refuse(i, 'そこには合成できる元素がない。'); }
+    const r = L.merge(a.v, b.v);
+    if (r < 0) { draw(); return refuse(i, '足すと10以上になるので合成できない。'); }
+    const e = els.get(a.id)!;
+    e.style.zIndex = '3'; e.style.transitionDelay = '0s,.14s'; e.style.transform = pos(j);
+    light(i, j, a.v);
+    const burst = document.createElement('div');
+    burst.className = 'burst'; burst.style.transform = pos(j);
+    burst.style.setProperty('--c', r ? COLOR[L.fam(r)] : '#e9e2ff');
+    board.append(burst); setTimeout(() => burst.remove(), 700);
+    merge(i, j);                                             // 盤面が変わり、下の subscribe から描き直される
+  }
+
+  // スワイプ、タップ2回、矢印キーのどれでも操作できる
+  let drag: { i: number; x: number; y: number; id: number } | null = null, swiped = false;
+  const dir = (i: number, dx: number, dy: number) => {
+    const x = i % w + dx, y = Math.floor(i / w) + dy;
+    return x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x;
+  };
+  on('pointerdown', pointer(e => {
+    const t = tileAt(e);
+    swiped = false;
+    drag = t && { i: +t.dataset.i!, x: e.clientX, y: e.clientY, id: e.pointerId };
+  }));
+  const follow = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.hypot(dx, dy) < size * .3) return;
+    const { i } = drag; drag = null; swiped = true;
+    tryMerge(i, Math.abs(dx) > Math.abs(dy) ? dir(i, Math.sign(dx), 0) : dir(i, 0, Math.sign(dy)));
+  };
+  const release = () => { drag = null; };
+  // 指が部品の外へ出ても追えるように window で受ける
+  addEventListener('pointermove', follow);
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, release);
+  onUnmount(() => {
+    removeEventListener('pointermove', follow);
+    for (const n of ['pointerup', 'pointercancel']) removeEventListener(n, release);
+  });
+  on('click', e => {
+    const t = tileAt(e);
+    if (swiped) { swiped = false; return; }
+    if (!t || game.get()!.won) return;
+    const i = +t.dataset.i!;
+    if (sel >= 0 && sel !== i && L.adjacent(sel, i, w)) return tryMerge(sel, i);
+    sel = sel === i ? -1 : i; draw();
+  });
+  on('keydown', e => {
+    const d = ARROWS[e.key];
+    const t = (e.target as Element).closest<HTMLElement>('.tile');
+    if (!d || !t) return;
+    e.preventDefault();
+    const i = +t.dataset.i!, j = dir(i, ...d);
+    tryMerge(i, j);
+    const active = document.activeElement;
+    if (!board.contains(active) || (active as HTMLButtonElement).disabled) (board.querySelector<HTMLElement>(`.born:not(.gone)[data-i="${j}"]`) || board.querySelector<HTMLElement>('.tile:not(.gone)'))?.focus();
+  });
+
+
+  subscribe(game, g => {
+    if (!g) return;
+    if (g.run !== run) {
+      run = g.run; sel = -1;
+      w = g.stage.w; h = g.stage.cells.length / w;
+      els.clear(); board.innerHTML = '';
+      layout();
+      scrollTo(0, 0);
+    } else draw();
+    const all = g.stage.cells.filter(Boolean).length, left = values(g.board).filter(Boolean).length, end = g.stage.goal ? 1 : 0;
+    done.style.strokeDashoffset = String(100 - 100 * (all - left) / (all - end));
+    done.style.opacity = left < all ? '1' : '0';
+    el.classList.toggle('clear', g.won);
+  });
+  subscribe(hinted, move => {
+    if (!game.get()) return;
+    sel = -1; draw();
+    for (const k of move ?? []) els.get(game.get()!.board[k]!.id)!.classList.add('hint');
+  });
+
+  const resize = new ResizeObserver(() => { if (game.get() && !showing.get() && el.offsetParent) layout(); });
+  resize.observe(document.querySelector('main')!);
+  onUnmount(() => resize.disconnect());
+}

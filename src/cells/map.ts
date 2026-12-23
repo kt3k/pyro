@@ -1,0 +1,45 @@
+// 地図。下から上へ登る一本道で、クリアすると次の円が開く
+import type { Context } from '@kt3k/cell';
+import { pick } from '../nav.ts';
+import { frontier, isDone } from '../progress.ts';
+import { road, shape } from '../road.ts';
+import { showing } from '../show.ts';
+import { prepare } from '../stages.ts';
+import * as World from '../world.ts';
+
+const LOCK = '<svg class="lock" viewBox="0 0 20 24" aria-hidden="true"><path class="bow" d="M5 12V7a5 5 0 0 1 10 0v5"/><rect x="1" y="11" width="18" height="12" rx="2.5"/><circle class="hole" cx="10" cy="17" r="2"/></svg>';
+
+export function Road({ el, on, onUnmount, subscribe }: Context) {
+  let W = 0;                                               // 描いたときの幅
+  on('click', '.node', e => pick(+(e.target as Element).closest<HTMLElement>('.node')!.dataset.n!));
+  subscribe(road, r => {
+    if (!r) return;
+    const { now } = r;
+    W = el.clientWidth;
+    const { places, last, tall, x, y, path } = shape(W, now);
+    let html = Array.from({ length: places }, (_, k) => World.place(k, tall - (k + 1) * World.HEIGHT)).join('') + '<p id="more">この先も道は続く</p>';
+    html += `<svg viewBox="0 0 ${W} ${tall}" aria-hidden="true"><path d="${path(last)}"/><path id="trail" d="${path(last)}"/><path id="lit" d="${path(now)}"/></svg>`;
+    for (let n = 1; n <= last; n++) {
+      const open = n === now || isDone(n);
+      html += `<button class="node${n === now ? ' now' : isDone(n) ? ' clear' : ''}" data-n="${n}" style="left:${x(n)}px;top:${y(n)}px" aria-label="第${n}問${n !== now && isDone(n) ? '、クリア済み' : open ? '' : '、まだ開いていない'}"${open ? '' : ' disabled'}>${n}${open ? '' : LOCK}</button>`;
+    }
+    el.style.height = tall + 'px';
+    el.innerHTML = html;
+    prepare(now);
+  });
+
+  const resize = new ResizeObserver(() => {
+    if (!showing.get() && el.offsetParent && el.clientWidth !== W) road.update({ now: frontier() });
+  });
+  resize.observe(document.querySelector('main')!);
+  onUnmount(() => resize.disconnect());
+}
+
+export function Count({ el, subscribe }: Context) {
+  subscribe(road, () => { el.textContent = `${frontier() - 1}問クリア`; });
+}
+
+export function Resume({ el, on, subscribe }: Context) {
+  on('click', () => pick(frontier()));
+  subscribe(road, r => { if (r) el.textContent = `第${r.now}問に挑む`; });
+}

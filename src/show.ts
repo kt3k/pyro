@@ -1,11 +1,13 @@
 // クリアから次の問題までの演出。タップすると今の場面をとばす
-import { h, size, st, w } from './board.ts';
+import { Signal } from '@kt3k/cell';
 import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
 import * as L from './logic.ts';
-import { drawMap, look, node, road } from './map.ts';
-import { S } from './progress.ts';
+import { game, type cleared } from './game.ts';
+import { look, node, road, shape } from './road.ts';
 
+export const screen = new Signal<'map' | 'play'>('map');
+export const showing = new Signal(false);                   // 演出の途中か
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let showId = 0, skipping = false, veilAt = 0;
 const running = new Set<Animation>(), waits = new Set<() => void>();
@@ -20,31 +22,30 @@ function act(e: Element, frames: Keyframe[] | PropertyIndexedKeyframes, duration
   if (skipping || calm) a.finish();
   return a.finished.catch(() => {});
 }
-function skip() {
+export function skip() {
   if (performance.now() - veilAt < 350) return;            // 最後の一手の勢いで押したぶんは無視
   skipping = true;
   for (const a of running) a.finish();
   for (const end of [...waits]) end();
 }
-$('veil').onclick = skip;
-addEventListener('keydown', e => { if (!$('veil').hidden && ['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); skip(); } });
 export function stopShow() {
   showId++; skipping = false;
   for (const a of running) a.cancel();
   running.clear();
   for (const end of [...waits]) end();
-  $('veil').hidden = $('iris').hidden = true;
+  showing.update(false);
+  $('iris').hidden = true;
   $('fx').innerHTML = '';
   $('map').classList.remove('busy');
 }
-const scene = () => { skipping = false; veilAt = performance.now(); $('veil').hidden = false; };
+const scene = () => { skipping = false; veilAt = performance.now(); showing.update(true); };
 
 export interface Next {
   enter(n: number): void;       // 次の問題を始める
   rest(n: number): void;        // 地図へ戻って止まる
 }
-export async function celebrate(opens: boolean, { enter, rest }: Next) {
-  const id = ++showId, n = S.n, goal = st.goal, live = () => id === showId;
+export async function celebrate({ no: n, goal, opens }: NonNullable<ReturnType<typeof cleared.get>>, { enter, rest }: Next) {
+  const id = ++showId, live = () => id === showId;
   scene();
   await wait(620);                                         // 最後の合成と落下が終わるまで
   if (!live()) return;
@@ -60,6 +61,7 @@ export async function celebrate(opens: boolean, { enter, rest }: Next) {
 // 1. 残った印が陣の中央で輝く
 async function sceneClear(goal: number) {
   const c = goal ? COLOR[L.fam(goal)] : '#e9e2ff', side = $('circle').clientWidth, fx = $('fx');
+  const { w, cells } = game.get()!.stage, h = cells.length / w, size = $('board').clientWidth / w;
   fx.style.setProperty('--c', c);
   fx.innerHTML = '<div class="wave"></div>'.repeat(3) + '<div class="spark"></div>'.repeat(22) + `<div id="banner">${goal ? '錬成成功' : '完全消滅'}</div>`;
   for (const e of $('board').querySelectorAll('.well,.way')) act(e, { opacity: [1, .12] }, 500);
@@ -82,10 +84,10 @@ async function sceneClear(goal: number) {
 async function sceneRoad(n: number, goal: number, live: () => boolean) {
   await act($('play'), { opacity: [1, 0] }, 260);
   if (!live()) return;
-  $('play').hidden = true; $('map').hidden = false;
+  screen.update('map');
   $('map').classList.add('busy');
-  drawMap(n);
-  const { x, y, step } = road!, from = node(n)!, to = node(n + 1)!, flash = (k: number) => {
+  road.update({ now: n });
+  const { x, y, step } = shape($('road').clientWidth, n), from = node(n)!, to = node(n + 1)!, flash = (k: number) => {
     const e = document.createElement('div');
     e.className = 'flash'; e.style.left = x(k) + 'px'; e.style.top = y(k) + 'px';
     $('road').append(e);

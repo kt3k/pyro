@@ -1,0 +1,30 @@
+import { load } from './game.ts';
+import { S, frontier, isDone, isOpen, save } from './progress.ts';
+import { look, node, road } from './road.ts';
+import { celebrate, screen, stopShow } from './show.ts';
+
+let focus = 0, quietUntil = 0;                             // 地図で見せる問題、地図のタップを無視する期限
+
+// 画面の切り替え。端末の「戻る」でも地図へ帰れるように、URL の # を使う
+export function show() {
+  stopShow();
+  const play = location.hash === '#play';
+  screen.update(play ? 'play' : 'map');
+  if (play) {
+    if (isDone(S.n)) S.moves = [];                         // 解き終えた盤面には戻らない
+    load(true);
+  } else { road.update({ now: frontier() }); look(node(focus) || node(frontier())!); focus = 0; }
+}
+function enter(n: number) {
+  if (!isOpen(n)) return;
+  if (n !== S.n || isDone(n)) S.moves = [];                // 解きかけの問題だけ続きから
+  S.n = n; save();
+  if (location.hash === '#play') show(); else location.hash = 'play';
+}
+export const pick = (n: number) => { if (performance.now() > quietUntil) enter(n); };   // 演出をとばす連打で、地図の問題に入らないように
+
+// クリアしたら演出を見せて、次の問題へ進む。解き直しのときは地図で止まる
+export const advance = (c: Parameters<typeof celebrate>[0]) => celebrate(c, {
+  enter,
+  rest(n) { focus = n; quietUntil = performance.now() + 700; history.back(); },
+});

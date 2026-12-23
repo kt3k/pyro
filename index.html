@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pyro</title>
-<meta name="claude:search" content="Pyro は、架空の元素を隣同士で合成するスマホ向けパズルゲームの試作。3種の形と1〜9の数字を持つ元素をスワイプで重ね、指定の元素を1つだけ残すか、全部消すとクリア。合成すると上の元素が落ちてくる。地図の一本道からステージを選び、クリアすると次が開く。ステージは際限なく続く。暗い石板に刻まれた錬成陣が盤面で、合成すると円をつなぐ線が光り、丸・三角・四角の印が線を伝って重なる。Element merge puzzle game, medieval alchemy, transmutation circle.">
+<meta name="claude:search" content="Pyro は、架空の元素を隣同士で合成するスマホ向けパズルゲームの試作。3種の形と1〜9の数字を持つ元素をスワイプで重ね、指定の元素を1つだけ残すか、全部消すとクリア。合成すると上の元素が落ちてくる。深海・茸の森・水晶の洞・火の山・雲の上・星の海と登っていく絵地図からステージを選び、クリアすると次が開く。ステージは際限なく続く。暗い石板に刻まれた錬成陣が盤面で、合成すると円をつなぐ線が光り、丸・三角・四角の印が線を伝って重なる。Element merge puzzle game, medieval alchemy, transmutation circle.">
 <meta name="theme-color" content="#1f1c24">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Kaisei+Tokumin:wght@500;800&family=Pirata+One&display=swap">
@@ -23,27 +23,37 @@ button:disabled{color:#85808a;cursor:default}
 #nav button,#tools button{background:var(--dark);border:1px solid var(--line)}
 #nav button{padding:0 16px 0 12px}
 #no{font-size:20px;font-weight:800}
-#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;margin:-10px -16px 0;padding:10px 16px 14px;background:linear-gradient(var(--slab) 75%,#26232b00)}
-#road{position:relative}
-#road>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round}
-#road>svg path{stroke:#6f6349;stroke-width:3}
-#road>svg #lit,#road>svg #step{stroke:var(--lit);stroke-width:4}
-.lock{position:absolute;left:50%;bottom:-9px;width:18px;height:22px;margin-left:-9px;overflow:visible;fill:#8b8590;stroke:var(--slab);stroke-width:1.5}
-.lock .bow{fill:none;stroke:#8b8590;stroke-width:3;transform-origin:15px 11px}
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;margin:-10px -16px 0;padding:10px 16px 22px;background:linear-gradient(#120f18e6,#120f1899 60%,#120f1800)}
+#map{gap:0}
+#road{position:relative;margin:-66px -16px 0;overflow:hidden}
+.place{position:absolute;left:0;right:0;overflow:hidden;content-visibility:auto}
+.place>svg:first-child{position:absolute;inset:0;width:100%;height:100%}
+.alive{position:absolute;pointer-events:none;overflow:visible}
+.bob{animation:bob 5s ease-in-out infinite alternate}
+.drift{animation:drift 7s ease-in-out infinite alternate}
+.slow{animation-duration:10s}
+@keyframes bob{from{transform:translateY(9px) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
+@keyframes drift{from{transform:translate(-14px,5px) rotate(-2deg)}to{transform:translate(14px,-6px) rotate(3deg)}}
+#road>svg{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round}
+#road>svg path{stroke:#1a1420;stroke-opacity:.5;stroke-width:15}
+#road>svg #trail{stroke:#f3dfae;stroke-opacity:.75;stroke-width:5;stroke-dasharray:.1 13}
+#road>svg #lit,#road>svg #step{stroke:var(--lit);stroke-opacity:1;stroke-width:7}
+.lock{position:absolute;left:50%;bottom:-9px;width:18px;height:22px;margin-left:-9px;overflow:visible;fill:#c9b98f;stroke:#1a1420;stroke-width:1.5}
+.lock .bow{fill:none;stroke:#c9b98f;stroke-width:3;transform-origin:15px 11px}
 .lock .hole{fill:var(--dark);stroke:none}
 #walker{position:absolute;left:0;top:0;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--dark);border:2px solid var(--lit);box-shadow:0 0 18px 4px #ffe39a88;padding:4px;z-index:3;display:grid;place-items:center}
 #walker svg{width:100%;height:100%}
 .flash{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;border:4px solid var(--lit);pointer-events:none;opacity:0}
-.node{position:absolute;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--dark);border:2px solid var(--line);font:700 28px/1 "Grenze Gotisch",serif;padding:0 0 3px}
+.node{box-shadow:0 3px 0 #0006;position:absolute;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--dark);border:2px solid var(--line);font:700 28px/1 "Grenze Gotisch",serif;padding:0 0 3px}
 .node::before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid currentColor;opacity:.5}
-.node:disabled{color:#8b8590}
+.node:disabled{color:#aaa3b0}
 .node:disabled::before{opacity:.25}
 .node.clear{border-color:var(--lit);color:var(--lit);background:#3a301c}
 .node.now{width:78px;height:78px;margin:-39px;font-size:36px;border:3px solid var(--lit);color:#1b1408;background:#e2bd66}
 .node.now::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--lit);animation:call 1.8s ease-out infinite}
 @keyframes call{to{transform:scale(1.5);opacity:0}}
-#more{text-align:center;font-size:14px;color:#a9a0a8}
-#foot{position:sticky;bottom:0;z-index:5;margin:0 -16px -40px;padding:18px 16px 16px;background:linear-gradient(#26232b00,var(--slab) 30%);display:grid}
+#more{position:absolute;left:0;right:0;top:90px;z-index:2;width:max-content;margin:auto;padding:3px 16px;border-radius:20px;background:#120f18cc;font-size:14px}
+#foot{position:sticky;bottom:0;z-index:5;margin:0 -16px -40px;padding:18px 16px 16px;background:linear-gradient(#120f1800,#120f18cc 45%);display:grid}
 #foot button{background:#b8954f;color:#1b1408;min-height:54px;font-size:18px}
 #goal{display:flex;align-items:center;justify-content:center;gap:12px;min-height:66px;font-size:14px;line-height:1.35}
 #goal svg{width:62px;height:62px;flex:none}
@@ -104,7 +114,6 @@ p{margin:0}
 <main>
   <section id="map">
     <header id="top"><h1>Pyro</h1><span id="count"></span></header>
-    <p id="more">この先も道は続く</p>
     <div id="road"></div>
     <div id="foot"><button id="resume"></button></div>
   </section>
@@ -124,6 +133,7 @@ p{margin:0}
 <div id="iris" hidden></div><div id="title" aria-hidden="true"></div>
 <div id="veil" hidden><span>タップでとばす</span></div>
 <script src="logic.js"></script>
+<script src="world.js"></script>
 <script>
 {
 const L = Logic, $ = id => document.getElementById(id);
@@ -349,12 +359,15 @@ $('hint').onclick = () => {
 const LOCK = '<svg class="lock" viewBox="0 0 20 24" aria-hidden="true"><path class="bow" d="M5 12V7a5 5 0 0 1 10 0v5"/><rect x="1" y="11" width="18" height="12" rx="2.5"/><circle class="hole" cx="10" cy="17" r="2"/></svg>';
 let road = {};                                             // 描いた地図の座標
 function drawMap(now = frontier()) {
-  const last = now + 12, GAP = 96, tall = last * GAP + 30, W = $('road').clientWidth;
-  const x = n => W * (.5 + .31 * Math.sin((n - 1) * .95)), y = n => tall - 65 - (n - 1) * GAP;
+  // 今いる世界の先を、さらに2つ分見せる
+  const TEN = World.PATH.length, GAP = World.HEIGHT / TEN, places = Math.ceil(now / TEN) + 2, last = places * TEN;
+  const tall = last * GAP, W = $('road').clientWidth;
+  const x = n => W * World.PATH[(n - 1) % TEN], y = n => tall - GAP / 2 - (n - 1) * GAP;
   const curve = n => `C${x(n - 1)} ${y(n - 1) - GAP / 2} ${x(n)} ${y(n) + GAP / 2} ${x(n)} ${y(n)}`;
   const path = to => `M${x(1)} ${y(1)}` + Array.from({ length: to - 1 }, (_, k) => curve(k + 2)).join('');
   road = { x, y, W, step: n => `M${x(n - 1)} ${y(n - 1)}${curve(n)}` };
-  let html = `<svg viewBox="0 0 ${W} ${tall}" aria-hidden="true"><path d="${path(last)}"/><path id="lit" d="${path(now)}"/></svg>`;
+  let html = Array.from({ length: places }, (_, k) => World.place(k, tall - (k + 1) * World.HEIGHT)).join('') + '<p id="more">この先も道は続く</p>';
+  html += `<svg viewBox="0 0 ${W} ${tall}" aria-hidden="true"><path d="${path(last)}"/><path id="trail" d="${path(last)}"/><path id="lit" d="${path(now)}"/></svg>`;
   for (let n = 1; n <= last; n++) {
     const open = n === now || isDone(n);
     html += `<button class="node${n === now ? ' now' : isDone(n) ? ' clear' : ''}" data-n="${n}" style="left:${x(n)}px;top:${y(n)}px" aria-label="第${n}問${n !== now && isDone(n) ? '、クリア済み' : open ? '' : '、まだ開いていない'}"${open ? '' : ' disabled'}>${n}${open ? '' : LOCK}</button>`;
@@ -366,6 +379,8 @@ function drawMap(now = frontier()) {
   prepare(now);
 }
 const node = n => $('road').querySelector(`[data-n="${n}"]`);
+// 円を画面の下寄りに置き、これから進む先が広く見えるようにする
+const look = (e, behavior = 'auto') => scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * .62, behavior });
 
 // 画面の切り替え。端末の「戻る」でも地図へ帰れるように、URL の # を使う
 function show() {
@@ -376,7 +391,7 @@ function show() {
   if (play) {
     if (isDone(S.n)) S.moves = [];                         // 解き終えた盤面には戻らない
     load(true);
-  } else { drawMap(); (node(focus) || node(frontier())).scrollIntoView({ block: 'center' }); focus = 0; }
+  } else { drawMap(); look(node(focus) || node(frontier())); focus = 0; }
 }
 function enter(n) {
   if (!isOpen(n)) return;
@@ -472,7 +487,7 @@ async function sceneRoad(n, goal, live) {
     $('road').append(e);
     act(e, [{ transform: 'scale(.7)', opacity: 1 }, { transform: 'scale(2.2)', opacity: 0 }], 700, { easing: 'ease-out' });
   };
-  from.scrollIntoView({ block: 'center' });
+  look(from);
   const walker = document.createElement('div');
   walker.id = 'walker';
   walker.innerHTML = goal ? sprite(goal).replace(/<text.*<\/text>/, '') :   // 数字は問題番号と紛らわしいので出さない
@@ -488,7 +503,7 @@ async function sceneRoad(n, goal, live) {
   await wait(450);
   if (!live()) return;
 
-  $('road').querySelector('svg').insertAdjacentHTML('beforeend', `<path id="step" d="${road.step(n + 1)}"/>`);
+  $('road').querySelector(':scope>svg').insertAdjacentHTML('beforeend', `<path id="step" d="${road.step(n + 1)}"/>`);
   const line = $('step'), len = line.getTotalLength();
   line.style.strokeDasharray = `${len} ${len}`;
   await act(line, { strokeDashoffset: [len, 0] }, 650);
@@ -506,7 +521,7 @@ async function sceneRoad(n, goal, live) {
   await wait(650);
   if (!live()) return;
 
-  to.scrollIntoView({ block: 'center', behavior: skipping || calm ? 'auto' : 'smooth' });
+  look(to, skipping || calm ? 'auto' : 'smooth');
   act(walker, Array.from({ length: 25 }, (_, k) => {
     const p = line.getPointAtLength(len * k / 24);
     return { transform: at(p.x, p.y - Math.sin(k / 24 * Math.PI) * 14, 1 + Math.sin(k / 24 * Math.PI) * .25) };
@@ -544,6 +559,7 @@ const ro = new ResizeObserver(() => {
   if (!$('veil').hidden) return;
   if (!$('play').hidden) { if (st) layout(); } else if (road.W !== $('road').clientWidth) drawMap();
 });
+history.scrollRestoration = 'manual';                     // 地図の位置はこちらで決める
 history.replaceState(null, '', location.pathname + location.search);   // 開いたときは必ず地図から
 show();
 ro.observe(document.querySelector('main'));

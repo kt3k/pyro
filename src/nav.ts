@@ -2,9 +2,10 @@ import { DEBUG } from './debug.ts';
 import { load } from './game.ts';
 import { S, frontier, isDone, isOpen, save } from './progress.ts';
 import { look, node, road } from './road.ts';
-import { screen, showing, stopShow } from './act.ts';
+import { begin, screen, showing, stopShow } from './act.ts';
 import { assemble, depart } from './enter.ts';
 import { celebrate } from './show.ts';
+import { unroll } from './unroll.ts';
 
 let focus = 0, quietUntil = 0;                             // 地図で見せる問題、地図のタップを無視する期限
 let grand = false;                                         // 次に問題の画面を出すとき、組み上がる演出を見せるか
@@ -12,14 +13,26 @@ let grand = false;                                         // 次に問題の画
 // 画面の切り替え。端末の「戻る」でも地図へ帰れるように、URL の # を使う
 export function show() {
   stopShow();
-  const play = location.hash === '#play';
+  const back = screen.get() === 'play', play = location.hash === '#play';
   screen.update(play ? 'play' : 'map');
   if (play) {
     if (isDone(S.n)) S.moves = [];                         // 解き終えた盤面には戻らない
     load(true);
     if (grand) assemble();
-  } else { road.update({ now: frontier() }); look(node(focus || (DEBUG ? S.n : 0)) || node(frontier())!); focus = 0; }
+  } else {
+    road.update({ now: frontier() });
+    look(node(focus || (DEBUG ? S.n : 0)) || node(frontier())!); focus = 0;
+    if (back) build();
+  }
   grand = false;
+}
+// 問題から戻ってきたときは、地図が組み上がるところを見せる
+async function build() {
+  const live = begin();
+  await unroll(live);
+  if (!live()) return;
+  stopShow();
+  quietUntil = Math.max(quietUntil, performance.now() + 400);
 }
 function enter(n: number) {
   if (!isOpen(n)) return;

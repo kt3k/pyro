@@ -31,9 +31,9 @@ export function Road({ el, on, onUnmount, subscribe }: Context) {
     prepare(now);
   });
 
-  const resize = new ResizeObserver(() => {
-    if (!showing.get() && el.offsetParent && el.clientWidth !== W) road.update({ now: frontier() });
-  });
+  const fit = () => { if (W && !showing.get() && el.offsetParent && el.clientWidth !== W) road.update({ now: frontier() }); };
+  subscribe(showing, fit);                                 // 演出中に幅が変わっていたら、終わってから描き直す
+  const resize = new ResizeObserver(fit);
   resize.observe(document.querySelector('main')!);
   onUnmount(() => resize.disconnect());
 }

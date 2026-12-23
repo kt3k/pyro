@@ -41,6 +41,14 @@ button:disabled{color:#85808a;cursor:default}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes bob{from{transform:translateY(9px) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
 @keyframes drift{from{transform:translate(-14px,5px) rotate(-2deg)}to{transform:translate(14px,-6px) rotate(3deg)}}
+#road .leaf{position:absolute;overflow:visible;transform-origin:50% 100%;will-change:transform,opacity;backface-visibility:visible}
+#road.building .place>svg:first-child{visibility:hidden}
+#omen .roll{width:100%;height:50%;background:#16151b}
+#omen .down{top:50%}
+#omen .roll::before{content:"";position:absolute;left:-12px;right:-12px;height:30px;border-radius:15px;background:linear-gradient(#7a4f2a,#d9a86a 30%,#8b5a30 62%,#3d2513);box-shadow:0 0 0 2px #1a1420,0 0 26px 8px #000a}
+#omen .roll::after{content:"";position:absolute;left:22px;right:22px;height:22px;background:linear-gradient(#b89c62,#f0e0b4 45%,#a98a52);box-shadow:0 0 0 1.5px #1a1420}
+#omen .up::before{bottom:-15px}#omen .up::after{bottom:-11px}
+#omen .down::before{top:-15px}#omen .down::after{top:-11px}
 #road>svg{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round}
 #road>svg path{stroke:#2e1f14;stroke-width:17}
 #road>svg #trail{stroke:#d9c08a;stroke-width:13}

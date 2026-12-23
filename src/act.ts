@@ -34,6 +34,8 @@ export function stopShow() {
   for (const id of ['fx', 'omen', 'title']) $(id).innerHTML = '';
   $('fx').removeAttribute('style'); $('omen').removeAttribute('style');
   $('map').classList.remove('busy');
+  $('road').classList.remove('building');
+  for (const e of document.querySelectorAll('.leaf')) e.remove();
 }
 export const hurried = () => skipping || calm;
 // 場面を区切る。とばすのは、その場面の終わりまで

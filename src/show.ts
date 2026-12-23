@@ -7,6 +7,7 @@ import { game, type cleared } from './game.ts';
 import { say } from './i18n.ts';
 import * as L from './logic.ts';
 import { look, node, road, shape } from './road.ts';
+import { unroll } from './unroll.ts';
 
 export interface Next {
   enter(n: number): void;       // 次の問題を始める
@@ -63,6 +64,9 @@ async function sceneRoad(n: number, goal: number, live: () => boolean) {
     act(e, [{ transform: 'scale(.7)', opacity: 1 }, { transform: 'scale(2.2)', opacity: 0 }], 700, { easing: 'ease-out' });
   };
   look(from);
+  await unroll(live);
+  if (!live()) return;
+  scene();                                                 // とばしたのは地図の組み立てまで
   const walker = document.createElement('div');
   walker.id = 'walker';
   walker.innerHTML = goal ? sprite(goal).replace(/<text.*<\/text>/, '') :   // 数字は問題番号と紛らわしいので出さない
@@ -70,7 +74,6 @@ async function sceneRoad(n: number, goal: number, live: () => boolean) {
   const at = (x: number, y: number, k = 1) => `translate(${x}px,${y}px) scale(${k})`, x0 = x(n), y0 = y(n);
   walker.style.transform = at(x0, y0);
   $('road').append(walker);
-  act($('map'), { opacity: [0, 1] }, 260);
   act(walker, { transform: [at(x0, y0, 2.4), at(x0, y0)] }, 500, { easing: 'cubic-bezier(.3,1.3,.5,1)' });
   await wait(430);
   if (!live()) return;

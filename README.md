@@ -31,6 +31,7 @@ npm run build   # 型検査をして dist/ に書き出す
 | `src/scenery.ts` `src/life.ts` `src/lore.ts` | 絵の部品。景色と建物、人と生き物、物語（火の鳥・印・卵） |
 | `src/ink.ts` | インク画の筆づかい |
 | `src/enter.ts` | 問題に入るときの演出。円が燃え上がり、画面が部品ごとに組み上がる |
+| `src/unroll.ts` | 地図を出すときの演出。巻物が開き、景色が起き上がる |
 | `src/show.ts` | クリアから次の問題へ進むまでの演出 |
 | `src/act.ts` | 演出の土台。動きの管理と、タップでとばす処理 |
 | `src/i18n.ts` `src/locales/` | 表示する言語の選択と、15言語の文。言語を足すときは `locales/` にファイルを作り、`LANGS` に1行足す |

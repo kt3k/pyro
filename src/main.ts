@@ -1,4 +1,5 @@
 import { mount, register } from '@kt3k/cell';
+import { Debug } from './cells/debug.ts';
 import { Circle } from './cells/circle.ts';
 import { Count, Resume, Road } from './cells/map.ts';
 import { Goal, Message, Nav, Rules, Tools } from './cells/play.ts';
@@ -23,5 +24,6 @@ register(Circle, 'js-circle');
 register(Message, 'js-message');
 register(Tools, 'js-tools');
 register(Rules, 'js-rules');
+register(Debug, 'js-debug');
 mount();                                                   // フォントなどの読み込みを待たずに始める
 show();

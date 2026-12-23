@@ -1,5 +1,6 @@
 // 地図の状態と、道の座標
 import { Signal } from '@kt3k/cell';
+import { DEBUG } from './debug.ts';
 import { $ } from './dom.ts';
 import * as World from './world.ts';
 
@@ -8,7 +9,7 @@ export const road = new Signal<{ now: number } | null>(null);
 
 // 幅 W の地図で、n 番の円が置かれる位置と、そこへ至る道。今いる世界の先を、さらに2つ分見せる
 export function shape(W: number, now: number) {
-  const TEN = World.PATH.length, GAP = World.HEIGHT / TEN, places = Math.ceil(now / TEN) + 2, last = places * TEN;
+  const TEN = World.PATH.length, GAP = World.HEIGHT / TEN, places = Math.max(Math.ceil(now / TEN) + 2, DEBUG ? World.names.length + 1 : 0), last = places * TEN;
   const tall = last * GAP;
   const x = (n: number) => W * World.PATH[(n - 1) % TEN], y = (n: number) => tall - GAP / 2 - (n - 1) * GAP;
   const curve = (n: number) => `C${x(n - 1)} ${y(n - 1) - GAP / 2} ${x(n)} ${y(n) + GAP / 2} ${x(n)} ${y(n)}`;

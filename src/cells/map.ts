@@ -1,5 +1,6 @@
 // 地図。下から上へ登る一本道で、クリアすると次の円が開く
 import type { Context } from '@kt3k/cell';
+import { DEBUG } from '../debug.ts';
 import { DEFS } from '../ink.ts';
 import { pick } from '../nav.ts';
 import { frontier, isDone } from '../progress.ts';
@@ -18,10 +19,10 @@ export function Road({ el, on, onUnmount, subscribe }: Context) {
     const { now } = r;
     W = el.clientWidth;
     const { places, last, tall, x, y, path } = shape(W, now);
-    let html = `<div class="inks" aria-hidden="true">${DEFS}</div>` + Array.from({ length: places }, (_, k) => World.place(k, tall - (k + 1) * World.HEIGHT)).join('') + '<p id="more">この先も道は続く</p>';
+    let html = `<div class="inks" aria-hidden="true">${DEFS}</div>` + World.scenes(places) + '<p id="more">この先も道は続く</p>';
     html += `<svg viewBox="0 0 ${W} ${tall}" aria-hidden="true"><path d="${path(last)}"/><path id="trail" d="${path(last)}"/><path id="lit" d="${path(now)}"/></svg>`;
     for (let n = 1; n <= last; n++) {
-      const open = n === now || isDone(n);
+      const open = n === now || isDone(n) || DEBUG && !showing.get();   // 演出中は錠が要るので、デバッグでも閉じておく
       html += `<button class="node${n === now ? ' now' : isDone(n) ? ' clear' : ''}" data-n="${n}" style="left:${x(n)}px;top:${y(n)}px" aria-label="第${n}問${n !== now && isDone(n) ? '、クリア済み' : open ? '' : '、まだ開いていない'}"${open ? '' : ' disabled'}>${n}${open ? '' : LOCK}</button>`;
     }
     el.style.height = tall + 'px';

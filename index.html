@@ -26,8 +26,10 @@ button:disabled{color:#85808a;cursor:default}
 #top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;margin:-10px -16px 0;padding:10px 16px 22px;background:linear-gradient(#120f18e6,#120f1899 60%,#120f1800)}
 #map{gap:0}
 #road{position:relative;margin:-66px -16px 0;overflow:hidden}
-.place{position:absolute;left:0;right:0;overflow:hidden;content-visibility:auto}
-.place svg{stroke-linecap:round;stroke-linejoin:round}
+.place,.land,.name{position:absolute;left:0;right:0}
+.place{overflow:hidden;content-visibility:auto}
+.name svg{display:block;width:100%;height:100%}
+.place svg,.name svg{stroke-linecap:round;stroke-linejoin:round}
 .inks{position:absolute;width:0;height:0;overflow:hidden}
 .place>svg:first-child{position:absolute;inset:0;width:100%;height:100%}
 .alive{position:absolute;pointer-events:none;overflow:visible}
@@ -56,6 +58,11 @@ button:disabled{color:#85808a;cursor:default}
 .node.now{width:78px;height:78px;margin:-39px;font-size:36px;border:3px solid var(--lit);color:#1b1408;background:#e2bd66}
 .node.now::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--lit);animation:call 1.8s ease-out infinite}
 @keyframes call{to{transform:scale(1.5);opacity:0}}
+#debug{position:fixed;right:6px;top:70px;z-index:6;display:grid;gap:4px}
+#debug button{min-height:0;padding:5px 8px;font-size:12px;background:#120f18dd;color:#f0e3bd;border:1px solid var(--gold);border-radius:6px}
+#atlas{position:fixed;inset:0;display:grid;grid-template-columns:repeat(3,max-content);place-content:center;background:#120f18}
+#debug #atlas button{padding:0;border:0;border-radius:0;overflow:hidden;position:relative}
+#atlas button>div{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
 #more{position:absolute;left:0;right:0;top:90px;z-index:2;width:max-content;margin:auto;padding:3px 16px;border-radius:20px;background:#120f18cc;font-size:14px}
 #foot{position:sticky;bottom:0;z-index:5;margin:0 -16px -40px;padding:18px 16px 16px;background:linear-gradient(#120f1800,#120f18cc 45%);display:grid}
 #foot button{background:#b8954f;color:#1b1408;min-height:54px;font-size:18px}
@@ -118,6 +125,7 @@ p{margin:0}
 <main class="js-screens">
   <section id="map">
     <header id="top"><h1>Pyro</h1><span id="count" class="js-count"></span></header>
+    <div id="debug" class="js-debug" hidden></div>
     <div id="road" class="js-road"></div>
     <div id="foot"><button id="resume" class="js-resume"></button></div>
   </section>

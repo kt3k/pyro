@@ -1,3 +1,4 @@
+import { DEBUG } from './debug.ts';
 import { load } from './game.ts';
 import { S, frontier, isDone, isOpen, save } from './progress.ts';
 import { look, node, road } from './road.ts';
@@ -13,7 +14,7 @@ export function show() {
   if (play) {
     if (isDone(S.n)) S.moves = [];                         // 解き終えた盤面には戻らない
     load(true);
-  } else { road.update({ now: frontier() }); look(node(focus) || node(frontier())!); focus = 0; }
+  } else { road.update({ now: frontier() }); look(node(focus || (DEBUG ? S.n : 0)) || node(frontier())!); focus = 0; }
 }
 function enter(n: number) {
   if (!isOpen(n)) return;

@@ -25,14 +25,14 @@ const Logic = (() => {
   const adjacent = (i, j, w) =>
     Math.abs(i % w - j % w) + Math.abs(Math.floor(i / w) - Math.floor(j / w)) === 1;
 
-  // i を j に重ねる。できなければ null
-  function play(cells, i, j, w, fall) {
+  // i を j に重ね、浮いた元素を落とす。できなければ null
+  function play(cells, i, j, w) {
     if (!cells[i] || !cells[j] || !adjacent(i, j, w)) return null;
     const r = merge(cells[i], cells[j]);
     if (r < 0) return null;
     const t = cells.slice();
     t[i] = 0; t[j] = r;
-    return fall ? fallMap(t, w).map(k => k < 0 ? 0 : t[k]) : t;
+    return fallMap(t, w).map(k => k < 0 ? 0 : t[k]);
   }
 
   function moves(cells, w) {
@@ -51,7 +51,7 @@ const Logic = (() => {
   }
 
   // 全手順を調べ、各結末に「でたらめに触って」着く確率を返す
-  function outcomes(start, w, fall) {
+  function outcomes(start, w) {
     const n = start.filter(Boolean).length, fin = new Map();
     const levels = Array.from({ length: n + 1 }, () => new Map());
     levels[n].set(String.fromCharCode(...start), 1);
@@ -65,7 +65,7 @@ const Logic = (() => {
         }
         const ms = moves(s, w);
         for (const [i, j] of ms) {
-          const t = play(s, i, j, w, fall), q = String.fromCharCode(...t);
+          const t = play(s, i, j, w), q = String.fromCharCode(...t);
           const level = levels[t.filter(Boolean).length];
           level.set(q, (level.get(q) || 0) + p / ms.length);
         }
@@ -76,14 +76,14 @@ const Logic = (() => {
   }
 
   // 今の盤面からクリアまでの手順。なければ null
-  function solve(start, w, fall, goal) {
+  function solve(start, w, goal) {
     const dead = new Set();
     const go = s => {
       if (isClear(s, goal)) return [];
       const key = s.join();
       if (dead.has(key)) return null;
       for (const [i, j] of moves(s, w)) {
-        const rest = go(play(s, i, j, w, fall));
+        const rest = go(play(s, i, j, w));
         if (rest) return [[i, j], ...rest];
       }
       dead.add(key);
@@ -112,7 +112,7 @@ const Logic = (() => {
   const ENDLESS = {
     easy: [[2, 2, 4, .1], [3, 2, 5, .06]],
     normal: [[3, 2, 6, .012], [3, 3, 7, .008]],
-    hard: [[3, 3, 8, .001], [3, 3, 9, .0006]],
+    hard: [[3, 3, 8, .003], [3, 3, 9, .002]],
   };
   const COURSES = ['basic', 'easy', 'normal', 'hard'];
   const BASIC_COUNT = FIXED.length + BASIC.length;
@@ -128,7 +128,7 @@ const Logic = (() => {
     return cells;
   }
 
-  // 同じ course と no からは必ず同じ問題ができる。落下あり・なしの両方で解ける。
+  // 同じ course と no からは必ず同じ問題ができ、必ず解ける。
   function stage(course, no) {
     if (course === 'basic' && no <= FIXED.length) return FIXED[no - 1];
     const rand = rng(COURSES.indexOf(course) * 1000003 + no * 7919);
@@ -138,10 +138,8 @@ const Logic = (() => {
     let best = null;
     for (let t = 0; t < 40 && !(best && (best.gap < .3 || t >= 6)); t++) {
       const cells = board(rand, w, h, n);
-      const a = outcomes(cells, w, false), b = outcomes(cells, w, true);
-      for (const [goal, pa] of a) {
-        if (!b.has(goal)) continue;
-        const gap = Math.abs(Math.log10(Math.sqrt(pa * b.get(goal)) / p)) + (wantVanish === !goal ? 0 : .25);
+      for (const [goal, chance] of outcomes(cells, w)) {
+        const gap = Math.abs(Math.log10(chance / p)) + (wantVanish === !goal ? 0 : .25);
         if (!best || gap < best.gap) best = { w, cells, goal, gap };
       }
     }

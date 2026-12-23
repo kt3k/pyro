@@ -11,27 +11,24 @@ test('合成ルール', () => {
   assert.equal(L.merge(el(0, 5), el(0, 5)), -1);
 });
 
-test('隣同士だけ合成でき、落下は切り替えられる', () => {
+test('隣同士だけ合成でき、浮いた元素は落ちる', () => {
   const s = [el(0, 1), 0, el(0, 2), el(1, 3)]; // 2×2
-  assert.equal(L.play(s, 0, 3, 2, false), null);
-  assert.deepEqual(L.play(s, 2, 3, 2, false), [el(0, 1), 0, 0, el(2, 1)]);
-  assert.deepEqual(L.play(s, 2, 3, 2, true), [0, 0, el(0, 1), el(2, 1)]);
+  assert.equal(L.play(s, 0, 3, 2), null);
+  assert.deepEqual(L.play(s, 2, 3, 2), [0, 0, el(0, 1), el(2, 1)]);
 });
 
-test('どのステージも、落下あり・なしの両方で解ける', () => {
+test('どのステージも解ける', () => {
   for (const c of L.COURSES) {
     const N = c === 'basic' ? L.BASIC_COUNT : c === 'hard' ? 25 : 60;
     let ms = 0, max = 0;
     for (let no = 1; no <= N; no++) {
       const t = performance.now(), s = L.stage(c, no), d = performance.now() - t;
       ms += d; max = Math.max(max, d);
-      for (const fall of [false, true]) {
-        const path = L.solve(s.cells, s.w, fall, s.goal);
-        assert.ok(path, `${c} ${no} fall=${fall}`);
-        let b = s.cells;
-        for (const [i, j] of path) b = L.play(b, i, j, s.w, fall);
-        assert.ok(L.isClear(b, s.goal));
-      }
+      const path = L.solve(s.cells, s.w, s.goal);
+      assert.ok(path, `${c} ${no}`);
+      let b = s.cells;
+      for (const [i, j] of path) b = L.play(b, i, j, s.w);
+      assert.ok(L.isClear(b, s.goal));
     }
     console.log(c, '平均', (ms / N).toFixed(0), 'ms 最大', max.toFixed(0), 'ms');
   }

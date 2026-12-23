@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Pyro</title>
-<meta name="claude:search" content="Pyro は、架空の元素を隣同士で合成するスマホ向けパズルゲームの試作。3種の形と1〜9の数字を持つ元素をスワイプで重ね、指定の元素を1つだけ残すか、全部消すとクリア。落下あり・なしを同じ問題で切り替えられ、ステージは自動で際限なく作られる。中世の夜の城を舞台に、松明の灯る石壁の盤面へ金貨・ルビー・エメラルドが並ぶ。Element merge puzzle game, medieval castle at night.">
+<meta name="claude:search" content="Pyro は、架空の元素を隣同士で合成するスマホ向けパズルゲームの試作。3種の形と1〜9の数字を持つ元素をスワイプで重ね、指定の元素を1つだけ残すか、全部消すとクリア。合成すると上の元素が落ちてくる。ステージは自動で際限なく作られる。中世の夜の城を舞台に、城壁に組み込まれた真鍮の歯車仕掛けの盤面に金貨・ルビー・エメラルドが並ぶ。Element merge puzzle game, medieval castle at night.">
 <meta name="theme-color" content="#070d1f">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Kaisei+Tokumin:wght@500;800&family=Pirata+One&display=swap">
 <style>
-:root{color-scheme:dark;--night:#070d1f;--ink:#f5ecd6;--iron:#141c30;--line:#4b5872;--stone:#5a6270;--stone2:#444b59;--stone3:#2b313d;--fire:#ffb54a;--red:#a8202f}
+:root{color-scheme:dark;--night:#070d1f;--ink:#ecd9a6;--brass:#c08a35;--brass2:#6d4517;--brass3:#efcb7c;--iron:#141c30;--line:#4b5872;--stone:#5a6270;--stone2:#444b59;--stone3:#2b313d;--fire:#ffb54a;--red:#a8202f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--night);color:var(--ink);font:500 16px/1.5 "Kaisei Tokumin","Hiragino Mincho ProN","Yu Mincho",serif;overflow-x:clip}
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
@@ -19,13 +19,13 @@ button:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
 button:disabled{color:#7c869c;cursor:default}
 .seg{display:flex;background:var(--iron);border:1px solid var(--line);border-radius:8px;padding:3px}
 .seg button{flex:1;padding:0 4px;font-size:15px}
-.seg [aria-pressed=true]{background:var(--ink);color:#1c1a24}
+.seg [aria-pressed=true]{background:linear-gradient(var(--brass3),var(--brass));color:#2a1705}
 #nav{display:flex;align-items:center;gap:8px}
 #moon{width:52px;height:52px;margin:-4px auto -4px 4px;flex:none}
 #nav button,#tools button{background:var(--iron);border:1px solid var(--line)}
 #nav button{width:44px;font-size:26px;line-height:1}
 #no{font-size:16px;min-width:76px;font-weight:800;text-align:center}
-#castle{position:relative;padding:0 44px}
+#castle{position:relative;padding:0 38px}
 .tower{position:absolute;bottom:-8px;top:4px;width:48px;left:0;display:flex;flex-direction:column}
 .tower.r{right:0;left:auto}
 .tower svg{display:block;width:100%;flex:none;overflow:visible}
@@ -37,14 +37,20 @@ button:disabled{color:#7c869c;cursor:default}
 #goal{display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;padding:0 6px;font-size:14px;line-height:1.35}
 #goal svg{width:58px;height:58px;flex:none}
 #goal b{display:block;font-size:17px;font-weight:800}
-#tray{position:relative;margin-top:16px;padding:10px 0;display:grid;place-items:center;background:
+#tray{position:relative;margin-top:16px;padding:7px 5px 0;background:
  linear-gradient(90deg,#0003 2px,#0000 2px) 0 0/44px 44px,linear-gradient(90deg,#0003 2px,#0000 2px) 22px 22px/44px 44px,
  repeating-linear-gradient(#0003 0 2px,#0000 2px 22px),var(--stone);box-shadow:0 8px 0 var(--stone3)}
+#device{position:relative;display:grid;place-items:center;overflow:hidden;padding:4px;border:5px solid;border-color:var(--brass3) var(--brass) var(--brass2) var(--brass);border-radius:12px;background:radial-gradient(circle,#0000 60%,#0006),repeating-linear-gradient(90deg,#0000 0 30px,#0004 30px 32px),#4a2e1b}
+#gears{position:relative;display:block;width:100%;height:34px;overflow:hidden}
+.gear{transform-box:fill-box;transform-origin:center;transition:transform .5s cubic-bezier(.3,1.5,.6,1)}
+#side{position:absolute;inset:0;width:100%;height:100%}
 #tray::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:12px;background:repeating-linear-gradient(90deg,var(--stone) 0 20px,#0000 20px 32px)}
 #board{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
 .well,.tile{position:absolute;width:var(--s);height:var(--s);left:0;top:0}
-.well::before{content:"";position:absolute;inset:3px;border-radius:8px;background:#1b202c;box-shadow:inset 0 5px 0 #0c0f18,0 1px 0 #ffffff30}
-.tile{padding:8px;border-radius:8px;transition:transform .17s ease-out,opacity .17s;touch-action:none}
+.well::before{content:"";position:absolute;inset:2px;border-radius:10px;border:3px solid;border-color:var(--brass3) var(--brass) var(--brass2);background:radial-gradient(circle,#2b2a33,#100f16);box-shadow:0 2px 0 #0007}
+.well::after{content:"";position:absolute;inset:calc(50% - 4px);border-radius:50%;background:var(--brass);box-shadow:inset 0 1px 0 var(--brass3)}
+.link{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:4px;background:linear-gradient(var(--brass3),var(--brass2));z-index:1}
+.tile{z-index:2;padding:9px;border-radius:8px;transition:transform .17s ease-out,opacity .17s;touch-action:none}
 .tile svg{width:100%;height:100%;display:block;pointer-events:none}
 .tile:focus-visible{outline-offset:-4px}
 .tile.sel::before,.tile.hint::before{content:"";position:absolute;inset:3px;border-radius:8px;border:3px solid var(--fire)}
@@ -56,10 +62,10 @@ button:disabled{color:#7c869c;cursor:default}
 @keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @keyframes burn{0%{transform:scale(1,.9) skewX(-3deg)}50%{transform:scale(.9,1.08)}100%{transform:scale(1.05,.96) skewX(4deg)}}
 #msg{min-height:42px;line-height:1.35;font-size:15px;margin:8px 0 0;display:grid;place-items:center;text-align:center}
-#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#tools #reset.stuck{background:var(--red);border-color:#e2705f}
 #won{display:flex;gap:8px}
 #won button{background:var(--red);border:1px solid #e2705f;flex:1}
-#won #other{background:var(--iron);border-color:var(--line)}
 [hidden]{display:none!important}
 #book{background:#0d1427;border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:8px;margin-top:6px}
 h2{font-size:18px;font-weight:800;margin:0}
@@ -74,28 +80,27 @@ p{margin:0}
 <body>
 <svg id="scene" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#070d1f"/><stop offset=".6" stop-color="#17305a"/><stop offset=".85" stop-color="#42637f"/></linearGradient></defs>
-<path fill="url(#sky)" d="M0 0h800v1000H0Z"/><g fill="#dfe8ff" opacity=".8"><circle cx="241" cy="310" r="1"/><circle cx="738" cy="405" r="2"/><circle cx="158" cy="92" r="1"/><circle cx="20" cy="411" r="1.5"/><circle cx="783" cy="60" r="1"/><circle cx="532" cy="549" r="1.5"/><circle cx="283" cy="176" r="1"/><circle cx="268" cy="219" r="1"/><circle cx="656" cy="266" r="1.5"/><circle cx="198" cy="168" r="1.5"/><circle cx="296" cy="381" r="1"/><circle cx="620" cy="345" r="2"/><circle cx="518" cy="254" r="1"/><circle cx="253" cy="484" r="1.5"/><circle cx="91" cy="560" r="1.5"/><circle cx="7" cy="298" r="1.5"/><circle cx="783" cy="520" r="1"/><circle cx="423" cy="433" r="1.5"/><circle cx="441" cy="462" r="1"/><circle cx="238" cy="312" r="1.5"/><circle cx="44" cy="83" r="1"/><circle cx="473" cy="287" r="2"/><circle cx="717" cy="351" r="1"/><circle cx="689" cy="200" r="1"/><circle cx="422" cy="207" r="2"/><circle cx="282" cy="188" r="1.5"/><circle cx="446" cy="328" r="1"/><circle cx="331" cy="103" r="1"/><circle cx="725" cy="234" r="1.5"/><circle cx="783" cy="243" r="1"/><circle cx="339" cy="181" r="1.5"/><circle cx="470" cy="26" r="1"/><circle cx="365" cy="84" r="1.5"/><circle cx="752" cy="334" r="1"/><circle cx="330" cy="295" r="1.5"/><circle cx="156" cy="420" r="1"/><circle cx="300" cy="196" r="2"/><circle cx="299" cy="139" r="1.5"/><circle cx="390" cy="162" r="1.5"/><circle cx="586" cy="9" r="1.5"/><circle cx="45" cy="465" r="1"/><circle cx="373" cy="371" r="1.5"/><circle cx="585" cy="99" r="2"/><circle cx="212" cy="434" r="1"/><circle cx="116" cy="60" r="1"/><circle cx="56" cy="172" r="1"/><circle cx="621" cy="41" r="2"/><circle cx="596" cy="255" r="1.5"/><circle cx="36" cy="125" r="1.5"/><circle cx="792" cy="419" r="1"/><circle cx="489" cy="206" r="1"/><circle cx="449" cy="420" r="2"/><circle cx="37" cy="224" r="2"/><circle cx="454" cy="254" r="2"/><circle cx="220" cy="510" r="1"/><circle cx="32" cy="37" r="1.5"/><circle cx="259" cy="248" r="1"/><circle cx="790" cy="237" r="2"/><circle cx="267" cy="145" r="1.5"/><circle cx="52" cy="322" r="1"/><circle cx="583" cy="412" r="1"/><circle cx="506" cy="396" r="1"/><circle cx="440" cy="215" r="1"/><circle cx="344" cy="303" r="2"/><circle cx="657" cy="322" r="2"/><circle cx="540" cy="220" r="1.5"/><circle cx="346" cy="401" r="2"/><circle cx="76" cy="286" r="1"/><circle cx="45" cy="404" r="1"/><circle cx="785" cy="275" r="1"/><circle cx="171" cy="475" r="2"/><circle cx="764" cy="413" r="2"/><circle cx="223" cy="3" r="1"/><circle cx="160" cy="13" r="1.5"/><circle cx="118" cy="405" r="2"/><circle cx="227" cy="54" r="1"/><circle cx="165" cy="338" r="2"/><circle cx="539" cy="450" r="1"/><circle cx="80" cy="35" r="1"/><circle cx="500" cy="263" r="1"/><circle cx="42" cy="371" r="1"/><circle cx="786" cy="535" r="1"/><circle cx="304" cy="355" r="1"/><circle cx="87" cy="556" r="2"/><circle cx="390" cy="210" r="1.5"/><circle cx="397" cy="239" r="2"/><circle cx="409" cy="97" r="1"/><circle cx="117" cy="374" r="2"/><circle cx="425" cy="454" r="1"/><circle cx="643" cy="200" r="1.5"/></g>
+<path fill="url(#sky)" d="M0 0h800v1000H0Z"/><g fill="#dfe8ff" opacity=".45"><circle cx="241" cy="310" r="1"/><circle cx="738" cy="405" r="2"/><circle cx="158" cy="92" r="1"/><circle cx="20" cy="411" r="1.5"/><circle cx="783" cy="60" r="1"/><circle cx="532" cy="549" r="1.5"/><circle cx="283" cy="176" r="1"/><circle cx="268" cy="219" r="1"/><circle cx="656" cy="266" r="1.5"/><circle cx="198" cy="168" r="1.5"/><circle cx="296" cy="381" r="1"/><circle cx="620" cy="345" r="2"/><circle cx="518" cy="254" r="1"/><circle cx="253" cy="484" r="1.5"/><circle cx="91" cy="560" r="1.5"/><circle cx="7" cy="298" r="1.5"/><circle cx="783" cy="520" r="1"/><circle cx="423" cy="433" r="1.5"/><circle cx="441" cy="462" r="1"/><circle cx="238" cy="312" r="1.5"/><circle cx="44" cy="83" r="1"/><circle cx="473" cy="287" r="2"/><circle cx="717" cy="351" r="1"/><circle cx="689" cy="200" r="1"/><circle cx="422" cy="207" r="2"/><circle cx="282" cy="188" r="1.5"/><circle cx="446" cy="328" r="1"/><circle cx="331" cy="103" r="1"/><circle cx="725" cy="234" r="1.5"/><circle cx="783" cy="243" r="1"/><circle cx="339" cy="181" r="1.5"/><circle cx="470" cy="26" r="1"/><circle cx="365" cy="84" r="1.5"/><circle cx="752" cy="334" r="1"/><circle cx="330" cy="295" r="1.5"/><circle cx="156" cy="420" r="1"/><circle cx="300" cy="196" r="2"/><circle cx="299" cy="139" r="1.5"/><circle cx="390" cy="162" r="1.5"/><circle cx="586" cy="9" r="1.5"/><circle cx="45" cy="465" r="1"/><circle cx="373" cy="371" r="1.5"/><circle cx="585" cy="99" r="2"/><circle cx="212" cy="434" r="1"/><circle cx="116" cy="60" r="1"/><circle cx="56" cy="172" r="1"/><circle cx="621" cy="41" r="2"/><circle cx="596" cy="255" r="1.5"/><circle cx="36" cy="125" r="1.5"/><circle cx="792" cy="419" r="1"/><circle cx="489" cy="206" r="1"/><circle cx="449" cy="420" r="2"/><circle cx="37" cy="224" r="2"/><circle cx="454" cy="254" r="2"/><circle cx="220" cy="510" r="1"/><circle cx="32" cy="37" r="1.5"/><circle cx="259" cy="248" r="1"/><circle cx="790" cy="237" r="2"/><circle cx="267" cy="145" r="1.5"/><circle cx="52" cy="322" r="1"/><circle cx="583" cy="412" r="1"/><circle cx="506" cy="396" r="1"/><circle cx="440" cy="215" r="1"/><circle cx="344" cy="303" r="2"/><circle cx="657" cy="322" r="2"/><circle cx="540" cy="220" r="1.5"/><circle cx="346" cy="401" r="2"/><circle cx="76" cy="286" r="1"/><circle cx="45" cy="404" r="1"/><circle cx="785" cy="275" r="1"/><circle cx="171" cy="475" r="2"/><circle cx="764" cy="413" r="2"/><circle cx="223" cy="3" r="1"/><circle cx="160" cy="13" r="1.5"/><circle cx="118" cy="405" r="2"/><circle cx="227" cy="54" r="1"/><circle cx="165" cy="338" r="2"/><circle cx="539" cy="450" r="1"/><circle cx="80" cy="35" r="1"/><circle cx="500" cy="263" r="1"/><circle cx="42" cy="371" r="1"/><circle cx="786" cy="535" r="1"/><circle cx="304" cy="355" r="1"/><circle cx="87" cy="556" r="2"/><circle cx="390" cy="210" r="1.5"/><circle cx="397" cy="239" r="2"/><circle cx="409" cy="97" r="1"/><circle cx="117" cy="374" r="2"/><circle cx="425" cy="454" r="1"/><circle cx="643" cy="200" r="1.5"/></g>
 <path fill="#2b4866" d="M0 800 130 700 250 770 400 670 560 770 690 690 800 760v240H0Z"/>
 <path fill="#13233f" d="M0 1000V850h40v-70l22-50 22 50v70h30v-14h14v14h14v-14h14v14h20V720l28-64 28 64v130h60v-20h16v20h16v-20h16v20h110v-20h16v20h16v-20h16v20h40V700l30-68 30 68v150h40v-14h14v14h14v-14h14v14h20v-80l22-50 22 50v80h34v150Z"/>
 <g fill="#ffc766"><path d="M57 800h10v18H57ZM199 740h10v20h-10ZM199 790h10v20h-10ZM563 725h10v20h-10ZM563 780h10v20h-10ZM715 795h10v18h-10Z"/></g>
 <path fill="#0a1326" d="M0 900q200-50 400-10t400-15v125H0Z"/></svg>
 <main>
-  <div id="nav"><h1>Pyro</h1><svg id="moon" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="#dfe8ff" opacity=".12"/><circle cx="30" cy="30" r="20" fill="#f3efd9"/><g fill="#d9d5bf"><circle cx="24" cy="25" r="4"/><circle cx="37" cy="36" r="3"/><circle cx="35" cy="21" r="2"/></g></svg><button id="prev" aria-label="前の問題">‹</button><div id="no"></div><button id="next" aria-label="次の問題">›</button></div>
+  <div id="nav"><h1>Pyro</h1><svg id="moon" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="#dfe8ff" opacity=".12"/><circle cx="30" cy="30" r="20" fill="#efd68f"/><g fill="#d2b268"><circle cx="24" cy="25" r="4"/><circle cx="37" cy="36" r="3"/><circle cx="35" cy="21" r="2"/></g></svg><button id="prev" aria-label="前の問題">‹</button><div id="no"></div><button id="next" aria-label="次の問題">›</button></div>
   <div class="seg" id="courses" role="group" aria-label="コース"></div>
-  <div class="seg" id="modes" role="group" aria-label="落下の有無"></div>
   <div id="castle">
     <div class="tower" aria-hidden="true"><svg viewBox="0 0 48 92"><path d="M24 2V14" stroke="#8d95a5" stroke-width="2"/><path d="M25 2 41 6 25 11Z" fill="#c22f3e"/><path d="M24 12 46 52H2Z" fill="#7d2232"/><path d="M24 12 46 52H29Z" fill="#56162a"/><path d="M2 52h44v8H2Z" fill="#6b7382"/><path d="M4 60h40v33H4Z" fill="#444b59"/><path d="M32 60h12v33H32Z" fill="#343a47"/><path d="M18 88V74a6 6 0 0 1 12 0v14Z" fill="#ffc766"/><path d="M24 68v20M18 78h12" stroke="#444b59" stroke-width="2"/></svg><i></i><svg class="torch" viewBox="0 0 24 46"><circle cx="12" cy="17" r="24" fill="#ffb54a" opacity=".16"/><g class="flame"><path d="M12 0C14 8 21 11 20 19a8 8 0 0 1-16 0C4 13 10 9 12 0Z" fill="#f4761f"/><path d="M12 10c1 5 5 6 4 11a4 4 0 0 1-8 0c0-4 3-6 4-11Z" fill="#ffd978"/></g><path d="M5 26h14l-3 6H8Z" fill="#1a1d26"/><path d="M10 32h4v13h-4Z" fill="#6a4527"/></svg></div>
     <div class="tower r" aria-hidden="true"><svg viewBox="0 0 48 92"><path d="M24 2V14" stroke="#8d95a5" stroke-width="2"/><path d="M25 2 41 6 25 11Z" fill="#c22f3e"/><path d="M24 12 46 52H2Z" fill="#7d2232"/><path d="M24 12 46 52H29Z" fill="#56162a"/><path d="M2 52h44v8H2Z" fill="#6b7382"/><path d="M4 60h40v33H4Z" fill="#444b59"/><path d="M32 60h12v33H32Z" fill="#343a47"/><path d="M18 88V74a6 6 0 0 1 12 0v14Z" fill="#ffc766"/><path d="M24 68v20M18 78h12" stroke="#444b59" stroke-width="2"/></svg><i></i><svg class="torch" viewBox="0 0 24 46"><circle cx="12" cy="17" r="24" fill="#ffb54a" opacity=".16"/><g class="flame"><path d="M12 0C14 8 21 11 20 19a8 8 0 0 1-16 0C4 13 10 9 12 0Z" fill="#f4761f"/><path d="M12 10c1 5 5 6 4 11a4 4 0 0 1-8 0c0-4 3-6 4-11Z" fill="#ffd978"/></g><path d="M5 26h14l-3 6H8Z" fill="#1a1d26"/><path d="M10 32h4v13h-4Z" fill="#6a4527"/></svg></div>
     <div id="goal"></div>
-    <div id="tray"><div id="board"></div></div>
+    <div id="tray"><div id="device"><svg id="side" aria-hidden="true"></svg><div id="board"></div></div><svg id="gears" aria-hidden="true"></svg></div>
   </div>
   <p id="msg" role="status"></p>
-  <div id="tools"><button id="undo">1手戻す</button><button id="reset">最初から</button><button id="hint">ヒント</button></div>
-  <div id="won" hidden><button id="go">次の問題へ</button><button id="other"></button></div>
+  <div id="tools"><button id="reset">最初から</button><button id="hint">ヒント</button></div>
+  <div id="won" hidden><button id="go">次の問題へ</button></div>
   <section id="book">
   <h2>合成のルール</h2>
   <ul id="rules"></ul>
-  <p>隣り合う2つだけを合成でき、結果はスワイプした先に残ります。10以上になる合成はできません。タップで選んでから、隣をタップしても合成できます。</p>
+  <p>隣り合う2つだけを合成でき、結果はスワイプした先に残ります。下が空くと、上の元素は落ちます。10以上になる合成はできません。タップで選んでから、隣をタップしても合成できます。</p>
   </section>
 </main>
 <script src="logic.js"></script>
@@ -107,7 +112,6 @@ const NAMES = [
   'スピニウム', 'ラメンチウム', 'ルベリウム', 'コルニウム', 'ガルニウム', 'ヴェスピウム', 'クリムゾニウム', 'ドラコニウム', 'ティタノイウム',
   'モスニウム', 'ノクチウム', 'マリニウム', 'ヴェルジウム', 'アビシウム', 'シレニウム', 'グラシウム', 'レヴィアウム', 'オケアニウム'];
 const SHAPES = ['丸', '三角', '四角'], COURSE = { basic: '基本', easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい' };
-const MODE = ['落下なし', '落下あり'];
 const label = v => `${SHAPES[L.fam(v)]}の${L.num(v)}`;
 
 // ● 金貨、▲ ルビー、■ エメラルド
@@ -116,39 +120,57 @@ const GEMS = [
   `<g stroke-linejoin="round"><path d="M50 10 92 88H8Z" fill="#5e0d1e" stroke="#5e0d1e" stroke-width="10"/><path d="M50 9 50 34 26 79 9 86Z" fill="#ff7b7f"/><path d="M50 9 91 86 74 79 50 34Z" fill="#d93a4c"/><path d="M9 86 26 79H74L91 86Z" fill="#8a1529"/><path d="M50 34 74 79H26Z" fill="#b01f36" stroke="#b01f36" stroke-width="6"/></g>`,
   `<path d="M22 6H78L94 22V80L78 96H22L6 80V22Z" fill="#053a2c"/><path d="M22 4H78L94 20V76L78 92H22L6 76V20Z" fill="#1fa67a"/><path d="M22 4H78L70 20H30Z" fill="#8ff0c4"/><path d="M22 4 30 20 22 28 6 20Z" fill="#5cd9a6"/><path d="M6 20 22 28V68L6 76Z" fill="#35bd8d"/><path d="M22 92H78L70 76H30Z" fill="#0a5a42"/><path d="M30 20H70L78 28V68L70 76H30L22 68V28Z" fill="#0f7253"/>`];
 function sprite(v) {
-  const f = L.fam(v), [y, s, c] = [[68, 60, '#3b2205'], [79, 48, '#fff'], [67, 58, '#fff']][f];
+  const f = L.fam(v), [y, s, c] = [[68, 60, '#3b2205'], [79, 48, '#ffe7ae'], [67, 58, '#ffe7ae']][f];
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${GEMS[f]}<text x="50" y="${y}" text-anchor="middle" font-family="'Grenze Gotisch',serif" font-weight="700" font-size="${s}" fill="${c}">${L.num(v)}</text></svg>`;
 }
 
+// 歯車。合成するたびに少し回る
+const gear = (x, y, R, dir, fill = '#c08a35') => {
+  const n = Math.round(R / 2.6), p = [];
+  for (let k = 0; k < n; k++) for (const [t, q] of [[-.3, .82], [-.17, 1], [.17, 1], [.3, .82]]) {
+    const a = (k + t) / n * 2 * Math.PI;
+    p.push(`${(x + Math.sin(a) * R * q).toFixed(1)} ${(y - Math.cos(a) * R * q).toFixed(1)}`);
+  }
+  const holes = [0, 1, 2, 3].map(k => `<circle cx="${x + Math.cos(k * 1.571 + .4) * R * .46}" cy="${y + Math.sin(k * 1.571 + .4) * R * .46}" r="${R * .15}" fill="#1c130c"/>`).join('');
+  return `<g class="gear" data-dir="${dir * 40 / R}"><path d="M${p.join('L')}Z" fill="${fill}" stroke="#4a2c0c" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${R * .68}" fill="none" stroke="#efcb7c" stroke-width="1.5"/>${holes}<circle cx="${x}" cy="${y}" r="${R * .16}" fill="#efcb7c"/></g>`;
+};
+let turn = 0;
+const spin = () => { for (const g of document.querySelectorAll('.gear')) g.style.transform = `rotate(${turn * 24 * g.dataset.dir}deg)`; };
+
 // 保存。moves を持っておき、再読み込みしても途中から続けられる
-const KEY = 'fictional-elements-1';
-let S = { course: 'basic', fall: 0, at: { basic: 1, easy: 1, normal: 1, hard: 1 }, done: {}, moves: [] };
-try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+const KEY = 'pyro-2';
+let S = { course: 'basic', at: { basic: 1, easy: 1, normal: 1, hard: 1 }, done: {}, moves: [] };
+try {
+  const old = JSON.parse(localStorage.getItem('fictional-elements-1'));   // 旧版からは問題番号だけ引き継ぐ
+  if (old?.at) S = { ...S, course: old.course || 'basic', at: { ...S.at, ...old.at } };
+  S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) };
+} catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
-let st, w, h, size, uid = 0, hist, sel = -1, won = false;
+let st, w, h, size, uid = 0, now, sel = -1, won = false;
 const els = new Map();
-const pieces = () => hist[hist.length - 1];               // [{id, v} | null]
-const cells = () => pieces().map(p => p ? p.v : 0);
+// now は盤面の [{id, v} | null]
+const cells = () => now.map(p => p ? p.v : 0);
 const pos = i => `translate(${i % w * size}px,${Math.floor(i / w) * size}px)`;
 const say = t => { $('msg').textContent = t; };
-const doneKey = m => `${S.course}-${S.at[S.course]}-${m}`;
+const doneKey = () => `${S.course}-${S.at[S.course]}`;
 
 // 1手進めた盤面を作る。生まれた元素は born に合成地点を持つ
 function step(ps, i, j) {
   const r = L.merge(ps[i].v, ps[j].v), t = ps.slice();
   t[i] = null; t[j] = r ? { id: ++uid, v: r, born: j } : null;
-  return S.fall ? L.fallMap(t.map(p => p ? p.v : 0), w).map(k => k < 0 ? null : t[k]) : t;
+  return L.fallMap(t.map(p => p ? p.v : 0), w).map(k => k < 0 ? null : t[k]);
 }
 
 function load(keep) {
   st = L.stage(S.course, S.at[S.course]);
   w = st.w; h = st.cells.length / w;
-  hist = [st.cells.map(v => v ? { id: ++uid, v } : null)];
+  const start = () => st.cells.map(v => v ? { id: ++uid, v } : null);
+  now = start();
   if (!keep) S.moves = [];
   for (const [i, j] of S.moves) {
-    if (!L.play(cells(), i, j, w, S.fall)) { S.moves = []; hist.length = 1; break; }
-    hist.push(step(pieces(), i, j));
+    if (!L.play(cells(), i, j, w)) { S.moves = []; now = start(); break; }
+    now = step(now, i, j);
   }
   els.clear(); $('board').innerHTML = '';
   $('goal').innerHTML = st.goal
@@ -159,18 +181,26 @@ function load(keep) {
 }
 
 function layout() {
-  size = Math.min(124, Math.floor(($('tray').clientWidth - 8) / Math.max(w, 3)),
-    Math.max(76, Math.floor((innerHeight - 424) / h)));    // 操作ボタンまで1画面に収める
+  size = Math.min(124, Math.floor(($('tray').clientWidth - 28) / Math.max(w, 3)),
+    Math.max(76, Math.floor((innerHeight - 414) / h)));    // 操作ボタンまで1画面に収める
   const b = $('board');
   b.style.cssText = `width:${w * size}px;height:${h * size}px;--s:${size}px`;
-  b.querySelectorAll('.well').forEach(e => e.remove());
-  b.insertAdjacentHTML('afterbegin', st.cells.map((_, i) => `<div class="well" style="transform:${pos(i)}"></div>`).join(''));
+  b.querySelectorAll('.well,.link').forEach(e => e.remove());
+  b.insertAdjacentHTML('afterbegin', st.cells.map((_, i) => `<div class="well" style="transform:${pos(i)}"></div>`).join('') + st.cells.map((_, i) => {
+    // 隣り合うマスをつなぐ金具
+    const x = (i % w + 1) * size - 7, y = (Math.floor(i / w) + 1) * size - 7, half = size / 2, at = (a, b) => `<div class="link" style="transform:translate(${a}px,${b}px)"></div>`;
+    return (i % w < w - 1 ? at(x, y - half) : '') + (i + w < st.cells.length ? at(x - half, y) : '');
+  }).join(''));
+  const W = $('gears').clientWidth, dw = $('device').clientWidth, dh = $('device').clientHeight;
+  $('gears').innerHTML = [-2, -1, 0, 1, 2].map(k => gear(W / 2 + k * W / 5.2, k % 2 ? 14 : 24, W / 9.2, k % 2 ? -1 : 1, k % 2 ? '#9a6a28' : '#c08a35')).join('');
+  $('side').innerHTML = w < 3 ? gear(0, dh * .3, 34, 1) + gear(4, dh * .3 + 54, 23, -1, '#9a6a28') + gear(dw, dh * .3, 34, -1) + gear(dw - 4, dh * .3 + 54, 23, 1, '#9a6a28') : '';
+  spin();
   draw();
 }
 
 function draw() {
   const live = new Set();
-  pieces().forEach((p, i) => {
+  now.forEach((p, i) => {
     if (!p) return;
     live.add(p.id);
     let e = els.get(p.id);
@@ -196,38 +226,38 @@ function draw() {
 function update() {
   const c = S.course, no = S.at[c];
   won = L.isClear(cells(), st.goal);
-  if (won) S.done[doneKey(S.fall)] = 1;
+  if (won) S.done[doneKey()] = 1;
   save();
   $('courses').innerHTML = L.COURSES.map(k => `<button id="c-${k}" aria-pressed="${k === c}">${COURSE[k]}</button>`).join('');
-  $('modes').innerHTML = MODE.map((t, m) => `<button id="m-${m}" aria-pressed="${m === S.fall}">${t}${S.done[doneKey(m)] ? ' ✓' : ''}</button>`).join('');
-  $('no').textContent = c === 'basic' ? `第${no}問 / ${L.BASIC_COUNT}` : `第${no}問`;
+  $('no').textContent = `第${no}問` + (c === 'basic' ? ` / ${L.BASIC_COUNT}` : '') + (S.done[doneKey()] ? ' ✓' : '');
   $('prev').disabled = no === 1;
   $('next').disabled = c === 'basic' && no === L.BASIC_COUNT;
-  $('undo').disabled = $('reset').disabled = hist.length === 1;
+  const stuck = !won && !L.moves(cells(), w).length;
+  $('reset').disabled = !S.moves.length;
+  $('reset').classList.toggle('stuck', stuck);
   $('tools').hidden = won; $('won').hidden = !won;
   $('go').textContent = $('next').disabled ? '無限ステージへ' : '次の問題へ';
-  $('other').textContent = `${MODE[1 - S.fall]}で解く`;
-  $('other').hidden = !!S.done[doneKey(1 - S.fall)];
-  if (won) say(`クリア！ ${hist.length - 1}手で完成。`);
-  else if (!L.moves(cells(), w).length) say('もう合成できる組がない。1手戻してみよう。');
+  if (won) say(`クリア！ ${S.moves.length}手で完成。`);
+  else if (stuck) say('もう合成できる組がない。最初からやり直そう。');
 }
 
 function refuse(i, text) {
-  const e = els.get(pieces()[i].id);
+  const e = els.get(now[i].id);
   e.classList.remove('no'); e.offsetWidth; e.classList.add('no');
   say(text);
 }
 
 function tryMerge(i, j) {
   if (won) return;
-  const ps = pieces();
+  const ps = now;
   sel = -1;
   if (j < 0 || !ps[j] || !L.adjacent(i, j, w)) { draw(); return refuse(i, 'そこには合成できる元素がない。'); }
   const r = L.merge(ps[i].v, ps[j].v);
   if (r < 0) { draw(); return refuse(i, '足すと10以上になるので合成できない。'); }
   const e = els.get(ps[i].id);
-  e.style.zIndex = 2; e.style.transform = pos(j);
-  hist.push(step(ps, i, j)); S.moves.push([i, j]);
+  e.style.zIndex = 3; e.style.transform = pos(j);
+  now = step(ps, i, j); S.moves.push([i, j]);
+  turn++; spin();
   say(r ? `${NAMES[r - 1]}ができた。` : '対消滅した。');
   draw(); update();
 }
@@ -270,13 +300,12 @@ board.addEventListener('keydown', e => {
   if (!board.contains(document.activeElement) || document.activeElement.disabled) (board.querySelector(`.born:not(.gone)[data-i="${j}"]`) || board.querySelector('.tile:not(.gone)'))?.focus();
 });
 
-$('undo').onclick = () => { hist.pop(); S.moves.pop(); sel = -1; say(''); draw(); update(); };
-$('reset').onclick = () => { hist.length = 1; S.moves = []; sel = -1; say(st.tip || ''); draw(); update(); };
+$('reset').onclick = () => { sel = -1; load(); };
 $('hint').onclick = () => {
-  const path = L.solve(cells(), w, S.fall, st.goal);
+  const path = L.solve(cells(), w, st.goal);
   sel = -1; draw();
-  if (!path) return say('この先にクリアはない。1手戻してみよう。');
-  const [i, j] = path[0], ps = pieces();
+  if (!path) return say('この先にクリアはない。最初からやり直そう。');
+  const [i, j] = path[0], ps = now;
   for (const k of [i, j]) els.get(ps[k].id).classList.add('hint');
   say(`${label(ps[i].v)}を${j === i - 1 ? '左' : j === i + 1 ? '右' : j < i ? '上' : '下'}へ。`);
 };
@@ -284,9 +313,6 @@ const move = d => { S.at[S.course] += d; sel = -1; load(); };
 $('prev').onclick = () => move(-1);
 $('next').onclick = () => move(1);
 $('go').onclick = () => { if ($('next').disabled) { S.course = 'normal'; sel = -1; load(); } else move(1); };
-const setMode = m => { if (m !== S.fall) { S.fall = m; sel = -1; load(); } };
-$('other').onclick = () => setMode(1 - S.fall);
-$('modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(+b.id.slice(2)); };
 $('courses').onclick = e => { const b = e.target.closest('button'); if (b && b.id.slice(2) !== S.course) { S.course = b.id.slice(2); sel = -1; load(); } };
 
 $('rules').innerHTML = [

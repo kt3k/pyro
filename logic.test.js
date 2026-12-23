@@ -39,6 +39,9 @@ test('同じ番号からは同じ問題ができる', () => {
 });
 
 test('通し番号がコースに割り振られる', () => {
-  assert.deepEqual([1, 10, 11, 30, 31, 60, 61, 500].map(n => Object.values(L.locate(n)).join('-')),
-    ['basic-1', 'basic-10', 'easy-1', 'easy-20', 'normal-1', 'normal-30', 'hard-1', 'hard-440']);
+  const at = n => Object.values(L.locate(n)).join('-');
+  assert.deepEqual([1, 10, 11, 30, 31, 60].map(at), ['basic-1', 'basic-10', 'easy-1', 'easy-20', 'normal-1', 'normal-30']);
+  assert.deepEqual([61, 62, 63, 64, 65, 66, 67, 69].map(at),
+    ['hard-1', 'hard-2', 'easy-21', 'hard-3', 'hard-4', 'normal-31', 'hard-5', 'easy-22']);
+  assert.equal(new Set(Array.from({ length: 2000 }, (_, i) => at(i + 1))).size, 2000); // 同じ問題は二度出ない
 });

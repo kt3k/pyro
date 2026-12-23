@@ -117,14 +117,17 @@ const Logic = (() => {
   const COURSES = ['basic', 'easy', 'normal', 'hard'];
   const BASIC_COUNT = FIXED.length + BASIC.length;
 
-  // 一本道の通し番号。[この番号まで, コース]
-  const ROAD = [[BASIC_COUNT, 'basic'], [30, 'easy'], [60, 'normal'], [Infinity, 'hard']];
+  // 一本道の通し番号を、コースとその中の番号に直す
+  const EASY_END = 30, NORMAL_END = 60;
   function locate(n) {
-    let from = 0;
-    for (const [to, course] of ROAD) {
-      if (n <= to) return { course, no: n - from };
-      from = to;
-    }
+    if (n <= BASIC_COUNT) return { course: 'basic', no: n };
+    if (n <= EASY_END) return { course: 'easy', no: n - BASIC_COUNT };
+    if (n <= NORMAL_END) return { course: 'normal', no: n - EASY_END };
+    // その先は6問周期。難しい2問ごとに、easy と normal を交互に息抜きとして挟む
+    const k = n - NORMAL_END - 1, round = Math.floor(k / 6), r = k % 6;
+    if (r === 2) return { course: 'easy', no: EASY_END - BASIC_COUNT + 1 + round };
+    if (r === 5) return { course: 'normal', no: NORMAL_END - EASY_END + 1 + round };
+    return { course: 'hard', no: round * 4 + (r < 2 ? r : r - 1) + 1 };
   }
 
   function board(rand, w, h, n) {

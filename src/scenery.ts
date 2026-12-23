@@ -326,5 +326,5 @@ export function armillary(): string {
 export function wind(): string {
   return fuse([puff(-20, -8, 15, 13, 7), puff(-24, 10, 14, 12, 7), puff(-6, -20, 15, 11, 7)], C.cream, 2) + path('M-16-16Q0-26 14-14Q18-8 16-4L24 0 17 4Q22 7 17 10 16 20 2 21-14 20-18 8Z', C.flesh, 1.4) + ink('M4-9q5-4 9 0M14 5q5 0 4 3', 1.3) + path(oval(8, -5, 1.9), INK, 0) + tex(oval(0, 8, 9, 7), 'hatch', .9) + ink('M26 2Q44-6 60-2T96-6M27 5Q46 4 64 8T104 6M26 8Q42 14 58 18T90 20', 1.3, C.cream) + ink('M-17-18q8-6 14-2M-19-10q6-6 12-4M-20 0q4-5 10-5', 1);
 }
-export const banner = (name: string) => path('M-58-4-74 2-64 9-74 17H-50V2ZM58-4 74 2 64 9 74 17H50V2Z', C.redDark, 1.2) + path('M-60-14Q-30-22 0-17T60-14V8Q30 0 0 5T-60 8Z', C.cream, 1.5) + ink('M-57-11Q-30-18.5 0-14T57-11M-57 5Q-30-2 0 2T57 5', .7, C.red)
-  + `<text x="0" y="0" text-anchor="middle" font-family="'Kaisei Tokumin',serif" font-size="17" font-weight="800" letter-spacing="3" fill="${INK}">${name}</text>`;
+export const banner = (name: string) => { const cjk = /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3]/.test(name), size = Math.min(17, 106 / ([...name].length * (cjk ? 1.1 : .5))).toFixed(1); return path('M-58-4-74 2-64 9-74 17H-50V2ZM58-4 74 2 64 9 74 17H50V2Z', C.redDark, 1.2) + path('M-60-14Q-30-22 0-17T60-14V8Q30 0 0 5T-60 8Z', C.cream, 1.5) + ink('M-57-11Q-30-18.5 0-14T57-11M-57 5Q-30-2 0 2T57 5', .7, C.red)
+  + `<text x="0" y="0" text-anchor="middle" style="font-family:var(--font),serif" font-size="${size}" font-weight="800"${cjk ? ' letter-spacing="2"' : ''} fill="${INK}">${name}</text>`; };

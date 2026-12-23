@@ -4,6 +4,7 @@ import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
 import { ignite } from './enter.ts';
 import { game, type cleared } from './game.ts';
+import { say } from './i18n.ts';
 import * as L from './logic.ts';
 import { look, node, road, shape } from './road.ts';
 
@@ -31,7 +32,7 @@ async function sceneClear(goal: number) {
   const c = goal ? COLOR[L.fam(goal)] : '#e9e2ff', side = $('circle').clientWidth, fx = $('fx');
   const { w, cells } = game.get()!.stage, h = cells.length / w, size = $('board').clientWidth / w;
   fx.style.setProperty('--c', c);
-  fx.innerHTML = '<div class="wave"></div>'.repeat(3) + '<div class="spark"></div>'.repeat(22) + `<div id="banner">${goal ? '錬成成功' : '完全消滅'}</div>`;
+  fx.innerHTML = '<div class="wave"></div>'.repeat(3) + '<div class="spark"></div>'.repeat(22) + `<div id="banner">${say(goal ? 'success' : 'vanished')}</div>`;
   for (const e of $('board').querySelectorAll('.well,.way')) act(e, { opacity: [1, .12] }, 500);
   const t = $('board').querySelector<HTMLElement>('.tile:not(.gone)');
   if (t) {

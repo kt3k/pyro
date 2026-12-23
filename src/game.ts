@@ -2,7 +2,8 @@
 import { Signal } from '@kt3k/cell';
 import { NAMES, label } from './elements.ts';
 import * as L from './logic.ts';
-import { S, isDone, markDone, save } from './progress.ts';
+import { say } from './i18n.ts';
+import { S, isDone, markDone, save, use, used } from './progress.ts';
 import { prepare, stageOf } from './stages.ts';
 
 export interface Piece { id: number; v: number; born?: number }     // born は合成で生まれた地点
@@ -15,15 +16,18 @@ export interface Game {
   count: number;        // 手数
   won: boolean;
   stuck: boolean;
+  retry: boolean;       // 「最初から」でやり直したか
   done: boolean;        // この問題を一度でも解いたか
 }
 export const game = new Signal<Game | null>(null);
 export const message = new Signal('');
-export const hinted = new Signal<L.Move | null>(null);
+export const hinted = new Signal<number[] | null>(null);          // ヒントで示す元素の位置
+export const spoken = new Signal(false);                          // message が錬金術師の言葉か
+const tell = (text: string, voice = false) => { spoken.update(voice); message.update(text); };
 // クリアの知らせ。opens は次の問題が新しく開くか
 export const cleared = new Signal<{ no: number; goal: number; opens: boolean } | null>(null);
 
-let uid = 0, run = 0;
+let uid = 0, run = 0, retry = false;
 export const values = (b: Board) => b.map(p => p ? p.v : 0);
 
 // 1手進めた盤面を作る
@@ -38,9 +42,9 @@ function show(stage: L.Stage, board: Board) {
   if (won) { markDone(S.n); prepare(S.n + 1); }
   save();
   const stuck = !won && !L.moves(cells, stage.w).length;
-  game.update({ run, no: S.n, stage, board, count: S.moves.length, won, stuck, done: isDone(S.n) });
-  if (won) message.update(`クリア！ ${S.moves.length}手で完成。`);
-  else if (stuck) message.update('もう合成できる組がない。最初からやり直そう。');
+  game.update({ run, no: S.n, stage, board, count: S.moves.length, won, stuck, retry, done: isDone(S.n) });
+  if (won) tell(say('cleared', { n: S.moves.length }));
+  else if (stuck) tell(say('stuck'));
 }
 
 // S.n の問題を始める。keep なら保存した手順の続きから
@@ -53,8 +57,8 @@ export function load(keep = false) {
     if (!L.play(values(board), i, j, w)) { S.moves = []; board = start(); break; }
     board = step(board, i, j, w);
   }
-  run++;
-  message.update(stage.tip || '');
+  run++; retry = !keep;
+  tell(stage.tip ? say(stage.tip) : '');
   show(stage, board);
 }
 
@@ -63,15 +67,26 @@ export function merge(i: number, j: number) {
   const { stage, board } = game.get()!;
   const opens = !isDone(S.n) && !isDone(S.n + 1), r = L.merge(board[i]!.v, board[j]!.v);
   S.moves.push([i, j]);
-  message.update(r ? `${NAMES[r - 1]}ができた。` : '対消滅した。');
+  tell(r ? say('made', { x: NAMES[r - 1] }) : say('gone'));
   show(stage, step(board, i, j, stage.w));
   if (game.get()!.won) cleared.update({ no: S.n, goal: stage.goal, opens });
 }
 
+// ヒントは1問に3回まで。使うたびに詳しくなり、やり直しても回数は戻らない
+export const HINTS = 3;
+export const lights = () => HINTS - used(S.n);
 export function hint() {
-  const { stage, board } = game.get()!, path = L.solve(values(board), stage.w, stage.goal);
-  hinted.update(path && [...path[0]]);
-  if (!path) return message.update('この先にクリアはない。最初からやり直そう。');
-  const [i, j] = path[0];
-  message.update(`${label(board[i]!.v)}を${j === i - 1 ? '左' : j === i + 1 ? '右' : j < i ? '上' : '下'}へ。`);
+  const { stage, board, won } = game.get()!, { w, goal } = stage, step = used(S.n) + 1;
+  if (won || step > HINTS) return;
+  const path = L.solve(values(board), w, goal);
+  if (!path) { hinted.update([]); return tell(say('dead'), true); }        // 行き止まりを教えるだけなら、回数は減らない
+  use(S.n);
+  const [i, j] = path[0], x = label(board[i]!.v);
+  hinted.update(step === 1 ? [] : step === 2 ? [i] : [i, j]);
+  if (step === 1) {                                        // 解き方の終わりの形だけを教える
+    const end = path.slice(0, -1).reduce((c, [a, b]) => L.play(c, a, b, w)!, values(board)), [a, b] = path[path.length - 1];
+    tell(say('h1', { a: label(end[a]), b: label(end[b]) }), true);
+  } else if (step === 2) tell(say('h2', { x }), true);
+  else tell(say('h3', { x, d: say(j === i - 1 ? 'left' : j === i + 1 ? 'right' : j < i ? 'up' : 'down') }), true);
 }
+export const refuse = (why: 'noPair' | 'over') => tell(say(why));

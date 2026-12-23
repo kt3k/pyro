@@ -1,12 +1,9 @@
 // 元素の名前と見た目
+import { say, words } from './i18n.ts';
 import * as L from './logic.ts';
 
-export const NAMES = [
-  'ルミニウム', 'エンベリウム', 'ソラニウム', 'オーリウム', 'ヘリアジウム', 'カンデニウム', 'アストリウム', 'フレアニウム', 'フェニキウム',
-  'スピニウム', 'ラメンチウム', 'ルベリウム', 'コルニウム', 'ガルニウム', 'ヴェスピウム', 'クリムゾニウム', 'ドラコニウム', 'ティタノイウム',
-  'モスニウム', 'ノクチウム', 'マリニウム', 'ヴェルジウム', 'アビシウム', 'シレニウム', 'グラシウム', 'レヴィアウム', 'オケアニウム'];
-const SHAPES = ['丸', '三角', '四角'];
-export const label = (v: number) => `${SHAPES[L.fam(v)]}の${L.num(v)}`;
+export const NAMES = words.names;
+export const label = (v: number) => say('label', { s: words.shapes[L.fam(v)], n: L.num(v) });
 
 export const COLOR = ['#ffc94d', '#ff7070', '#54dcb8'];
 const sign = (f: number, a: string) => [

@@ -6,7 +6,7 @@ export interface Stage {
   w: number;        // 横のマス数
   cells: number[];
   goal: number;     // 0 = 全部消す、それ以外 = その元素1つだけ残す
-  tip?: string;
+  tip?: 'tip1' | 'tip2' | 'tip3' | 'tip4';     // 添える説明。文は locales にある
 }
 
 export const fam = (v: number) => Math.floor((v - 1) / 9);
@@ -110,10 +110,10 @@ function rng(seed: number): () => number {
 }
 
 const FIXED: Stage[] = [
-  { w: 2, cells: [el(0, 3), el(0, 2)], goal: el(0, 5), tip: '同じ形は足し算。片方をもう片方へスワイプしよう。' },
-  { w: 2, cells: [el(0, 5), el(1, 2)], goal: el(2, 3), tip: '違う形は引き算。形は「残りの1つ」に変わる。' },
-  { w: 3, cells: [el(0, 1), el(0, 2), el(1, 3)], goal: 0, tip: '違う形で同じ数字なら、両方消える。' },
-  { w: 3, cells: [el(0, 3), el(0, 2), el(1, 1)], goal: el(2, 4), tip: '合成する順番で、結果が変わる。' },
+  { w: 2, cells: [el(0, 3), el(0, 2)], goal: el(0, 5), tip: 'tip1' },
+  { w: 2, cells: [el(0, 5), el(1, 2)], goal: el(2, 3), tip: 'tip2' },
+  { w: 3, cells: [el(0, 1), el(0, 2), el(1, 3)], goal: 0, tip: 'tip3' },
+  { w: 3, cells: [el(0, 3), el(0, 2), el(1, 1)], goal: el(2, 4), tip: 'tip4' },
 ];
 // [横, 縦, 素材数, 目標とする「でたらめに解ける確率」]
 type Recipe = [w: number, h: number, n: number, chance: number];

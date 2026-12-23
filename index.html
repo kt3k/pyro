@@ -6,12 +6,12 @@
 <meta name="claude:search" content="Pyro は、架空の元素を隣同士で合成するスマホ向けパズルゲームの試作。3種の形と1〜9の数字を持つ元素をスワイプで重ね、指定の元素を1つだけ残すか、全部消すとクリア。合成すると上の元素が落ちてくる。海・森・村・都・竜の山・天球と登っていく中世写本風の絵地図からステージを選び、クリアすると次が開く。ステージは際限なく続く。暗い石板に刻まれた錬成陣が盤面で、合成すると円をつなぐ線が光り、丸・三角・四角の印が線を伝って重なる。Element merge puzzle game, medieval alchemy, transmutation circle.">
 <meta name="theme-color" content="#1f1c24">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Kaisei+Tokumin:wght@500;800&family=Pirata+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Pirata+One&display=swap">
 <style>
 :root{color-scheme:dark;--slab:#26232b;--ink:#dcc894;--dark:#16151b;--line:#57525c;--gold:#a08b5e;--lit:#ffe39a}
 *{box-sizing:border-box;min-width:0}
 html,body,main{touch-action:pan-y}
-body{margin:0;background:var(--slab);color:var(--ink);font:500 16px/1.5 "Kaisei Tokumin","Hiragino Mincho ProN","Yu Mincho",serif;overflow-x:clip}
+body{margin:0;background:var(--slab);color:var(--ink);font:500 16px/1.5 var(--font),"Hiragino Mincho ProN","Yu Mincho",serif;overflow-x:clip}
 #slab{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 main{overflow-x:clip;max-width:440px;margin:auto;padding:10px 16px 40px;display:grid;gap:8px}
 h1{font:400 40px/1 "Pirata One","Grenze Gotisch",serif;margin:0;flex:1}
@@ -98,7 +98,30 @@ button:disabled{color:#85808a;cursor:default}
 @keyframes glow{to{stroke:#fff2c4;stroke-width:5}}
 @keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #msg{min-height:42px;line-height:1.35;font-size:15px;margin:0;display:grid;place-items:center;text-align:center}
-#tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#tools{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:88px;overflow:hidden}
+#reset{padding:0 18px;flex:none}
+#msg>span:not(:empty){transition:background .2s}
+#msg.said{justify-items:end}
+#msg.said>span{background:#efe3c2;color:#241c14;border-radius:14px;padding:7px 14px;position:relative}
+#msg.said>span::after{content:"";position:absolute;inset-inline-end:34px;bottom:-9px;border:10px solid #0000;border-top-color:#efe3c2;border-bottom:0}
+#tools #helper{background:none;border:0;padding:0;height:88px;display:flex;align-items:flex-end;gap:4px;transform:translateY(105%);visibility:hidden;transition:transform .55s cubic-bezier(.3,1.4,.5,1),visibility 0s .55s;color:inherit}
+#tools #helper.here{transform:none;visibility:visible;transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+#helper svg{height:88px;width:93px;flex:none;stroke-linecap:round;stroke-linejoin:round}
+#offer{align-self:center;display:grid;gap:5px;justify-items:center;font-size:14px;line-height:1.25;padding:7px 11px;border-radius:12px;background:var(--dark);border:1px solid var(--gold)}
+#helper.spent #offer{visibility:hidden}
+#offer i{display:flex;gap:5px}
+#offer b{width:9px;height:13px;border-radius:50% 50% 50% 50%/70% 70% 35% 35%;background:#3b3740}
+#offer b.on{background:#ffb648;box-shadow:0 0 7px 1px #ff9a3c}
+#helper .flame{transform-origin:92px 67px;animation:flame .7s ease-in-out infinite alternate}
+#helper .eyes{transform-origin:44px 43px;animation:blink 4.2s infinite}
+#helper .lamp{transform-origin:70px 84px;animation:lamp 2.4s ease-in-out infinite alternate}
+@keyframes flame{to{transform:scale(.85,1.15)}}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+@keyframes lamp{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+#lang{font:inherit;font-size:14px;color:inherit;background:#120f18aa;border:1px solid var(--gold);border-radius:14px;padding:3px 10px;margin-inline-start:10px;max-width:112px;appearance:none;-webkit-appearance:none;text-align:center}
+#lang option{background:#16151b;color:#dcc894}
+#circle,#road,#atlas{direction:ltr}
+:lang(ko){word-break:keep-all}
 #tools #reset.stuck{background:#8f2433;border-color:#e2705f}
 #tools.off,#tools.off~#book{visibility:hidden}
 #fx{position:absolute;inset:0;pointer-events:none;z-index:4}
@@ -108,7 +131,8 @@ button:disabled{color:#85808a;cursor:default}
 .drop{position:absolute;border-radius:50%;border:4px solid var(--c);opacity:0}
 .wave{position:absolute;inset:0;border-radius:50%;border:4px solid var(--c);opacity:0}
 #banner{position:absolute;left:-16px;right:-16px;top:76%;padding:6px 0 8px;text-align:center;font-size:34px;line-height:1.2;font-weight:800;color:var(--lit);background:linear-gradient(90deg,#16151b00,#16151bf2 22% 78%,#16151b00);opacity:0}
-#banner.small{font-size:25px}
+#banner{overflow-wrap:break-word;padding-inline:20px!important}
+#banner.small{font-size:24px}
 #veil{position:fixed;inset:0;z-index:20;touch-action:none}
 #veil span{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);white-space:nowrap;padding:4px 16px;border-radius:20px;background:#16151be6;font-size:14px;color:#c5b88f}
 #map.busy #foot{visibility:hidden}
@@ -135,7 +159,9 @@ h2{font-size:18px;font-weight:800;margin:0}
 #rules{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 #rules li{display:flex;align-items:center;gap:5px;font-weight:800}
 #rules svg{width:44px;height:44px;flex:none}
-#rules span{margin-left:auto;text-align:right;font-weight:500;font-size:14px}
+#rules i{display:flex;align-items:center;gap:5px;font-style:normal;flex:none}
+#rules em{font-style:normal;font-size:14px;min-width:44px;text-align:center}
+#rules span{margin-inline-start:auto;text-align:end;font-weight:500;font-size:14px}
 p{margin:0}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}.burst{display:none}}
 </style>
@@ -144,7 +170,7 @@ p{margin:0}
 <svg id="slab" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="shade" r=".75"><stop offset=".45" stop-opacity="0"/><stop offset="1" stop-opacity=".45"/></radialGradient></defs><g fill="none" stroke="#1c1a20" stroke-width="3"><path d="M0 150H400M0 560H400M130 0V150M290 0V150M60 150V560M350 150V560M190 560V800M330 560V800"/><path d="M130 60l-24 22 6 20-18 14M350 430l-16 14 4 22-12 10M190 650l22 16-4 18" stroke-width="1.5"/></g><path fill="url(#shade)" d="M0 0h400v800H0Z"/></svg>
 <main class="js-screens">
   <section id="map">
-    <header id="top"><h1>Pyro</h1><span id="count" class="js-count"></span></header>
+    <header id="top"><h1>Pyro</h1><span id="count" class="js-count"></span><select id="lang" class="js-language" aria-label="Language"></select></header>
     <div id="debug" class="js-debug" hidden></div>
     <div id="road" class="js-road"></div>
     <div id="foot"><button id="resume" class="js-resume"></button></div>
@@ -154,17 +180,17 @@ p{margin:0}
   <div id="goal" class="js-goal"></div>
   <div id="circle" class="js-circle"><svg id="ring" viewBox="-100 -100 200 200" aria-hidden="true"></svg><div id="board"></div><div id="fx" aria-hidden="true"></div></div>
   <p id="msg" class="js-message" role="status"></p>
-  <div id="tools" class="js-tools"><button id="reset">最初から</button><button id="hint">ヒント</button></div>
+  <div id="tools" class="js-tools"><button id="reset" data-t="reset"></button><button id="helper" class="js-helper" disabled></button></div>
   <section id="book">
-  <h2>合成のルール</h2>
+  <h2 data-t="rules"></h2>
   <ul id="rules" class="js-rules"></ul>
-  <p>隣り合う2つだけを合成でき、結果はスワイプした先に残ります。下が空くと、上の元素は落ちます。10以上になる合成はできません。タップで選んでから、隣をタップしても合成できます。</p>
+  <p data-t="how"></p>
   </section>
   </section>
 </main>
 <div id="omen" aria-hidden="true"></div>
 <div id="iris" hidden></div><div id="title" aria-hidden="true"></div>
-<div id="veil" class="js-veil" hidden><span>タップでとばす</span></div>
+<div id="veil" class="js-veil" hidden><span data-t="skip"></span></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

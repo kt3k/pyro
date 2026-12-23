@@ -1,11 +1,12 @@
 // 問題の画面のうち、陣のまわりの部品
 import type { Context } from '@kt3k/cell';
 import { NAMES, label, sprite } from '../elements.ts';
-import { game, hint, load, message } from '../game.ts';
+import { game, load, message, spoken } from '../game.ts';
+import { say } from '../i18n.ts';
 import * as L from '../logic.ts';
 
 export function Nav({ query, subscribe }: Context) {
-  subscribe(game, g => { if (g) query('#no')!.textContent = `第${g.no}問` + (g.done ? ' ✓' : ''); });
+  subscribe(game, g => { if (g) query('#no')!.textContent = say('stage', { n: g.no }) + (g.done ? ' ✓' : ''); });
 }
 
 export function Goal({ el, subscribe }: Context) {
@@ -15,19 +16,19 @@ export function Goal({ el, subscribe }: Context) {
     run = g.run;
     const { goal } = g.stage;
     el.innerHTML = goal
-      ? `${sprite(goal)}<div>お題<b>${label(goal)}を1つだけ残す</b>${NAMES[goal - 1]}</div>`
-      : '<div>お題<b>全部消す</b>盤面に何も残さない</div>';
+      ? `${sprite(goal)}<div>${say('goal')}<b>${say('only', { x: label(goal) })}</b>${NAMES[goal - 1]}</div>`
+      : `<div>${say('goal')}<b>${say('none')}</b>${say('noneSub')}</div>`;
   });
 }
 
 export function Message({ el, subscribe }: Context) {
-  subscribe(message, t => { el.textContent = t; });
+  subscribe(message, t => { el.innerHTML = '<span></span>'; el.firstElementChild!.textContent = t; });
+  subscribe(spoken, v => { el.classList.toggle('said', v); });
 }
 
 export function Tools({ el, on, query, subscribe }: Context) {
   const reset = query<HTMLButtonElement>('#reset')!;
   on('click', '#reset', () => load());
-  on('click', '#hint', hint);
   subscribe(game, g => {
     if (!g) return;
     reset.disabled = !g.count;
@@ -37,8 +38,8 @@ export function Tools({ el, on, query, subscribe }: Context) {
 }
 
 const RULES: [number, number, string][] = [
-  [L.el(0, 3), L.el(0, 2), '同じ形は足し算'],
-  [L.el(0, 5), L.el(1, 2), '違う形は引き算、<br>残りの形になる'],
-  [L.el(0, 2), L.el(1, 2), '違う形で同じ数字は<br>両方消える'],
+  [L.el(0, 3), L.el(0, 2), say('r1')],
+  [L.el(0, 5), L.el(1, 2), say('r2')],
+  [L.el(0, 2), L.el(1, 2), say('r3')],
 ];
-export const Rules = () => RULES.map(([a, b, t]) => { const r = L.merge(a, b); return `<li>${sprite(a)}＋${sprite(b)}＝${r ? sprite(r) : 'なし'}<span>${t}</span></li>`; }).join('');
+export const Rules = () => RULES.map(([a, b, t]) => { const r = L.merge(a, b); return `<li><i dir="ltr">${sprite(a)}+${sprite(b)}=${r ? sprite(r) : `<em>${say('nothing')}</em>`}</i><span>${t}</span></li>`; }).join('');

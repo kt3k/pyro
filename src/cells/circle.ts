@@ -1,7 +1,7 @@
 // 錬成陣と盤面。元素を動かして合成する
 import type { Context } from '@kt3k/cell';
 import { COLOR, NAMES, label, sprite } from '../elements.ts';
-import { game, hinted, merge, message, values } from '../game.ts';
+import { game, hinted, merge, refuse as explain, values } from '../game.ts';
 import * as L from '../logic.ts';
 import { showing } from '../act.ts';
 
@@ -70,19 +70,19 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     }
   }
 
-  function refuse(i: number, text: string) {
+  function refuse(i: number, why: 'noPair' | 'over') {
     const e = els.get(game.get()!.board[i]!.id)!;
     e.classList.remove('no'); e.offsetWidth; e.classList.add('no');
-    message.update(text);
+    explain(why);
   }
 
   function tryMerge(i: number, j: number) {
     const { board: ps, won } = game.get()!, a = ps[i]!, b = ps[j];
     if (won || showing.get()) return;
     sel = -1;
-    if (j < 0 || !b || !L.adjacent(i, j, w)) { draw(); return refuse(i, 'そこには合成できる元素がない。'); }
+    if (j < 0 || !b || !L.adjacent(i, j, w)) { draw(); return refuse(i, 'noPair'); }
     const r = L.merge(a.v, b.v);
-    if (r < 0) { draw(); return refuse(i, '足すと10以上になるので合成できない。'); }
+    if (r < 0) { draw(); return refuse(i, 'over'); }
     const e = els.get(a.id)!;
     e.style.zIndex = '3'; e.style.transitionDelay = '0s,.14s'; e.style.transform = pos(j);
     light(i, j, a.v);

@@ -3,6 +3,7 @@ import { act, begin, hurried, stopShow, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { COLOR, label } from './elements.ts';
 import { game } from './game.ts';
+import { say } from './i18n.ts';
 import * as L from './logic.ts';
 import * as O from './lore.ts';
 import { look, node } from './road.ts';
@@ -62,7 +63,7 @@ export async function ignite(n: number, live: () => boolean, withBird: boolean) 
   if (!live()) return;
   const iris = $('iris'), title = $('title'), pos = `translate(${x}px,${y}px)`;
   iris.hidden = false;
-  title.innerHTML = `<i class="halo"></i>${'<i class="mote"></i>'.repeat(24)}${EMBLEM}<b>第${n}問</b><span>${names[Math.floor((n - 1) / 10) % names.length]}</span>`;
+  title.innerHTML = `<i class="halo"></i>${'<i class="mote"></i>'.repeat(24)}${EMBLEM}<b>${say('stage', { n })}</b><span>${names[Math.floor((n - 1) / 10) % names.length]}</span>`;
   act(title, { opacity: [0, 1] }, 200, { delay: 200 });
   act(title.querySelector('.halo')!, [{ transform: 'rotate(0) scale(.3)', opacity: 0 }, { opacity: 1, offset: .4 }, { transform: 'rotate(70deg) scale(1.15)', opacity: .8 }], 1900, { delay: 350, easing: 'ease-out' });
   title.querySelectorAll('.mote').forEach((e, k) => {      // 火の粉が渦を巻いて紋章に集まる
@@ -84,7 +85,7 @@ export async function assemble() {
   const c = goal ? COLOR[L.fam(goal)] : '#e9e2ff', mid = circle.getBoundingClientRect(), cx = mid.x + mid.width / 2, cy = mid.y + mid.height / 2;
   const live = begin();
   fx.style.setProperty('--c', c);
-  fx.innerHTML = '<i class="arm"></i><i class="arm"></i>' + '<div class="wave"></div>'.repeat(3) + `<div id="banner" class="small">${goal ? label(goal) + 'を1つだけ残す' : '全部消す'}</div>`;
+  fx.innerHTML = '<i class="arm"></i><i class="arm"></i>' + '<div class="wave"></div>'.repeat(3) + `<div id="banner" class="small">${goal ? say('only', { x: label(goal) }) : say('none')}</div>`;
 
   // 紋章が陣の位置へ動いて、輪に変わる
   iris.hidden = false;
@@ -129,7 +130,7 @@ export async function assemble() {
   // 操作まわり
   const slide = (e: Element, from: string, delay: number) => act(e, { opacity: [0, 1], transform: [from, 'none'] }, 420, { delay, easing: POP });
   slide($('no'), 'translateY(-50px)', 3750);
-  slide($('msg'), 'translateY(16px)', 3950); slide($('reset'), 'translateY(80px)', 4000); slide($('hint'), 'translateY(80px)', 4100); slide($('book'), 'translateY(80px)', 4200);
+  slide($('msg'), 'translateY(16px)', 3950); slide($('reset'), 'translateY(80px)', 4000); slide($('book'), 'translateY(80px)', 4200);
   act(circle, { transform: ['scale(1)', 'scale(1.045)', 'scale(1)'] }, 420, { delay: 4250 });
   await wait(4720);
   if (live()) stopShow();                                  // 動きをすべて外すと、ふだんの見た目に重なる

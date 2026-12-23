@@ -1,5 +1,6 @@
 // 地図の景色。10問で1つの世界になり、下から順に登っていく。ゲームのルールとは関係しない。
 // 絵は 400×960 の座標で描く。道は PATH の位置を通るので、大きなものは道の反対側に置く。
+import { words } from './i18n.ts';
 import { C, INK, curve, flat, glow, ink, oval, path, pick, puff, put, range, reseed, rnd, seg, stack, tex, type P } from './ink.ts';
 import * as L from './life.ts';
 import * as O from './lore.ts';
@@ -179,12 +180,12 @@ const comet = path('M0-7Q-50-22-120-46-70-8-4 8Q-50 6-90 2-50 14 0 9Z', C.goldLi
 // alive: ゆっくり動くもの [横, 縦, 倍率, 絵, 動き]
 type Alive = [x: number, y: number, scale: number, art: string, how: string];
 const PLACES: { name: string; sky: string[]; art: () => string; alive: () => Alive[] }[] = [
-  { name: '海獣の海', sky: ['#1b2748', '#37626a', '#5f8c86', '#5f8c86'], art: sea, alive: () => [[92, 782, 1.25, put(0, 40, 1, A.ship() + put(-44, -40, .95, L.traveller) + put(0, 12, 1.7, A.splash)), 'bob slow'], [340, 88, .56, O.bird[0](), 'bob']] },
-  { name: '狩りの森', sky: ['#8f9160', '#7d8150', '#8d8a52', '#a3975a'], art: forest, alive: () => [[190, 640, .7, A.birds(3), 'drift'], [346, 82, .6, O.bird[1](), '']] },
-  { name: '麦の村', sky: ['#a3975a', '#c0a860', '#cdb16c'], art: fields, alive: () => [[250, 399, 1.45, A.millSails, 'spin'], [344, 82, .62, O.bird[2](), 'bob']] },
-  { name: '鐘の都', sky: ['#cdb16c', '#cbae78', '#b99a72'], art: town, alive: () => [[84, 82, .92, O.bell, 'swing'], [84, 145, .8, clockFace, ''], [352, 97, .66, O.bird[3](), '']] },
-  { name: '竜の峰', sky: ['#b99a72', '#9a7f6a', '#4a4a68'], art: peaks, alive: () => [[196, 112, .8, A.birds(3), 'drift slow'], [344, 88, .7, put(0, 0, 1, O.bird[4](), false, 8), 'bob']] },
-  { name: '天球', sky: ['#4a4a68', '#28365f', '#1b2748'], art: heaven, alive: () => [[290, 424, 1.42, A.rays(28, 34, 70), 'spin slow'], [290, 424, 1.42, A.sunFace + put(0, -25, .78, O.sigil(5)), ''], [112, 652, .6, comet, 'drift slow'], [46, 528, .62, A.wind(), 'drift slow'], [331, 38, .85, put(0, 0, 1, O.egg, false, 24), 'bob slow']] },
+  { name: words.worlds[0], sky: ['#1b2748', '#37626a', '#5f8c86', '#5f8c86'], art: sea, alive: () => [[92, 782, 1.25, put(0, 40, 1, A.ship() + put(-44, -40, .95, L.traveller) + put(0, 12, 1.7, A.splash)), 'bob slow'], [340, 88, .56, O.bird[0](), 'bob']] },
+  { name: words.worlds[1], sky: ['#8f9160', '#7d8150', '#8d8a52', '#a3975a'], art: forest, alive: () => [[190, 640, .7, A.birds(3), 'drift'], [346, 82, .6, O.bird[1](), '']] },
+  { name: words.worlds[2], sky: ['#a3975a', '#c0a860', '#cdb16c'], art: fields, alive: () => [[250, 399, 1.45, A.millSails, 'spin'], [344, 82, .62, O.bird[2](), 'bob']] },
+  { name: words.worlds[3], sky: ['#cdb16c', '#cbae78', '#b99a72'], art: town, alive: () => [[84, 82, .92, O.bell, 'swing'], [84, 145, .8, clockFace, ''], [352, 97, .66, O.bird[3](), '']] },
+  { name: words.worlds[4], sky: ['#b99a72', '#9a7f6a', '#4a4a68'], art: peaks, alive: () => [[196, 112, .8, A.birds(3), 'drift slow'], [344, 88, .7, put(0, 0, 1, O.bird[4](), false, 8), 'bob']] },
+  { name: words.worlds[5], sky: ['#4a4a68', '#28365f', '#1b2748'], art: heaven, alive: () => [[290, 424, 1.42, A.rays(28, 34, 70), 'spin slow'], [290, 424, 1.42, A.sunFace + put(0, -25, .78, O.sigil(5)), ''], [112, 652, .6, comet, 'drift slow'], [46, 528, .62, A.wind(), 'drift slow'], [331, 38, .85, put(0, 0, 1, O.egg, false, 24), 'bob slow']] },
 ];
 
 // 火の鳥が落とした羽根。[横, 縦, 傾き]

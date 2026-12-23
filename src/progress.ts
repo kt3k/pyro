@@ -7,17 +7,20 @@ interface Save {
   n: number;                      // 最後に開いた問題の番号
   done: Record<string, 1>;        // クリア済み。キーは「コース-番号」
   moves: Move[];
+  used: Record<string, number>;   // まだ解いていない問題で、もらったヒントの数
 }
 const KEY = 'pyro-2';
-export const S: Save = { n: 1, done: {}, moves: [] };
+export const S: Save = { n: 1, done: {}, moves: [], used: {} };
 if (!DEBUG) try {
   const old = JSON.parse(localStorage.getItem(KEY) ?? 'null') || {};
-  Object.assign(S, { n: old.n || 1, done: old.done || {}, moves: old.n && old.moves || [] });
+  Object.assign(S, { n: old.n || 1, done: old.done || {}, moves: old.n && old.moves || [], used: old.used || {} });
 } catch {}
 export const save = () => { if (!DEBUG) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 const keyOf = (n: number) => { const { course, no } = locate(n); return `${course}-${no}`; };
 export const isDone = (n: number) => !!S.done[keyOf(n)];
-export const markDone = (n: number) => { S.done[keyOf(n)] = 1; };
+export const markDone = (n: number) => { S.done[keyOf(n)] = 1; delete S.used[keyOf(n)]; };
+export const used = (n: number) => S.used[keyOf(n)] || 0;
+export const use = (n: number) => { S.used[keyOf(n)] = used(n) + 1; save(); };
 export const isOpen = (n: number) => DEBUG || n === 1 || isDone(n) || isDone(n - 1);
 export const frontier = () => { let n = 1; while (isDone(n)) n++; return n; };   // まだ解いていない最初の問題

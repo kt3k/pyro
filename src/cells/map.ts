@@ -2,6 +2,7 @@
 import type { Context } from '@kt3k/cell';
 import { DEBUG } from '../debug.ts';
 import { DEFS } from '../ink.ts';
+import { LANGS, lang, say, setLang } from '../i18n.ts';
 import { pick } from '../nav.ts';
 import { frontier, isDone } from '../progress.ts';
 import { road, shape } from '../road.ts';
@@ -19,11 +20,11 @@ export function Road({ el, on, onUnmount, subscribe }: Context) {
     const { now } = r;
     W = el.clientWidth;
     const { places, last, tall, x, y, path } = shape(W, now);
-    let html = `<div class="inks" aria-hidden="true">${DEFS}</div>` + World.scenes(places) + '<p id="more">この先も道は続く</p>';
+    let html = `<div class="inks" aria-hidden="true">${DEFS}</div>` + World.scenes(places) + `<p id="more">${say('more')}</p>`;
     html += `<svg viewBox="0 0 ${W} ${tall}" aria-hidden="true"><path d="${path(last)}"/><path id="trail" d="${path(last)}"/><path id="lit" d="${path(now)}"/></svg>`;
     for (let n = 1; n <= last; n++) {
       const open = n === now || isDone(n) || DEBUG && !showing.get();   // 演出中は錠が要るので、デバッグでも閉じておく
-      html += `<button class="node${n === now ? ' now' : isDone(n) ? ' clear' : ''}" data-n="${n}" style="left:${x(n)}px;top:${y(n)}px" aria-label="第${n}問${n !== now && isDone(n) ? '、クリア済み' : open ? '' : '、まだ開いていない'}"${open ? '' : ' disabled'}>${n}${open ? '' : LOCK}</button>`;
+      html += `<button class="node${n === now ? ' now' : isDone(n) ? ' clear' : ''}" data-n="${n}" style="left:${x(n)}px;top:${y(n)}px" aria-label="${say('stage', { n })}${n !== now && isDone(n) ? ', ' + say('isDone') : open ? '' : ', ' + say('isLocked')}"${open ? '' : ' disabled'}>${n}${open ? '' : LOCK}</button>`;
     }
     el.style.height = tall + 'px';
     el.innerHTML = html;
@@ -38,10 +39,15 @@ export function Road({ el, on, onUnmount, subscribe }: Context) {
 }
 
 export function Count({ el, subscribe }: Context) {
-  subscribe(road, () => { el.textContent = `${frontier() - 1}問クリア`; });
+  subscribe(road, () => { el.textContent = say('count', { n: frontier() - 1 }); });
 }
 
 export function Resume({ el, on, subscribe }: Context) {
   on('click', () => pick(frontier()));
-  subscribe(road, r => { if (r) el.textContent = `第${r.now}問に挑む`; });
+  subscribe(road, r => { if (r) el.textContent = say('play', { n: r.now }); });
+}
+
+export function Language({ el, on }: Context) {
+  on('change', () => setLang((el as HTMLSelectElement).value));
+  return Object.entries(LANGS).map(([code, { name }]) => `<option value="${code}" lang="${code}"${code === lang ? ' selected' : ''}>${name}</option>`).join('');
 }

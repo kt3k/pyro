@@ -1,9 +1,11 @@
 import { mount, register } from '@kt3k/cell';
 import { Debug } from './cells/debug.ts';
 import { Circle } from './cells/circle.ts';
-import { Count, Resume, Road } from './cells/map.ts';
+import { Helper } from './cells/helper.ts';
+import { Count, Language, Resume, Road } from './cells/map.ts';
 import { Goal, Message, Nav, Rules, Tools } from './cells/play.ts';
 import { Screens, Veil } from './cells/screens.ts';
+import { dress } from './i18n.ts';
 import { show } from './nav.ts';
 
 // 画面の拡大縮小を止める。iPhone の Safari は viewport の指定だけでは止まらない
@@ -13,6 +15,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
 history.scrollRestoration = 'manual';                     // 地図の位置はこちらで決める
 history.replaceState(null, '', location.pathname + location.search);   // 開いたときは必ず地図から
 
+dress();
 register(Screens, 'js-screens');
 register(Veil, 'js-veil');
 register(Count, 'js-count');
@@ -24,6 +27,8 @@ register(Circle, 'js-circle');
 register(Message, 'js-message');
 register(Tools, 'js-tools');
 register(Rules, 'js-rules');
+register(Helper, 'js-helper');
+register(Language, 'js-language');
 register(Debug, 'js-debug');
 mount();                                                   // フォントなどの読み込みを待たずに始める
 show();

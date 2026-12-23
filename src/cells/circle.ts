@@ -1,6 +1,5 @@
 // 錬成陣と盤面。元素を動かして合成する
 import type { Context } from '@kt3k/cell';
-import { pointer } from '../dom.ts';
 import { COLOR, NAMES, label, sprite } from '../elements.ts';
 import { game, hinted, merge, message, values } from '../game.ts';
 import * as L from '../logic.ts';
@@ -100,11 +99,11 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     const x = i % w + dx, y = Math.floor(i / w) + dy;
     return x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x;
   };
-  on('pointerdown', pointer(e => {
+  on('pointerdown', e => {
     const t = tileAt(e);
     swiped = false;
     drag = t && { i: +t.dataset.i!, x: e.clientX, y: e.clientY, id: e.pointerId };
-  }));
+  });
   const follow = (e: PointerEvent) => {
     if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;

@@ -101,7 +101,6 @@ const knollArt = () => {
 
 // ---- 4. 鐘の都 ----
 const town = () => {
-  const roofs = [C.red, C.red, '#8b4a32', C.blue, C.ochre];
   // 道の通る所は壁を切り、門の塔を両側に立てる
   const wall = flat(seg([[176, 12], [274, 12], [262, -34], [186, -34]]), '#c9b282') + tex(seg([[176, 12], [274, 12], [262, -34], [186, -34]]), 'brick', .4) + range(9, k => {
     if (k === 4 || k === 5) return '';
@@ -109,29 +108,38 @@ const town = () => {
     return path(d, C.stone, 1.1) + tex(d, 'brick', .8) + path(range(5, i => `M${x - 25 + i * 10} -24v-6h6v6Z`).join(''), C.stone, .8);
   }).join('') + path('M175 0V-28H181V2ZM275 0V-28H269V2Z', '#4a3a2c', 1.2) + put(160, 5, 1, A.gate) + put(290, 5, .8, A.gate) + put(18, 4, .85, A.squareTower(28, 42)) + put(390, 4, .85, A.squareTower(28, 42));
   const square = (w: number, h: number) => { const d = curve(range(11, (k): P => { const t = k / 11 * Math.PI * 2, r = rnd(.86, 1.08); return [Math.cos(t) * w * r, Math.sin(t) * h * r]; }), true); return path(d, '#d8c69a', .8) + tex(d, 'brick', .3); };
-  const blocks = [[92, 758, 100, 78], [262, 232, 44, 30], [340, 640, 34, 24], [196, 576, 62, 14], [290, 450, 112, 122], [84, 168, 68, 96], [70, 618, 46, 20], [300, 618, 42, 20], [350, 130, 84, 84]];
-  // 家を軒を接して並べ、列と列のあいだを石畳の小路にする
+  // 下から、市の立つ下町、運河、大聖堂の石の街、灯のともる鐘楼の街。地区ごとに家のつくりを変える
+  const [LOW, STONE, DUSK] = [
+    { roofs: [C.red, C.red, '#8b4a32', C.ochre], walls: [C.cream, C.paper, '#d9a98a', '#cfae83'] },
+    { roofs: [C.blue, '#5d6b74', '#4c6a58', C.blue], walls: [C.cream, C.stone, '#cbbd9c'] },
+    { roofs: ['#7c3b34', '#5a4a5e', C.blueDark, '#8b4a32'], walls: [C.paper, '#c9a27c', '#bfa98a'] },
+  ];
+  const quarter = (y: number) => y > 600 ? LOW : y > 300 ? STONE : DUSK;
+  const blocks = [[92, 748, 104, 72], [234, 716, 50, 46], [290, 450, 112, 122], [88, 170, 44, 66], [120, 240, 24, 26], [186, 164, 70, 44], [350, 130, 84, 84], [262, 236, 46, 24], [200, 590, 420, 52], [352, 536, 50, 30], [150, 664, 60, 24], [214, 812, 40, 30], [372, 712, 40, 40], [166, 424, 30, 26]];
   const lane = (y: number, x: number) => y + Math.sin(x / 62 + y) * 8;
-  // 道から遠い家は色を沈めて、大聖堂を引き立てる
-  const building = (w: number, d: number, quiet: boolean) => {
-    const r = rnd(), roof = pick(quiet ? ['#a8694c', '#9a7452', '#7f7f78'] : roofs), wall = pick(quiet ? ['#d2ba8e', '#cbb083'] : [C.cream, C.cream, C.paper, '#cfae83']);
-    return r < .08 ? A.orchard : r < .26 ? A.hall(roof, wall) : r < .34 ? A.inn(roof) : A.house({ w, h: rnd(20, 38), d, roof, wall, style: rnd() < .72 ? 'timber' : 'stone', smoke: rnd() < .12 });
-  };
-  const row = (y: number): Item[] => { const out: Item[] = []; for (let x = rnd(-14, 0); x < 410;) {
-    const w = rnd(23, 33), d = rnd(14, 24), b = lane(y, x), hit = (r: number) => r > x - w / 2 - 26 && r < x + w / 2 + d + 26;
-    if (hit(roadX(b)) || hit(roadX(b - 34)) || blocks.some(([bx, by, rx, ry]) => Math.abs(x + d / 2 - bx) < rx && Math.abs(b - by) < ry)) { x += 9; continue; }
-    out.push([x, b, 1, building(w, d, Math.abs(x - roadX(b)) > 130)]);
-    x += w + d * .55;
+  // 家を軒を接して並べる。左右の向きを混ぜ、ところどころ棟続きの家並みにする
+  const row = (y: number): Item[] => { const out: Item[] = []; for (let x = rnd(-20, -6); x < 412;) {
+    const b = lane(y, x), { roofs, walls } = quarter(b), lit = b < 300, free = (width: number) => { const mid = x + width / 2, far = (r: number) => r < x - 17 || r > x + width + 17; return far(roadX(b)) && far(roadX(b - 34)) && !blocks.some(([bx, by, rx, ry]) => Math.abs(mid - bx) < rx + width * .3 && Math.abs(b - by) < ry); };
+    const n = Math.floor(rnd(2, 5)), kind = rnd();
+    if (kind < .34 && free(n * 20)) { out.push([x + n * 10, b, 1, A.terrace(n, walls, roofs, lit)]); x += n * 20 + 1; continue; }
+    const w = rnd(22, 34), d = rnd(13, 26), width = w + d;
+    if (!free(width)) { x += 5; continue; }
+    const flip = rnd() < .45, roof = pick(roofs), wall = pick(walls), art = kind < .5 ? A.hall(roof, wall, lit) : kind < .58 ? A.inn(roof) : A.house({ w, h: rnd(18, 42), d, roof, wall, style: quarter(b) === STONE || rnd() < .25 ? 'stone' : 'timber', smoke: rnd() < .12, lit });
+    out.push([flip ? x + width - w / 2 : x + w / 2, b, 1, art, flip]);
+    x += width * .86;
   } return out; };
-  const lines = range(14, k => 78 + k * 60);
-  const lanes = lines.map(y => curve(range(12, (k): P => [k * 38 - 8, lane(y, k * 38 - 8) + 11]))).join('');
+  const lines = range(15, k => 82 + k * 55);
+  const lanes = lines.filter(y => Math.abs(y - 580) > 30).map(y => curve(range(12, (k): P => [k * 38 - 8, lane(y, k * 38 - 8) + 11]))).join('');
   const canal = curve(range(12, (k): P => [k * 38 - 8, lane(558, k * 38 - 8) + 14]));
-  const crowd: Item[] = [[62, 726, .85, L.folk()], [88, 712, .85, L.folk(), true], [126, 752, .9, L.folk(), true], [70, 772, .9, L.folk()], [140, 780, .9, L.juggler], [28, 760, .9, L.folk()]];
-  return paper(C.wood) + tex('M0 0H400V860H0Z', 'brick', .16) + ink(lanes, 17, '#5b4630', .5) + ink(lanes, 15, '#d8c69a') + ink(canal, 27, INK, .8) + ink(canal, 24, '#4c7680') + ink(canal, 1, C.cream, .7) + put(196, 580, 1, A.bridge) + put(92, 756, 1, square(98, 66)) + put(290, 494, 1, square(114, 42))
-    + stack([...lines.flatMap(row),
+  const crowd: Item[] = [[62, 726, .85, L.folk()], [88, 712, .85, L.folk(), true], [126, 752, .9, L.folk(), true], [70, 772, .9, L.folk()], [140, 780, .9, L.juggler], [28, 760, .9, L.folk()], [150, 716, .85, L.folk()], [216, 752, .85, L.folk()], [258, 756, .85, L.folk(), true], [160, 196, .85, L.folk(), true], [214, 186, .85, L.folk()], [96, 553, .85, L.folk()]];
+  const quay = (x: number, n: number): Item => [x, 624, 1, A.terrace(n, [C.cream, '#d9a98a', '#b9c0b4', C.paper, '#d8bd78'], [C.red, '#8b4a32', C.blue])];
+  return paper(C.wood) + tex('M0 0H400V860H0Z', 'brick', .16) + ink(lanes, 17, '#5b4630', .5) + ink(lanes, 15, '#d8c69a') + ink(canal, 27, INK, .8) + ink(canal, 24, '#4c7680') + ink(canal, 1, C.cream, .7) + put(196, 580, 1, A.bridge) + put(92, 756, 1, square(98, 66)) + put(290, 494, 1, square(114, 42)) + put(184, 184, 1, square(56, 24))
+    + stack([...lines.flatMap(row), quay(66, 6), quay(346, 5),
       [252, 484, 1.12, A.cathedral()], [48, 716, 1.05, A.stall(C.red)], [108, 712, 1.05, A.stall(C.blue)], [152, 736, 1, A.stall(C.olive)], [34, 746, 1.05, A.stall(C.ochre)], [98, 762, 1.2, A.well], ...crowd,
-      [214, 502, .9, L.bearer, true], ...range(4, (k): Item => [234 + k * 17, 505 + k % 2 * 3, .88, L.monk, true]), [84, 204, .92, A.belfry], [330, 196, 1.3, A.house({ w: 40, h: 32, d: 48, roof: C.blueDark })], [344, 652, 1, A.apothecary], [250, 238, 1, L.pointer], [268, 243, .95, L.folk()], [284, 237, 1, L.pointer], [300, 574, 1, A.boat], [70, 570, .9, A.boat, true], [124, 226, 1.1, L.traveller], [0, 904, 1, wall], [0, 8, 1, wall]])
-    + put(252, 404, .95, O.sigil(3)) + A.grass(50, 0, 400, 916, 958) + stack(scatter(44, 22, 922, 958, 36, [[70, 930, 80, 40], [292, 935, 34, 34], [160, 935, 30, 34]], () => pick([A.oak(), A.bush()]), .5, .7));
+      [236, 744, 1, A.cityHall], [214, 822, 1, A.smithy], [376, 728, 1, A.building], [40, 556, .92, A.crane], [350, 546, .78, A.cloister], [170, 678, .95, A.hall(C.ochre, '#d9a98a'), true], [36, 672, .72, L.cart], [128, 662, .62, A.oak()], [146, 654, .55, A.oak(C.olive)], [196, 650, .85, L.folk()], [206, 652, .85, L.folk(), true], [178, 134, 1, A.terrace(4, DUSK.walls, DUSK.roofs, true)], [186, 190, 1, A.fountain], [168, 440, 1, A.hall(C.blue, C.stone)],
+      [214, 502, .9, L.bearer, true], ...range(4, (k): Item => [234 + k * 17, 505 + k % 2 * 3, .88, L.monk, true]), [84, 204, .92, A.belfry], [330, 196, 1.3, A.house({ w: 40, h: 32, d: 48, roof: C.blueDark, lit: true })], [250, 238, 1, L.pointer], [268, 243, .95, L.folk()], [284, 237, 1, L.pointer], [300, 574, 1, A.boat], [84, 572, .9, A.boat, true], [124, 226, 1.1, L.traveller], [0, 904, 1, wall], [0, 8, 1, wall],
+      ...range(4, (k): Item => [330 + k * 13, 934 + k % 2 * 5, .9, L.goose, true]), [372, 948, .8, L.folk(), true]])
+    + put(196, 772, 1, A.laundry(34)) + put(252, 404, .95, O.sigil(3)) + A.grass(50, 0, 400, 916, 958) + stack(scatter(44, 22, 922, 958, 36, [[70, 930, 80, 40], [340, 935, 80, 34], [160, 935, 30, 34]], () => pick([A.oak(), A.bush()]), .5, .7));
 };
 const clockFace = path(oval(0, 0, 11), C.goldLight, 1.3) + ink(range(12, k => { const t = k * Math.PI / 6; return `M${(Math.cos(t) * 8).toFixed(1)} ${(Math.sin(t) * 8).toFixed(1)}L${(Math.cos(t) * 10).toFixed(1)} ${(Math.sin(t) * 10).toFixed(1)}`; }).join('') + 'M0 0V-7M0 0L5 2', 1);
 
@@ -144,12 +152,12 @@ const peaks = () => {
   // 頂に炉のある山。ここで道は地上を離れる
   const summit = (() => { const d = seg([[-96, 14], [-70, -34], [-52, -58], [-44, -92], [-26, -128], [-20, -156], [20, -156], [30, -122], [46, -98], [54, -58], [78, -30], [98, 14]], false, 1), dark = seg([[6, -156], [20, -156], [30, -122], [46, -98], [54, -58], [70, -36], [30, -20], [18, -60], [22, -96], [8, -126]], true, 1);
     return `<path d="${d}Z" fill="url(#rock-near)"/>` + flat(dark, '#4c4034', .45) + tex(dark, 'cross') + ink(d, 2) + ink('M-40-86l-6 16 4 12M-22-124l-6 20 5 14M-10-140l-4 22 6 18-5 20M-52-40l-6 14M-30-60l-5 18 6 14', 1) + ink(curve([[-34, 8], [30, -6], [44, -22], [-36, -40], [-30, -58], [30, -74], [22, -90], [-18, -104], [-10, -122], [12, -134], [4, -154]], false, 0), 5) + ink(curve([[-34, 8], [30, -6], [44, -22], [-36, -40], [-30, -58], [30, -74], [22, -90], [-18, -104], [-10, -122], [12, -134], [4, -154]], false, 0), 3, C.cream) + put(0, -154, 1, O.athanor) + path('M-22-156-14-150-8-153M12-153 18-149 24-156', C.cream, 1); })();
-  const blocks = [[100, 790, 122, 130], [300, 540, 90, 70], [88, 190, 96, 110], [345, 250, 66, 80], [52, 570, 66, 56], [204, 300, 50, 50], [346, 100, 62, 76]];
-  return paper(C.redDark) + stack([far(-30, 440, 132, 62, .2), far(-30, 440, 204, 74, .3), far(-30, 440, 352, 72, .45), far(-30, 190, 440, 78, .6), far(190, 440, 452, 90, .6), far(-30, 440, 640, 84, .75), far(200, 440, 740, 88, .9), far(214, 440, 850, 96, 1), far(-30, 440, 948, 74, 1),
+  const blocks = [[100, 790, 122, 130], [300, 540, 90, 70], [88, 190, 96, 110], [345, 250, 66, 80], [52, 570, 66, 90], [204, 300, 50, 50], [168, 440, 56, 60], [344, 632, 66, 46], [370, 800, 46, 60], [346, 100, 62, 76]];
+  return paper(C.redDark) + stack([[0, 470, 1, put(0, -470, 1, A.stream([[166, 482], [124, 506], [92, 512], [62, 530], [50, 556], [48, 590]]))], [0, 545, 1, put(0, -545, 1, A.rails([[298, 540], [304, 566], [330, 590], [372, 598], [420, 594]]))], far(-30, 440, 132, 62, .2), far(-30, 440, 204, 74, .3), far(-30, 440, 352, 72, .45), far(-30, 190, 440, 78, .6), far(190, 440, 452, 90, .6), far(-30, 440, 640, 84, .75), far(200, 440, 740, 88, .9), far(214, 440, 850, 96, 1), far(-30, 440, 948, 74, 1),
     ...scatter(44, 34, 100, 955, 40, blocks, () => rnd() < .62 ? A.pine(C.greenDark, rnd(34, 58)) : A.rock(rnd(14, 28), rnd(10, 20)), .7, .95).filter(([, y]) => rnd() < .56 && ![132, 204, 352, 446, 552, 640, 740, 850, 948].some(r => y > r - 52 && y < r + 3)),
-    [300, 530, 1.9, bigPeak], [196, 552, 1, A.ridge(-24, 50, 40, 1, false)], [388, 548, 1, A.ridge(-34, 40, 46, 1, false)], [298, 534, 1.25, mine], [214, 566, .9, A.pine()], [188, 572, .7, A.pine()], [386, 566, .9, A.pine()], [230, 570, .8, A.rock(30, 18)], [246, 556, .95, A.pine()], [354, 556, 1.05, A.pine()], [340, 570, .8, A.house({ style: 'stone', roof: C.wood, smoke: true })], [262, 568, .8, A.rock(34, 20)],
-    [94, 246, 1, summit], [344, 282, 1, A.abbey], [52, 566, .72, A.gorge], [232, 262, .95, A.scorched], [176, 318, .85, A.scorched], [212, 334, .7, A.scorched], [96, 812, .98, A.cave], [100, 822, .86, A.dragon()], [18, 858, .9, A.rock(44, 26)], [232, 826, .9, A.pine()], [196, 852, 1.2, A.rock(34, 24)], [180, 852, 1, L.traveller, true], [10, 856, 1, A.pine()]])
-    + put(298, 488, .8, O.carved(4)) + put(330, 312, 1, A.mist(56)) + put(70, 262, 1, A.mist(62)) + put(346, 652, 1, A.mist(46)) + put(330, 186, .8, A.mist(50));
+    [300, 530, 1.9, bigPeak], [196, 552, 1, A.ridge(-24, 50, 40, 1, false)], [388, 548, 1, A.ridge(-34, 40, 46, 1, false)], [298, 534, 1.25, mine], [214, 566, .9, A.pine()], [188, 572, .7, A.pine()], [386, 566, .9, A.pine()], [230, 570, .8, A.rock(30, 18)], [246, 556, .95, A.pine()], [354, 556, 1.05, A.pine()], [366, 562, .8, A.house({ style: 'stone', roof: C.wood, smoke: true })],
+    [94, 246, 1, summit], [344, 282, 1, A.abbey], [48, 574, .72, A.gorge], [168, 482, .92, A.falls], [368, 852, .95, A.giant], [20, 478, 1, L.goat], [40, 500, .8, L.goat, true], [360, 598, .9, A.oreCart], [262, 578, 1, L.miner(C.red)], [326, 588, 1, L.miner(C.blue), true], [222, 562, .9, A.crystal('#7fb0ae')], [384, 560, .8, A.crystal('#b88bb0')], [262, 706, .8, A.crystal('#7fb0ae')], [20, 612, .8, A.crystal('#b88bb0')], [232, 262, .95, A.scorched], [176, 318, .85, A.scorched], [212, 334, .7, A.scorched], [96, 812, .98, A.cave], [100, 822, .86, A.dragon()], [18, 858, .9, A.rock(44, 26)], [232, 826, .9, A.pine()], [196, 852, 1.2, A.rock(34, 24)], [180, 852, 1, L.traveller, true], [10, 856, 1, A.pine()]])
+    + put(338, 660, .95, A.bones) + put(298, 488, .8, O.carved(4)) + put(330, 312, 1, A.mist(56)) + put(70, 262, 1, A.mist(62)) + put(330, 186, .8, A.mist(50));
 };
 
 // ---- 6. 天球 ----
@@ -175,7 +183,7 @@ const PLACES: { name: string; sky: string[]; art: () => string; alive: () => Ali
   { name: '狩りの森', sky: ['#8f9160', '#7d8150', '#8d8a52', '#a3975a'], art: forest, alive: () => [[190, 640, .7, A.birds(3), 'drift'], [346, 82, .6, O.bird[1](), '']] },
   { name: '麦の村', sky: ['#a3975a', '#c0a860', '#cdb16c'], art: fields, alive: () => [[250, 399, 1.45, A.millSails, 'spin'], [344, 82, .62, O.bird[2](), 'bob']] },
   { name: '鐘の都', sky: ['#cdb16c', '#cbae78', '#b99a72'], art: town, alive: () => [[84, 82, .92, O.bell, 'swing'], [84, 145, .8, clockFace, ''], [352, 97, .66, O.bird[3](), '']] },
-  { name: '竜の峰', sky: ['#b99a72', '#9a7f6a', '#4a4a68'], art: peaks, alive: () => [[200, 420, .9, A.birds(3), 'drift slow'], [344, 88, .7, put(0, 0, 1, O.bird[4](), false, 8), 'bob']] },
+  { name: '竜の峰', sky: ['#b99a72', '#9a7f6a', '#4a4a68'], art: peaks, alive: () => [[196, 112, .8, A.birds(3), 'drift slow'], [344, 88, .7, put(0, 0, 1, O.bird[4](), false, 8), 'bob']] },
   { name: '天球', sky: ['#4a4a68', '#28365f', '#1b2748'], art: heaven, alive: () => [[290, 424, 1.42, A.rays(28, 34, 70), 'spin slow'], [290, 424, 1.42, A.sunFace + put(0, -25, .78, O.sigil(5)), ''], [112, 652, .6, comet, 'drift slow'], [46, 528, .62, A.wind(), 'drift slow'], [331, 38, .85, put(0, 0, 1, O.egg, false, 24), 'bob slow']] },
 ];
 

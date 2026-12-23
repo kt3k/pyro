@@ -1,5 +1,6 @@
 // 地図。下から上へ登る一本道で、クリアすると次の円が開く
 import type { Context } from '@kt3k/cell';
+import { DEFS } from '../ink.ts';
 import { pick } from '../nav.ts';
 import { frontier, isDone } from '../progress.ts';
 import { road, shape } from '../road.ts';
@@ -17,7 +18,7 @@ export function Road({ el, on, onUnmount, subscribe }: Context) {
     const { now } = r;
     W = el.clientWidth;
     const { places, last, tall, x, y, path } = shape(W, now);
-    let html = Array.from({ length: places }, (_, k) => World.place(k, tall - (k + 1) * World.HEIGHT)).join('') + '<p id="more">この先も道は続く</p>';
+    let html = `<div class="inks" aria-hidden="true">${DEFS}</div>` + Array.from({ length: places }, (_, k) => World.place(k, tall - (k + 1) * World.HEIGHT)).join('') + '<p id="more">この先も道は続く</p>';
     html += `<svg viewBox="0 0 ${W} ${tall}" aria-hidden="true"><path d="${path(last)}"/><path id="trail" d="${path(last)}"/><path id="lit" d="${path(now)}"/></svg>`;
     for (let n = 1; n <= last; n++) {
       const open = n === now || isDone(n);

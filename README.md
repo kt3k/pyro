@@ -25,7 +25,8 @@ npm run build   # 型検査をして dist/ に書き出す
 | `src/progress.ts` | 進み具合の保存 |
 | `src/game.ts` | 盤面の状態。変化を Signal で知らせる |
 | `src/cells/` | 画面の部品（cell のコンポーネント）。HTML の `js-*` クラスに結び付く |
-| `src/road.ts` `src/world.ts` | 地図の道の座標と、背景の絵 |
+| `src/road.ts` | 地図の道の座標 |
+| `src/world.ts` `src/scenery.ts` `src/ink.ts` | 地図の絵。6つの世界の配置、建物や生き物、インク画の筆づかい |
 | `src/show.ts` | クリアから次の問題までの演出 |
 | `src/nav.ts` | 画面の切り替え |
 | `src/main.ts` | 入口。部品の登録 |

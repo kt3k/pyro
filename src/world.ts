@@ -1,116 +1,134 @@
 // 地図の景色。10問で1つの世界になり、下から順に登っていく。ゲームのルールとは関係しない。
 // 絵は 400×960 の座標で描く。道は PATH の位置を通るので、大きなものは道の反対側に置く。
+import { C, INK, curve, flat, ink, oval, path, pick, puff, put, range, reseed, rnd, stack, tex, type P } from './ink.ts';
+import * as A from './scenery.ts';
+
 export const PATH = [.5, .74, .8, .62, .36, .2, .22, .42, .66, .6];   // 世界の中の10問の横位置
 export const HEIGHT = 960;
 
-// ---- 描くための小さな部品 ----
-const p = (d: string, f: string, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
-const l = (d: string, s: string, w = 3, x = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
-const c = (x: number, y: number, r: number, f: string, o = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${o < 1 ? ` opacity="${o}"` : ''}/>`;
-const e = (x: number, y: number, a: number, b: number, f: string, o = 1) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"${o < 1 ? ` opacity="${o}"` : ''}/>`;
-const r = (x: number, y: number, w: number, h: number, f: string, q = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
-const at = (x: number, y: number, s: number | [number, number], art: string, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${typeof s === 'number' ? s : s.join(' ')})">${art}</g>`;
-const many = (list: number[][], art: string) => list.map(([x, y, s = 1, t = 0]) => at(x, y, s, art, t)).join('');
-const glow = (x: number, y: number, q: number, f: string) => c(x, y, q, f, .12) + c(x, y, q * .65, f, .16);
-const eye = (x: number, y: number, q = 4) => c(x, y, q, '#fff') + c(x + q * .2, y + q * .1, q * .6, '#1b1426');
-const star = (q: number, f: string) => p(`M0 ${-q}Q${q * .15} ${-q * .15} ${q} 0Q${q * .15} ${q * .15} 0 ${q}Q${-q * .15} ${q * .15} ${-q} 0Q${-q * .15} ${-q * .15} 0 ${-q}Z`, f);
-const dots = (n: number, seed: number, f: string, lo: number, hi: number, y0 = 0, y1 = HEIGHT) => Array.from({ length: n }, (_, k) => {
-  const u = Math.sin(k * 127.1 + seed) * 43758.5, v = Math.sin(k * 311.7 + seed) * 24634.6, a = u - Math.floor(u), b = v - Math.floor(v);
-  return c(+(a * 400).toFixed(1), +(y0 + b * (y1 - y0)).toFixed(1), +(lo + (a * 7 % 1) * (hi - lo)).toFixed(1), f, .3 + (b * 5 % 1) * .6);
-}).join('');
+type Item = [x: number, y: number, s: number, art: string, flip?: boolean];
+const GAP = HEIGHT / PATH.length;
+const roadX = (y: number) => {
+  const u = (HEIGHT - GAP / 2 - y) / GAP, k = Math.floor(u), f = u - k, at = (n: number) => PATH[(n + PATH.length) % PATH.length] * 400;
+  return at(k) + (at(k + 1) - at(k)) * f * f * (3 - 2 * f);
+};
+// 道と、block（大きな絵の置き場所 [横, 縦, 横半径, 縦半径]）を避けて、すき間なく散らす
+function scatter(dx: number, dy: number, y0: number, y1: number, clear: number, block: number[][], art: (y: number) => string, s0 = .8, s1 = 1.1): Item[] {
+  const out: Item[] = [];
+  for (let y = y0, r = 0; y < y1; y += dy, r++) for (let x = (r % 2) * dx / 2; x < 400 + dx / 2; x += dx) {
+    const a = x + rnd(-.25, .25) * dx, b = y + rnd(-.25, .25) * dy;
+    if (Math.abs(a - roadX(b)) < clear || Math.abs(a - roadX(b - 20)) < clear || block.some(([bx, by, rx, ry]) => Math.abs(a - bx) < rx && Math.abs(b - by) < ry)) continue;
+    out.push([a, b, rnd(s0, s1), art(b), rnd() < .5]);
+  }
+  return out;
+}
+// 羊皮紙のしみと、紙の目
+const paper = (tint: string) => range(26, () => flat(puff(rnd(0, 400), rnd(0, HEIGHT), rnd(20, 80), rnd(12, 46), 9), pick([tint, C.woodDark, C.cream]), rnd(.04, .1))).join('') + tex(`M0 0H400V${HEIGHT}H0Z`, 'grain', .7);
+const waves = (y0: number, y1: number, gap: number, c: string, o: number, w = 1) => ink(range(Math.floor((y1 - y0) / gap), k => {
+  let d = '', x = rnd(-30, 0); const y = y0 + k * gap;
+  while (x < 400) { const n = Math.floor(rnd(2, 7)); d += `M${x.toFixed(0)} ${(y + rnd(-1.5, 1.5)).toFixed(1)}` + 'q5-6 10 0t10 0'.repeat(n); x += n * 20 + rnd(8, 30); }
+  return d;
+}).join(''), w, c, o);
 
-// ---- どこでも使うもの ----
-const chest = p('M-34 0V-22Q-34 -44 0 -44T34 -22V0Z', '#8a4b22') + p('M-34 -20H34V24Q34 28 30 28H-30Q-34 28 -34 24Z', '#a8622c') + p('M-30 -20Q-20 -36 -8 -28T14 -32T30 -20Z', '#ffd257') + c(-14, -25, 5, '#fff0a6') + c(10, -26, 5, '#ff7a7a') + c(0, -30, 5, '#7be0ff') + r(-34, -20, 68, 6, '#e0a83a') + r(-26, -20, 7, 48, '#e0a83a') + r(19, -20, 7, 48, '#e0a83a') + r(-7, -18, 14, 16, '#ffe08a', 3) + c(0, -10, 3, '#5a3010');
-const cloud = e(0, 8, 52, 16, '#fff') + c(-22, 0, 19, '#fff') + c(6, -8, 25, '#fff') + c(30, 2, 15, '#fff') + e(4, 14, 44, 9, '#dbe7f6');
-const sign = (name: string) => at(66, 906, 1, r(-4, 10, 8, 44, '#6b4425') + p('M-54 -18H46L60 0 46 18H-54Z', '#8f5b2e') + p('M-54 -18H46L50 -13H-54Z', '#b57a42') + `<text x="-6" y="6" text-anchor="middle" font-size="17" font-weight="800" fill="#ffe9b8">${name}</text>`);
+// ---- 1. 海獣の海 ----
+const sea = () => {
+  const isle = (w: number) => path(curve([[-w, 0], [-w * .8, -7], [-w * .2, -11], [w * .5, -8], [w, 0], [w * .3, 6], [-w * .5, 5]], true), C.paper, 1.2) + ink(curve([[-w * 1.1, 4], [-w * .4, 11], [w * .4, 11], [w * 1.1, 3]]) + curve([[-w * 1.15, 8], [0, 17], [w * 1.15, 7]]), .8, C.cream, .8);
+  const harbour = isle(74) + stack([[-46, -4, .72, A.house({ roof: C.red })], [-12, -6, .8, A.chapel()], [44, -4, .78, A.tower(20, 58, C.cream, C.red)], [18, 1, .6, A.house({ roof: C.blue, d: 20 })], [-62, 0, .5, A.oak()], [62, 0, .5, A.pine()]]);
+  const rocks = isle(34) + stack([[-10, -3, .8, A.rock(26, 24)], [10, 0, .8, A.rock(20, 14)], [2, -4, .5, A.pine()]]);
+  const swim: Item[] = scatter(74, 60, 90, 930, 46, [[100, 760, 115, 80], [290, 420, 112, 70], [90, 130, 86, 90], [290, 590, 60, 40]], () => A.fish(pick([C.red, C.gold, C.bone, C.olive])), .6, .95);
+  return paper(C.blueDark) + waves(20, 960, 13, INK, .38) + waves(26, 960, 26, C.cream, .4, .9)
+    + `<path d="M0 60Q50 74 90 46T200 60 300 34 400 58V0H0Z" fill="#8f9160" stroke="${INK}" stroke-width="1.4"/>` + ink('M0 67Q50 81 92 53T200 67 300 41 400 65M0 74Q50 88 94 60T200 74 300 48 400 72', .9, C.cream, .8) + A.grass(40, 0, 400, 10, 44)
+    + stack([...scatter(34, 20, 14, 50, 34, [], () => pick([A.oak(), A.pine(), A.bush()]), .5, .7), ...swim, [92, 160, 1, harbour], [272, 478, 1.08, A.serpent()], [366, 596, .8, rocks], [26, 640, .7, rocks], [360, 250, .72, rocks], [330, 905, .62, A.compass(46)]])
+    + put(270, 482, 1.6, A.splash) + put(194, 484, 1.2, A.splash);
+};
 
-// ---- 1. 深海 ----
-const ship = p('M-96 20Q-84 66 -40 74H54Q86 60 100 8L60 26H-60Z', '#5a3b2a') + p('M-96 20 -60 26H60L100 8 96 24 58 42H-62L-92 34Z', '#7c5237') + l('M-40 56H60M-58 48H76', '#432a1d', 2.5) + [-34, 0, 34].map(x => c(x, 52, 7, '#1f1512') + c(x, 52, 4, '#ffd257', .8)).join('') + l('M-28 28V-84M34 28L46 -62', '#6b4630', 7) + p('M-24 -78Q30 -60 14 -24L4 -32 -4 -18 -24 -22Z', '#cbb893') + p('M-24 -50Q0 -44 8 -28L-24 -34Z', '#a8946c') + p('M44 -52 82 -34 60 -20 40 -16Z', '#b7a37d') + p('M-28 -84-4 -76-28 -68Z', '#c7374a') + l('M-88 26Q-96 6 -84 -8M88 30Q104 10 92 -4', '#39a37c', 5);
-const octopus = [-1, 1].map(s => l(`M${s * 20} 30Q${s * 60} 40 ${s * 70} 78T${s * 100} 78`, '#d6477c', 15) + l(`M${s * 14} 36Q${s * 34} 66 ${s * 28} 92T${s * 54} 104`, '#e55c8c', 14) + l(`M${s * 6} 38Q${s * 10} 76 ${s * -4} 102`, '#d6477c', 13) + l(`M${s * 30} 20Q${s * 84} 14 ${s * 84} -18T${s * 62} -30`, '#e55c8c', 13)).join('') + p('M-46 28Q-66 -72 0 -76T46 28Q24 48 0 46T-46 28Z', '#f2719c') + e(-18, -50, 14, 8, '#ffb3cb', .8) + c(26, -44, 6, '#d6477c') + c(36, -26, 4, '#d6477c') + eye(-18, -8, 12) + eye(18, -8, 12) + l('M-10 16Q0 26 10 16', '#7c1f48', 4) + e(-32, 10, 7, 4, '#ff9fbd') + e(32, 10, 7, 4, '#ff9fbd') + p('M-26 -72 -30 -98 -12 -84 0 -104 12 -84 30 -98 26 -72Z', '#ffcf4a') + c(0, -80, 5, '#e84a5f');
-const coral = (f: string) => l('M0 30V-10M0 14Q-22 8 -22 -16M0 4Q20 0 20 -24M-22 0Q-36 -4 -34 -18M20 -10Q34 -12 34 -28', f, 9);
-const weed = l('M0 40Q-14 20 0 0T0 -40T0 -76', '#2f9a74', 7) + l('M14 40Q26 24 14 6T16 -36', '#47b98a', 6);
-const fish = (f: string) => p('M-20 0Q0 -17 20 0Q0 17 -20 0Z', f) + p('M-16 0-32 -12V12Z', f) + p('M-2 -11Q4 0 -2 11Q-8 0 -2 -11Z', '#fff', 'opacity=".55"') + eye(10, -2, 3.6);
-const turtle = e(36, -2, 14, 11, '#8ed08a') + eye(41, -5, 3) + p('M-14 10-34 30-6 18ZM14 12 22 34 28 10Z', '#6db377') + p('M-34 8Q-30 -30 2 -30T34 8Q0 22 -34 8Z', '#3f8a5c') + l('M-18 -18 -8 8M4 -29 2 12M22 -20 14 10M-30 -4H32', '#7cc48a', 3);
-const sail = p('M-38 0H40L26 20H-26Z', '#a8622c') + p('M-38 0H40L37 5H-34Z', '#d08a45') + l('M0 0V-62', '#7c4a24', 4) + p('M4 -60Q44 -40 38 -8H4Z', '#fff3d6') + p('M4 -44Q30 -36 38 -22 39 -14 38 -8H4Z', '#ff8a6b') + p('M-4 -50Q-30 -30 -30 -8H-4Z', '#ffd9a0') + p('M0 -62 18 -68 0 -74Z', '#e84a5f');
-const sea = () => p('M0 960V900Q60 876 120 904T260 910T400 886V960Z', '#0a2547') + p('M0 640Q-10 760 60 850H0ZM400 520Q330 600 400 700Z', '#0c2f52', 'opacity=".7"') + p('M60 0 10 420H90L150 0ZM210 0 200 520 300 480 280 0ZM350 0 340 380 400 330V0Z', '#a7f0ff', 'opacity=".07"')
-  + dots(46, 3, '#bff3ff', 1.5, 5) + at(96, 748, .98, ship, -8) + at(290, 420, .95, octopus) + at(352, 556, .8, chest) + at(42, 622, .9, coral('#ff7f6b')) + at(16, 560, .7, coral('#ffb35c')) + many([[170, 930, .9], [386, 930, 1.1], [8, 860, 1.1], [390, 660, 1], [200, 500, .5]], weed) + at(360, 898, .9, coral('#ff6f9f')) + at(130, 640, .6, coral('#c77dff'))
-  + at(330, 300, .8, turtle, -12) + many([[60, 505, .7], [30, 480, .5], [128, 590, .6]], fish('#ffc53d')) + many([[250, 285, .6], [215, 312, .5], [262, 322, .45]], fish('#ff7f6b')) + at(180, 700, [-.7, .7], fish('#6fe0d0')) + many([[330, 782, .6], [366, 800, .5]], fish('#c79bff'))
-  + at(0, 52, 1, p('M0 26Q25 8 50 26T100 26T150 26T200 26T250 26T300 26T350 26T400 26V-52H0Z', '#1f8d95') + l('M0 27Q25 9 50 27T100 27T150 27T200 27T250 27T300 27T350 27T400 27', '#d6fff5', 3) + at(342, 14, .8, sail)) + sign('深海');
-const whale = p('M-78 4Q-70 -44 -6 -42T74 -2Q86 -6 92 -28Q104 -14 122 -20Q112 6 84 14Q40 44 -20 40T-78 4Z', '#4a8fd6') + p('M-78 6Q-40 22 10 18T74 14Q36 44 -20 40T-78 6Z', '#cfe8ff') + l('M-52 20Q-46 30 -36 34M-34 20Q-28 32 -18 36M-14 20Q-8 32 2 36', '#8ab8e6', 2.5) + eye(-50, -4, 5) + p('M-6 18Q0 44 22 48 20 28 10 16Z', '#3a78bb') + l('M-20 -44Q-22 -62 -36 -62M-20 -44Q-18 -64 -4 -62', '#d6fff5', 4);
-const jelly = (f: string) => l('M-14 6Q-22 24 -12 38T-16 66M-4 8Q-10 28 0 44T-4 74M6 8Q0 28 10 42T8 70M15 6Q10 22 18 34T16 58', f, 3.5, 'opacity=".75"') + p('M-26 8Q-26 -30 0 -30T26 8Q18 14 13 8 6 14 0 8-6 14-13 8-18 14-26 8Z', f) + e(-8, -14, 7, 5, '#fff', .6) + eye(-7, 0, 3) + eye(8, 0, 3);
+// ---- 2. 狩りの森 ----
+const forest = () => {
+  const glade = (w: number, h: number) => flat(puff(0, 0, w, h, 14), C.paper, .5) + A.grass(26, -w * .8, w * .8, -h * .6, h * .7) + A.flowers(9, -w * .8, w * .8, -h * .5, h * .7);
+  const camp = path('M-26 0-4-38 4-38 26 0Z', C.red, 1.2) + tex('M4 0V-38L26 0Z', 'hatch') + path('M-9 0 0-34 9 0Z', C.woodDark, 1) + ink('M-13 0-3-36M13 0 3-36', .8, C.gold) + A.flag(0, -37, C.blue);
+  const blocks = [[105, 760, 92, 62], [290, 456, 104, 84], [70, 130, 72, 60], [350, 610, 40, 30]];
+  return paper(C.greenDark) + put(98, 756, 1, glade(98, 66)) + put(290, 452, 1, glade(112, 88)) + put(72, 136, 1, glade(78, 62)) + A.grass(150, 0, 400, 0, 960)
+    + stack([...scatter(37, 25, 24, 950, 36, blocks, y => rnd() < .34 ? A.pine(C.greenDark, rnd(54, 68)) : rnd() < .12 ? A.bush(C.olive) : A.oak(pick([C.green, C.green, C.olive, '#4f6844', y < 420 ? '#96723a' : C.green]))),
+      [62, 742, 1.15, A.stag], [142, 772, .9, A.stag, true], [92, 806, .9, A.bush()], [262, 444, 1.4, A.chapel()], [226, 482, 1.1, A.well], [346, 520, 1.05, A.unicorn, true], [244, 402, .9, A.oak()], [56, 152, 1.1, camp], [108, 168, 1, A.boar, true], [352, 622, 1, A.boar]]);
+};
 
-// ---- 2. 茸の森 ----
-const shroom = (f: string) => p('M-9 0Q-12 26 -14 34H14Q12 26 9 0Z', '#f3e3c3') + p('M-34 4Q-32 -34 0 -34T34 4Q0 14 -34 4Z', f) + c(-14, -12, 6, '#fff', .85) + c(8, -20, 5, '#fff', .85) + c(18, -5, 5, '#fff', .85);
-const house = glow(0, 20, 120, '#ffcf6b') + p('M-46 -8Q-52 50 -62 80H62Q52 50 46 -8Z', '#f0dcb4') + p('M22 -8Q34 50 38 80H62Q52 50 46 -8Z', '#cfb585') + p('M-104 2Q-96 -92 0 -96T104 2Q0 34 -104 2Z', '#d8394c') + p('M-104 2Q0 34 104 2 100 -20 94 -30 0 6 -94 -30-101 -18-104 2Z', '#a8263c') + c(-48, -40, 14, '#fff3df') + c(4, -64, 17, '#fff3df') + c(54, -38, 13, '#fff3df') + c(-10, -20, 9, '#fff3df') + p('M-18 80V44Q-18 24 0 24T18 44V80Z', '#7c4a24') + c(10, 54, 3, '#ffd257') + c(-38, 40, 11, '#ffd970') + l('M-38 29V51M-49 40H-27', '#7c4a24', 3) + c(38, 40, 9, '#ffd970') + p('M46 -76H64V-104H46Z', '#8a5a3a') + c(58, -116, 9, '#fff', .5) + c(68, -134, 13, '#fff', .35) + c(60, -156, 16, '#fff', .2);
-const tree = glow(0, -20, 125, '#ffe27a') + p('M-22 96Q-10 40 -20 0H22Q12 40 28 96Q0 84 -22 96Z', '#7a4a30') + l('M-8 20Q-40 0 -52 -22M10 14Q36 -4 50 -26', '#7a4a30', 10) + c(-54, -36, 40, '#2f8f5b') + c(54, -38, 42, '#2a8152') + c(0, -70, 52, '#3aa76a') + c(-26, -30, 34, '#48bd78') + c(26, -24, 32, '#3aa76a') + [[-66, -30], [-34, -62], [0, -92], [34, -58], [66, -32], [-14, -26], [22, -14], [50, -66]].map(([x, y]) => c(x, y, 11, '#ffdf6b', .35) + c(x, y, 6, '#ffe98f')).join('') + p('M-12 74V58Q-12 46 0 46T12 58V74Z', '#ffd970') + l('M0 46V74', '#7a4a30', 2.5);
-const owl = p('M-22 18Q-28 -26 -20 -34L-8 -26H8L20 -34Q28 -26 22 18 0 34 -22 18Z', '#9a6a45') + e(0, 8, 13, 16, '#e8cfa0') + c(-9, -12, 10, '#f7e7c6') + c(9, -12, 10, '#f7e7c6') + eye(-9, -12, 6) + eye(9, -12, 6) + p('M-4 -6H4L0 3Z', '#ff9d3c');
-const fir = (f: string) => p('M-5 30H5V14H-5Z', '#6a4028') + p('M0 -62 26 -18H-26ZM0 -36 34 18H-34Z', f);
-const fox = p('M24 10Q56 14 50 -20 34 -14 22 -2Z', '#f28a3a') + p('M50 -20Q42 -12 40 -4 52 -4 50 -20Z', '#fff') + p('M-20 22Q-24 -8 4 -8T28 22Z', '#f28a3a') + p('M-36 -8-34 -34-20 -24H-6L8 -34 8 -8Q-14 16 -36 -8Z', '#ff9d4d') + p('M-34 -4Q-14 0 6 -4-14 16-34 -4Z', '#fff') + c(-23, -10, 3, '#2a1a12') + c(-5, -10, 3, '#2a1a12') + c(-14, 3, 3.4, '#2a1a12');
-const pot = glow(0, -20, 46, '#8dff9a') + l('M-24 26-32 40M24 26 32 40', '#3a3540', 6) + p('M-34 -8Q-42 32 0 34T34 -8Z', '#4b4554') + e(0, -8, 36, 9, '#6b6478') + e(0, -9, 29, 6, '#8dff9a') + c(-10, -18, 6, '#8dff9a', .8) + c(8, -28, 8, '#8dff9a', .6) + c(-2, -44, 5, '#c9ffd0', .6);
-const forest = () => many([[20, 850, 1.5], [70, 874, 1.1], [380, 640, 1.5], [345, 660, 1.1], [16, 370, 1.4], [390, 250, 1.6], [350, 262, 1.1], [130, 60, 1.2], [20, 80, 1.6]], fir('#1f5a45')) + many([[46, 866, 1.2], [368, 668, 1.2], [396, 850, 1.3], [44, 98, 1.2], [376, 276, 1.1]], fir('#2d7a58')) + dots(50, 9, '#e9ff9a', 1.2, 3.4)
-  + p('M0 838Q110 806 206 846T200 880 0 900Z', '#1b4a3c') + p('M180 520Q300 486 400 526V560Q280 540 180 520Z', '#1b4a3c') + at(98, 752, .9, house) + at(292, 425, .98, tree) + at(80, 128, 1.15, pot) + at(350, 566, 1, fox) + at(338, 300, .85, owl) + at(38, 625, .9, owl)
-  + many([[176, 836, .6], [20, 700, .6], [330, 510, .6], [386, 500, .8], [150, 170, .5], [360, 896, 1]], shroom('#e24a5c')) + many([[196, 850, .4], [12, 520, .8], [214, 512, .5], [316, 884, .6], [18, 170, .7]], shroom('#4fb0e8')) + many([[226, 700, .5], [386, 912, .7], [130, 440, .5], [330, 86, .7]], shroom('#b67cff')) + sign('茸の森');
-const butterfly = (f: string, g: string) => p('M0 0Q-26 -34 -32 -12T0 4Q-22 6 -20 20T0 6Z', f) + p('M0 0Q26 -34 32 -12T0 4Q22 6 20 20T0 6Z', g) + e(0, 2, 2.6, 13, '#3a2438') + l('M0 -10Q-4 -20 -9 -21M0 -10Q4 -20 9 -21', '#3a2438', 1.8);
+// ---- 3. 麦の村 ----
+const fields = () => {
+  const crops = [C.ochre, C.olive, '#c9a455', C.green, '#a98645', '#b59a52'];
+  let land = '';
+  for (let y = 40, k = 0; y < 990; y += 58, k++) {
+    land += A.hill(-20, 210 + rnd(-30, 40), y, 26, y + 130, crops[k % 6], pick([1, 2, 0])) + A.hill(150 + rnd(-30, 30), 420, y + 26, 28, y + 150, crops[(k + 3) % 6], pick([1, 2, 1]));
+  }
+  const blocks = [[95, 760, 104, 74], [285, 440, 112, 76], [75, 135, 82, 72]];
+  const village = stack([[-62, -26, .85, A.house({ thatch: true, roof: C.ochre, smoke: true })], [-10, -34, .95, A.chapel()], [50, -14, .8, A.house({ roof: C.red })], [-40, 14, .9, A.house({ roof: C.red, d: 30 })], [22, 22, .95, A.house({ thatch: true, roof: C.ochre, d: 32, smoke: true })], [-4, 6, .8, A.well], [-80, 14, .8, A.oak()], [80, 14, .85, A.oak()], [68, 36, .7, A.bush()], [-70, 32, .7, A.bush()]]);
+  return land + tex('M0 0H400V960H0Z', 'grain', .5) + A.grass(90, 0, 400, 10, 950)
+    + stack([...scatter(48, 40, 30, 950, 40, blocks, () => { const r = rnd(); return r < .26 ? A.sheep() : r < .42 ? A.sheaf : r < .56 ? A.hay : r < .74 ? A.bush(C.green) : A.oak(pick([C.green, C.olive])); }, .7, .95),
+      [92, 776, 1, village], [252, 486, 1.55, A.millBody], [340, 480, .95, A.house({ thatch: true, roof: C.ochre, d: 30 })], [326, 418, .8, A.house({ roof: C.red, smoke: true })], [300, 500, 1, A.hay], [200, 480, .9, A.sheep(), true], [186, 460, .8, A.sheep()], [70, 160, 1.15, A.chapel()], [34, 128, .85, A.oak()], [122, 180, 1, A.sheep()], [100, 192, .9, A.sheep(), true], [28, 196, .9, A.hay]])
+    + A.flowers(60, 0, 400, 10, 950);
+};
 
-// ---- 3. 水晶の洞窟 ----
-const gem = (a: string, b: string, d: string) => p('M0 -60 20 -30 14 40H-14L-20 -30Z', b) + p('M0 -60 -20 -30 -14 40H-2L-4 -30Z', a) + p('M0 -60 20 -30H-20Z', d, 'opacity=".7"');
-const G = [gem('#8ff0ff', '#35a8e0', '#e6fdff'), gem('#ffb3e6', '#e052b0', '#fff0fa'), gem('#d4b3ff', '#8a4fe8', '#f3eaff'), gem('#b6ffcf', '#2fbf86', '#effff4')];
-const cluster = glow(0, 0, 130, '#b98aff') + at(-48, 30, 1.2, G[2], -32) + at(52, 28, 1.25, G[0], 30) + at(-26, 8, 1.7, G[1], -12) + at(30, 0, 1.75, G[2], 13) + at(0, -10, 2.2, G[0]) + at(-66, 58, .8, G[3], -50) + at(70, 56, .8, G[1], 48) + p('M-96 76Q-60 48 0 60T96 76Q40 100 0 98T-96 76Z', '#33235c');
-const hoard = p('M-110 50Q-60 10 0 14T110 50Q60 70 0 70T-110 50Z', '#e0a02c') + Array.from({ length: 26 }, (_, k) => e(-92 + k * 37 % 186, 34 + k * 13 % 26, 8, 5, k % 3 ? '#ffd257' : '#fff0a6')).join('');
-const sleeper = hoard + p('M-70 34Q-86 -34 -8 -40T78 22Q92 44 58 46 74 30 52 26 30 48 -20 46T-70 34Z', '#3fb58a') + p('M-46 40Q-40 6 6 8T50 30Q20 48 -20 46Z', '#bdf0c9') + p('M-40 -28-34 -46-22 -36-12 -54-2 -40 12 -52 18 -36 34 -40 34 -24Z', '#ff8a5c') + p('M-6 -26Q30 -76 74 -62 62 -48 66 -36 50 -40 46 -26 34 -34 24 -16Z', '#2c8f6c') + p('M-108 22Q-112 -10 -80 -12T-46 14Q-48 36 -76 38T-108 22Z', '#48c698') + p('M-84 -10-92 -30-74 -16ZM-64 -8-62 -30-52 -6Z', '#ffe0a0') + l('M-92 8Q-86 14 -80 8M-68 6Q-62 12 -56 6', '#17513d', 3.5) + c(-104, 18, 2.4, '#17513d') + c(-98, 21, 2.4, '#17513d') + `<g font-weight="800" fill="#e8dcff"><text x="-100" y="-34" font-size="20">z</text><text x="-84" y="-54" font-size="27">z</text></g>` + at(34, 48, .5, chest);
-const cart = l('M-70 38H70', '#8a7f96', 5) + p('M-46 -14H46L34 26H-34Z', '#7b6a86') + p('M-50 -20H50V-10H-50Z', '#a493b0') + c(-22, 32, 10, '#3a3046') + c(22, 32, 10, '#3a3046') + c(-22, 32, 4, '#a493b0') + c(22, 32, 4, '#a493b0') + at(-26, -22, .5, G[0], -14) + at(24, -22, .5, G[3], 16) + at(0, -28, .62, G[1]);
-const lantern = l('M0 -70V-22', '#5b4a78', 3) + glow(0, 0, 48, '#ffcf6b') + p('M-12 -16H12L15 14H-15Z', '#ffd970') + l('M-12 -16H12L15 14H-15ZM0 -16V14', '#4a3422', 3) + p('M-14 -16Q0 -32 14 -16Z', '#6b4a2c');
-const cave = () => p('M0 0H400V40L372 110 350 46 318 150 296 40 250 78 226 20 180 60 150 16 118 96 92 30 52 140 28 60 0 170Z', '#251845', 'opacity=".8"') + p('M0 960V600L40 700 30 800 70 850 60 960ZM400 960V620L376 700 384 780 350 850 370 960ZM0 560V300L34 400 20 500ZM400 520V160L374 260 384 420Z', '#251845', 'opacity=".75"') + dots(60, 21, '#e6d4ff', 1, 3)
-  + at(114, 768, .84, sleeper) + at(292, 424, .98, cluster) + at(80, 134, 1.05, cart) + at(352, 574, .8, chest) + many([[190, 690, 1], [372, 806, .9], [28, 330, .9], [340, 244, 1], [150, 90, .7]], lantern)
-  + many([[24, 640, .7, 14], [382, 900, .8, -12], [196, 470, .45, -20]], G[1]) + many([[52, 660, .5, 24], [350, 912, .6, 14], [380, 300, .6, -18], [8, 470, .7, 24]], G[0]) + many([[330, 690, .0], [372, 660, .7, -16], [20, 230, .6, 18]], G[2]) + many([[180, 890, .0], [390, 480, .6, -24], [140, 400, .4, 12]], G[3]) + sign('水晶の洞');
-const bat = p('M0 -4Q-12 -22 -44 -14-34 -6-34 6-24 0-18 10-10 4 0 14 10 4 18 10 24 0 34 6 34 -6 44 -14 12 -22 0 -4Z', '#6a4fa8') + e(0, 2, 9, 11, '#8468c9') + p('M-8 -5-9 -17-1 -8ZM8 -5 9 -17 1 -8Z', '#8468c9') + eye(-3.5, -1, 2.6) + eye(4, -1, 2.6);
+// ---- 4. 鐘の都 ----
+const town = () => {
+  const roofs = [C.red, C.red, '#8b4a32', C.blue, C.ochre];
+  const wall = range(9, k => {
+    const x = k * 50, d = `M${x - 25} 0V-24H${x + 25}V0Z`;
+    return path(d, C.stone, 1.1) + tex(d, 'brick', .8) + path(range(5, i => `M${x - 25 + i * 10} -24v-6h6v6Z`).join(''), C.stone, .8);
+  }).join('') + range(5, k => put(k * 100, 3, 1, A.tower(24, 44, C.stone, k % 2 ? C.red : C.blue, 1.1))).join('');
+  const square = (w: number, h: number) => path(puff(0, 0, w, h, 15), C.paper, 1) + tex(oval(0, 0, w * .9, h * .9), 'brick', .28);
+  const blocks = [[92, 752, 84, 56], [290, 420, 110, 122], [74, 118, 44, 40]];
+  return paper(C.wood) + tex('M0 0H400V860H0Z', 'brick', .22) + put(92, 756, 1, square(98, 60)) + put(290, 480, 1, square(112, 46))
+    + stack([...scatter(50, 42, 34, 868, 38, blocks, () => rnd() < .1 ? A.oak() : A.house({ w: rnd(23, 31), h: rnd(20, 34), d: rnd(16, 28), roof: pick(roofs), wall: pick([C.cream, C.cream, C.paper, '#cfae83']), style: rnd() < .7 ? 'timber' : 'stone', smoke: rnd() < .22 }), .84, 1.02),
+      [252, 484, 1.12, A.cathedral()], [60, 742, 1.1, A.stall(C.red)], [106, 734, 1.1, A.stall(C.blue)], [146, 756, 1.1, A.stall(C.olive)], [44, 780, 1.1, A.stall(C.ochre)], [98, 776, 1.35, A.well], [138, 796, .9, A.hay], [76, 146, 1.25, A.tower(30, 84, C.cream, C.blue, 1.9)], [0, 904, 1, wall]])
+    + A.grass(50, 0, 400, 916, 958) + stack(scatter(44, 22, 922, 958, 36, [[70, 930, 80, 40]], () => pick([A.oak(), A.bush()]), .5, .7));
+};
+const clockFace = path(oval(0, 0, 11), C.goldLight, 1.3) + ink(range(12, k => { const t = k * Math.PI / 6; return `M${(Math.cos(t) * 8).toFixed(1)} ${(Math.sin(t) * 8).toFixed(1)}L${(Math.cos(t) * 10).toFixed(1)} ${(Math.sin(t) * 10).toFixed(1)}`; }).join('') + 'M0 0V-7M0 0L5 2', 1);
 
-// ---- 4. 火の山 ----
-const volcano = glow(0, -70, 100, '#ffb347') + p('M-116 92Q-60 40 -36 -46H36Q60 40 116 92Z', '#4a2233') + p('M10 -46H36Q60 40 116 92H40Q30 10 10 -46Z', '#33152a') + p('M-36 -46H36L30 -30 20 -36 16 6 6 -20-2 40-14 -26-22 -6-28 -34Z', '#ff7a2a') + p('M-26 -46H26L12 -38 8 -24 0 -34-4 6-12 -34Z', '#ffd257') + p('M-30 -46Q-46 -92 -18 -100-18 -80-6 -88-10 -122 12 -132 8 -104 24 -100 44 -84 30 -46Z', '#ff8a2a') + p('M-14 -46Q-22 -76 -2 -82 0 -66 10 -84 24 -64 14 -46Z', '#ffe27a') + [[-52, -96, 7], [48, -110, 8], [-30, -132, 5], [66, -76, 5], [30, -146, 5]].map(([x, y, q]) => c(x, y, q, '#ffb347') + c(x - 1, y - 1, q * .5, '#fff0a6')).join('');
-const forge = glow(-10, 0, 110, '#ff9d3c') + p('M-90 74V-12Q-90 -56 -40 -56T10 -12V74Z', '#6d5560') + p('M-90 40H10V74H-90ZM-90 0H-60V20H-90ZM-30 -54H0V-36H-30Z', '#574250') + p('M-68 74V8Q-68 -26 -40 -26T-12 8V74Z', '#2a141b') + p('M-60 74Q-64 30 -44 6-42 26-32 14-14 40-20 74Z', '#ff7a2a') + p('M-50 74Q-52 48 -40 34-28 52-30 74Z', '#ffe27a') + p('M-54 -54V-92H-26V-56Z', '#574250') + c(-38, -108, 10, '#e8c7b8', .4) + c(-26, -128, 14, '#e8c7b8', .28) + p('M34 24H92Q90 40 74 42L70 56H78V74H44V56H52L48 42Q36 40 34 24Z', '#8b93a8') + r(34, 24, 58, 6, '#c9d1e2', 2) + at(66, 8, 1, r(-4, -44, 7, 40, '#a8622c', 2) + r(-17, -58, 34, 20, '#aab3c8', 4), 38) + p('M38 20H72L76 24H36Z', '#ff9d3c');
-const spike = p('M0 -70 22 30H-24Z', '#3a1c33') + p('M0 -70 22 30H4Z', '#5a2c48') + p('M-30 -20-16 30H-42ZM30 -30 44 30H18Z', '#2d1429');
-const newt = l('M-26 6Q-52 14 -50 -8T-66 -22', '#ff7a3c', 9) + l('M-14 10-20 22M14 10 20 22', '#e85a2a', 7) + e(0, 2, 32, 13, '#ff8a3c') + e(34, -4, 17, 13, '#ff9d4d') + eye(39, -9, 4) + p('M-22 -8-16 -24-8 -10 0 -28 8 -10 16 -22 22 -8Z', '#ffd257') + l('M38 3Q44 5 48 1', '#7c2410', 2.5);
-const fire = () => p('M0 700Q80 600 60 480T110 300 0 180ZM400 760Q300 700 340 600T320 260 400 150Z', '#5c1f2c', 'opacity=".45"') + dots(64, 33, '#ffd27a', 1, 3.6) + p('M0 868Q60 846 110 872T190 864Q170 900 90 896T0 930Z', '#ff7a2a') + p('M0 878Q60 858 110 882T170 874Q130 892 80 888T0 912Z', '#ffd257')
-  + at(104, 768, .96, forge) + at(290, 446, .98, volcano) + many([[20, 690, 1], [380, 720, 1.1], [382, 890, 1], [14, 560, .9], [386, 330, .9], [150, 60, .6], [20, 230, 1]], spike) + at(346, 572, .82, newt) + at(330, 252, .75, newt) + at(350, 880, .7, chest)
-  + p('M180 536Q260 520 320 540T400 536V552Q320 560 260 548T180 536Z', '#ff8a2a') + many([[40, 640, .5], [196, 690, .4], [140, 330, .4]], p('M0 -26C5 -12 17 -6 15 9a15 15 0 0 1-30 0C-15 -3-4 -10 0 -26Z', '#ff9d3c') + p('M0 -8C3 0 9 2 8 10a8 8 0 0 1-16 0C-8 4-2 0 0 -8Z', '#ffe27a')) + sign('火の山');
-const phoenix = glow(0, 0, 70, '#ffd257') + p('M-6 14Q-30 50 -60 58-40 40-38 30-56 42-74 36-44 24-22 0Z', '#ff7a2a') + p('M-4 12Q-20 38 -40 48-26 26-14 4Z', '#ffd257') + p('M-10 0Q-46 -30 -40 -72-22 -46-12 -46-14 -62-6 -76 6 -40 14 -6Z', '#ff8a2a') + p('M6 4Q20 -36 58 -50 48 -32 54 -26 64 -32 74 -30 56 6 18 14Z', '#e84a2a') + p('M-18 10Q-10 -14 12 -12 22 -34 36 -26 46 -20 40 -10 34 14 6 20-12 20-18 10Z', '#ffb03c') + p('M40 -20 54 -14 40 -10Z', '#ffe9a6') + c(34, -18, 2.8, '#4a1408') + l('M30 -28Q26 -42 34 -46M34 -28Q36 -40 44 -42', '#ff7a2a', 3.5);
+// ---- 5. 竜の峰 ----
+const peaks = () => {
+  // 山は背が高いので、見せたいものの手前（下側）を広めに空ける
+  const blocks = [[100, 800, 122, 112], [292, 500, 116, 116], [70, 176, 84, 92]];
+  const rowsOf: Item[] = scatter(88, 66, 150, 990, 14, blocks, y => A.peak(rnd(88, 128), rnd(70, 104), pick([C.stone, C.stoneDark, '#a8927a', '#94866f']), y < 560), .85, 1.1);
+  const mist = (x: number, y: number, w: number) => flat(puff(x, y, w, 9, 11), C.cream, .4) + ink(curve([[x - w, y + 3], [x - w * .3, y - 2], [x + w * .4, y + 3], [x + w, y]]), .8, C.cream, .8);
+  const mine = path('M-20 0V-18Q-18-32 0-32T20-18V0Z', '#22160f', 1.4) + ink('M-20 0V-20M20 0V-20M-24-22H24', 4) + ink('M-20 0V-20M20 0V-20M-24-22H24', 2.2, C.wood) + ink('M-14 6 14 6M-18 10 18 10M-10 2-22 14M10 2 22 14', 1.2) + path('M-9-2-7-12H7L9-2Z', C.stoneDark, 1) + range(5, k => path(oval(-5 + k * 2.6, -13, 2.4), C.gold, .6)).join('') + path(oval(-5, -1, 2.4) + oval(5, -1, 2.4), C.woodDark, .8);
+  return paper(C.redDark) + stack([...rowsOf, ...scatter(40, 30, 60, 955, 40, blocks, () => rnd() < .6 ? A.pine(C.greenDark, rnd(40, 58)) : A.rock(rnd(14, 28), rnd(10, 20)), .7, .95),
+    [292, 520, 1.9, A.peak(122, 112, C.stone, true)], [214, 526, 1, A.peak(90, 84, C.stoneDark, true)], [372, 530, 1, A.peak(96, 92, '#a8927a', true)], [290, 526, 1.25, mine], [236, 548, .95, A.pine()], [346, 552, 1.05, A.pine()], [330, 562, .8, A.house({ style: 'stone', roof: C.wood, smoke: true })], [252, 560, .8, A.rock(34, 20)],
+    [100, 818, .94, A.dragon()], [30, 846, .8, A.rock(40, 26)], [176, 846, .9, A.pine()], [10, 856, 1, A.pine()],
+    [74, 196, 1.45, A.peak(118, 66, C.stone, true)], [66, 122, 1.05, A.chapel()], [30, 128, .8, A.tower(18, 44, C.cream, C.red)], [104, 214, .9, A.pine()], [38, 218, .9, A.pine()], [360, 640, 1, A.rock(40, 30)]])
+    + mist(60, 214, 70) + mist(300, 640, 90) + mist(330, 238, 60) + mist(120, 660, 70) + put(330, 60, 1, A.birds(5))
+    + stack([[24, 30, .9, A.cloud()], [130, 22, .8, A.cloud()], [340, 22, 1, A.cloud()], [392, 74, .8, A.cloud()], [196, 60, .6, A.cloud()]]);
+};
 
-// ---- 5. 雲の上 ----
-const isle = p('M-98 6Q-70 -14 0 -14T98 6Q70 26 40 30 34 70 12 92 -2 66 -20 60-28 38-50 32-84 24-98 6Z', '#8a6248') + p('M20 26Q30 50 12 92-2 66-8 28Z', '#6b4836') + p('M-98 6Q-70 -14 0 -14T98 6Q50 22 0 20T-98 6Z', '#6fcf6a') + p('M52 12Q58 50 50 98H68Q74 50 66 10Z', '#c9f1ff', 'opacity=".9"') + p('M-26 0-18 -66H18L26 0Z', '#fff3df') + p('M4 -66H18L26 0H8Z', '#e0c9a8') + p('M-24 -64 0 -96 24 -64Z', '#e84a5f') + p('M-9 0V-16Q-9 -26 0 -26T9 -16V0Z', '#8a5a3a') + c(0, -44, 6, '#7be0ff') + [20, 110, 200, 290].map(a => `<g transform="translate(0 -62) rotate(${a})">` + p('M-2 0H2V-54H-2Z', '#8a5a3a') + p('M2 -12H16V-54H2Z', '#fff') + '</g>').join('') + c(0, -62, 5, '#8a5a3a') + c(-62, -18, 16, '#3aa76a') + c(-50, -26, 13, '#48bd78') + r(-60, -10, 5, 16, '#7a4a30') + c(80, -6, 9, '#48bd78') + many([[-36, 6, .5], [38, 6, .5], [-78, 6, .4]], c(0, 0, 6, '#ffd257') + c(0, 0, 3, '#ff8a5c'));
-const balloon = (a: string, b: string, d: string) => p('M0 -84Q-58 -84 -58 -30-58 6-16 36H16Q58 6 58 -30 58 -84 0 -84Z', a) + p('M0 -84Q-34 -80 -34 -30-34 8-8 36H8Q34 8 34 -30 34 -80 0 -84Z', b) + p('M0 -84Q-12 -76 -12 -30-12 8-3 36H3Q12 8 12 -30 12 -76 0 -84Z', d) + e(-34, -52, 9, 15, '#fff', .35) + l('M-15 36-12 58M15 36 12 58', '#7a4a30', 2.5) + p('M-15 56H15L12 78H-12Z', '#b57a42') + r(-17, 54, 34, 6, '#8a5a2c', 2);
-const airship = p('M-92 -14Q-60 -50 4 -50T96 -14Q60 20 4 20T-92 -14Z', '#e6b552') + p('M-90 -10Q0 6 94 -10 60 20 4 20T-90 -10Z', '#b98230') + l('M-46 -40Q-54 -14 -46 10M0 -50V20M50 -43Q58 -14 48 12', '#8f5f1e', 3) + p('M-78 -20-108 -44-102 -14-108 14-78 -6Z', '#e84a5f') + l('M-24 18-20 32M32 18 28 32', '#6b4425', 3) + p('M-34 30H44L32 52H-22Z', '#8f5b2e') + r(-36, 27, 82, 6, '#b57a42', 2) + [-12, 6, 24].map(x => c(x, 41, 4.5, '#ffe27a')).join('') + l('M-34 40-46 30M-34 40-46 50', '#6b4425', 5);
-const bird = l('M-14 -4Q-6 -12 0 0 6 -12 14 -4', '#4a5a8a', 3.4);
-const sky = () => `<g fill="none" stroke-width="9" opacity=".75">${['#ff7f7f', '#ffb25c', '#ffe27a', '#8fe08a', '#7fc4ff', '#b79bff'].map((f, k) => `<path d="M${-60 + k * 9} 700A${230 - k * 9} ${230 - k * 9} 0 0 1 ${400 - k * 9} 700" stroke="${f}"/>`).join('')}</g>`
-  + many([[40, 890, 1.3], [356, 900, 1.2], [20, 640, .9], [386, 740, 1.1], [360, 610, 1], [200, 760, .6], [24, 520, .8], [396, 330, 1], [200, 330, .7], [30, 230, 1], [330, 40, 1.1], [110, 24, .9], [170, 150, .5]], cloud) + at(294, 452, .98, isle) + at(352, 250, .62, isle) + at(36, 420, .0, isle)
-  + many([[150, 640, 1], [178, 626, .8], [130, 622, .7], [240, 210, .9], [214, 196, .7], [330, 690, .8], [70, 560, .7]], bird) + at(352, 562, .7, chest) + sign('雲の上');
-
-// ---- 6. 星の海 ----
-const planet = glow(0, 0, 118, '#ff9fd0') + p('M-116 34Q-124 12 -60 -10L60 -44Q124 -58 116 -34Z', '#ffe0a6', 'opacity=".55"') + c(0, 0, 62, '#f08ab8') + p('M-60 -14Q0 10 58 -22 66 0 60 14 0 40-61 10Z', '#ffb7d2') + p('M-48 40Q0 54 50 36 30 62 0 62T-48 40Z', '#c95f9a') + e(-24, -34, 14, 8, '#ffd9e8', .7) + p('M-116 34Q-104 56 0 26T116 -34Q124 -14 50 22T-60 52Q-112 58 -116 34Z', '#ffe0a6') + p('M-108 38Q-70 46 10 18T110 -30Q100 -8 40 16T-60 42Q-100 48 -108 38Z', '#e8b76a');
-const moon = glow(0, 0, 112, '#ffe9a6') + p('M34 -78A80 80 0 1 0 52 62 66 66 0 0 1 34 -78Z', '#ffe08a') + p('M34 -78A80 80 0 0 0 -20 -76 82 82 0 0 0 -10 78Q-50 30 -40 -20T34 -78Z', '#fff0b8') + l('M-46 -12Q-38 -4 -28 -12', '#8a5a2c', 4) + l('M-30 24Q-22 32 -12 26', '#8a5a2c', 4) + e(-48, 10, 8, 5, '#ffb08a') + p('M34 -78Q-4 -124 -58 -72 -20 -92 34 -78Z', '#6f7bf0') + c(-60, -68, 9, '#fff') + at(22, 40, .8, p('M-24 20Q-30 -8 -4 -8T26 20Z', '#3a3560') + p('M-32 -2-32 -24-22 -16H-10L0 -24 0 -2Q-16 14 -32 -2Z', '#4a4478') + l('M-25 -4Q-22 0 -19 -4M-13 -4Q-10 0 -7 -4', '#ffe27a', 2.4) + l('M24 18Q46 16 40 -4', '#3a3560', 6));
-const scope = p('M-8 0-34 60H-26L0 10 26 60H34L8 0Z', '#8a5a3a') + at(0, -8, 1, r(-58, -13, 62, 26, '#c08a35', 4) + r(0, -17, 56, 34, '#e0ae52', 4) + r(50, -21, 12, 42, '#ffe08a', 3) + r(-66, -8, 12, 16, '#6b4517', 2) + r(-20, -13, 7, 26, '#8f5f1e'), -34) + c(0, -4, 8, '#6b4517');
-const orb = (a: string, b: string) => c(0, 0, 24, a) + p('M-20 13A24 24 0 0 0 23 -7 30 30 0 0 1 -20 13Z', b) + e(-8, -10, 6, 4, '#fff', .5) + c(6, 2, 3.5, b);
-const stars = () => dots(130, 57, '#fff', .8, 2.6) + p('M0 520Q120 420 240 470T400 300V420Q300 520 180 560T0 660Z', '#8f7bff', 'opacity=".16"') + p('M0 180Q140 120 240 190T400 120V210Q300 260 200 240T0 280Z', '#ff8fd0', 'opacity=".13"')
-  + at(98, 754, 1, moon) + at(290, 424, .92, planet) + at(82, 122, .95, scope) + at(352, 584, 1.1, orb('#6fd0ff', '#3a86d6')) + at(30, 600, .8, orb('#8fe6a0', '#3fa56a')) + at(350, 896, 1, orb('#ffb35c', '#d9762a')) + at(346, 246, .8, orb('#c9a0ff', '#8a5ae0')) + at(388, 700, .6, orb('#ff8f8f', '#d04f6a'))
-  + l('M160 700 196 660 170 620 214 590M330 80 366 40 386 90 350 130', '#cfd8ff', 1.6, 'opacity=".6"') + many([[160, 700, .7], [196, 660, .9], [170, 620, .7], [214, 590, 1], [330, 80, .8], [366, 40, 1], [386, 90, .7], [350, 130, .9], [30, 480, 1.1], [200, 380, .8], [150, 60, 1.2], [20, 300, 1], [240, 780, .9], [382, 800, 1.1]], star(11, '#fff3b8')) + sign('星の海');
-const comet = p('M0 -10Q-60 -26 -130 -56-70 -14-8 10Z', '#8fd8ff', 'opacity=".45"') + p('M0 -6Q-50 -14 -96 -34-50 -6-6 8Z', '#fff', 'opacity=".6"') + star(26, '#fff3b8') + c(0, 0, 9, '#ffe27a');
+// ---- 6. 天球 ----
+const heaven = () => {
+  const orbit = range(9, k => oval(290, 424, 92 + k * 30, 92 + k * 30)).join('');
+  const link = (p: P[]) => ink(p.map(([x, y], k) => `${k ? 'L' : 'M'}${x} ${y}`).join(''), 1, C.goldLight, .75) + p.map(([x, y]) => put(x, y, 1, A.star(6))).join('');
+  const sky: Item[] = scatter(33, 30, 14, 955, 30, [[96, 760, 74, 78], [290, 424, 104, 104], [84, 110, 66, 74]], () => A.star(rnd(2, 7), pick([4, 5, 8])), .8, 1.1);
+  return paper('#0f1836') + ink(orbit, .9, C.gold, .4) + ink(range(60, k => { const t = k * Math.PI / 30; return `M${(290 + Math.cos(t) * 122).toFixed(1)} ${(424 + Math.sin(t) * 122).toFixed(1)}L${(290 + Math.cos(t) * 128).toFixed(1)} ${(424 + Math.sin(t) * 128).toFixed(1)}`; }).join(''), 1, C.gold, .6)
+    + stack(sky) + link([[176, 700], [196, 664], [170, 622], [206, 590], [180, 556]]) + link([[330, 76], [366, 44], [384, 92], [350, 132], [330, 76]]) + link([[196, 390], [150, 372], [176, 330], [140, 300]])
+    + put(98, 764, 1.3, A.moon) + put(82, 190, 1.32, A.armillary()) + stack([[16, 880, 1, A.cloud()], [146, 868, .9, A.cloud()], [372, 640, 1, A.cloud()], [390, 900, 1.1, A.cloud()], [24, 480, .8, A.cloud()], [384, 270, .9, A.cloud()], [20, 300, .7, A.cloud()], [340, 540, .7, A.cloud()], [30, 24, 1, A.cloud()], [380, 20, 1, A.cloud()]]);
+};
+const comet = path('M0-7Q-50-22-120-46-70-8-4 8Q-50 6-90 2-50 14 0 9Z', C.goldLight, 1) + ink('M-8-2Q-50-14-92-30M-8 3Q-44 0-70-4', .8) + A.star(17);
 
 // sky: 下の色 → 途中 → 上の色。上の色は次の世界の下の色と同じにして、つながって見せる
 // alive: ゆっくり動くもの [横, 縦, 倍率, 絵, 動き]
 type Alive = [x: number, y: number, scale: number, art: string, how: string];
-const PLACES: { sky: string[]; art: () => string; alive: Alive[] }[] = [
-  { sky: ['#06142b', '#0f4a72', '#1f8d95'], art: sea, alive: [[88, 128, .82, whale, 'drift'], [214, 560, .8, jelly('#ff9fe0'), 'bob'], [376, 420, .55, jelly('#9fd8ff'), 'bob slow'], [28, 300, .6, jelly('#ffd08a'), 'bob slow'], [196, 830, .5, jelly('#b79bff'), 'bob']] },
-  { sky: ['#1f8d95', '#1c5a4c', '#2a2350'], art: forest, alive: [[190, 740, .8, butterfly('#ffb35c', '#ff8f5c'), 'drift'], [216, 330, .7, butterfly('#8fd8ff', '#5fb0ff'), 'bob'], [160, 40, .6, butterfly('#ffa0d8', '#ff7fc0'), 'drift slow'], [380, 780, .7, butterfly('#e6ff8f', '#bfe85c'), 'bob slow']] },
-  { sky: ['#2a2350', '#4a2f80', '#4a1d3a'], art: cave, alive: [[206, 590, .8, bat, 'drift'], [176, 380, .6, bat, 'bob'], [212, 90, .7, bat, 'drift slow'], [330, 760, .7, bat, 'bob slow']] },
-  { sky: ['#4a1d3a', '#a43428', '#f0a060'], art: fire, alive: [[82, 128, .95, phoenix, 'bob slow'], [204, 560, .4, phoenix, 'drift']] },
-  { sky: ['#f0a060', '#8cc4ea', '#27397c'], art: sky, alive: [[100, 752, 1.05, balloon('#e84a5f', '#ffd257', '#fff3df'), 'bob slow'], [98, 116, .78, airship, 'drift slow'], [214, 540, .42, balloon('#6f7bf0', '#9fd8ff', '#fff'), 'bob'], [380, 830, .5, balloon('#2fbf86', '#ffe27a', '#fff'), 'bob slow']] },
-  { sky: ['#27397c', '#1a1450', '#06142b'], art: stars, alive: [[226, 560, .7, comet, 'drift'], [230, 300, .5, comet, 'drift slow'], [180, 880, .5, comet, 'drift']] },
+const PLACES: { name: string; sky: string[]; art: () => string; alive: () => Alive[] }[] = [
+  { name: '海獣の海', sky: ['#1b2748', '#37626a', '#5f8c86', '#5f8c86'], art: sea, alive: () => [[92, 782, 1.25, put(0, 40, 1, A.ship() + put(0, 12, 1.7, A.splash)), 'bob slow']] },
+  { name: '狩りの森', sky: ['#8f9160', '#7d8150', '#8d8a52', '#a3975a'], art: forest, alive: () => [[330, 330, .8, A.birds(5), 'drift slow'], [190, 640, .7, A.birds(3), 'drift']] },
+  { name: '麦の村', sky: ['#a3975a', '#c0a860', '#cdb16c'], art: fields, alive: () => [[250, 399, 1.45, A.millSails, 'spin'], [150, 330, .8, A.birds(5), 'drift slow']] },
+  { name: '鐘の都', sky: ['#cdb16c', '#cbae78', '#b99a72'], art: town, alive: () => [[76, 92, 1, clockFace, ''], [150, 640, .9, A.birds(5), 'drift slow']] },
+  { name: '竜の峰', sky: ['#b99a72', '#9a7f6a', '#4a4a68'], art: peaks, alive: () => [[200, 420, .9, A.birds(3), 'drift slow']] },
+  { name: '天球', sky: ['#4a4a68', '#28365f', '#1b2748'], art: heaven, alive: () => [[290, 424, 1.42, A.rays(28, 34, 70), 'spin slow'], [290, 424, 1.42, A.sunFace, ''], [190, 224, .62, comet, 'drift slow'], [52, 590, .8, A.wind(), 'drift slow']] },
 ];
 
 const cache: string[] = [];
 // k 番目の世界の HTML。top は地図の上端からの位置
 export function place(k: number, top: number): string {
-  const n = k % PLACES.length, { sky, art, alive } = PLACES[n];
-  cache[n] ??= `<svg viewBox="0 0 400 ${HEIGHT}" preserveAspectRatio="none">${art()}</svg>` + alive.map(([x, y, s, a, how], i) =>
-    `<svg class="alive ${how}" viewBox="-130 -130 260 260" style="left:${x / 4}%;top:${y}px;width:${260 * s}px;height:${260 * s}px;margin:${-130 * s}px;animation-delay:${-i * 1.7}s">${a}</svg>`).join('');
+  const n = k % PLACES.length, { name, sky, art, alive } = PLACES[n];
+  if (!cache[n]) {
+    reseed(n * 101 + 7);
+    cache[n] = `<svg viewBox="0 0 400 ${HEIGHT}" preserveAspectRatio="none">${art()}${put(78, 916, .92, A.banner(name))}</svg>` + alive().map(([x, y, s, a, how], i) =>
+      `<svg class="alive ${how}" viewBox="-130 -130 260 260" style="left:${x / 4}%;top:${y}px;width:${260 * s}px;height:${260 * s}px;margin:${-130 * s}px;animation-delay:${-i * 1.7}s">${a}</svg>`).join('');
+  }
   return `<div class="place" style="top:${top}px;height:${HEIGHT}px;background:linear-gradient(to top,${sky.join()})">${cache[n]}</div>`;
 }

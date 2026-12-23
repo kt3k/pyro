@@ -1,6 +1,7 @@
-// 実行: node --test
-const test = require('node:test'), assert = require('node:assert');
-const L = require('./logic.js');
+// 実行: npm test
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as L from './logic.ts';
 const { el } = L;
 
 test('合成ルール', () => {
@@ -27,7 +28,7 @@ test('どのステージも解ける', () => {
       const path = L.solve(s.cells, s.w, s.goal);
       assert.ok(path, `${c} ${no}`);
       let b = s.cells;
-      for (const [i, j] of path) b = L.play(b, i, j, s.w);
+      for (const [i, j] of path) b = L.play(b, i, j, s.w)!;
       assert.ok(L.isClear(b, s.goal));
     }
     console.log(c, '平均', (ms / N).toFixed(0), 'ms 最大', max.toFixed(0), 'ms');
@@ -39,7 +40,7 @@ test('同じ番号からは同じ問題ができる', () => {
 });
 
 test('通し番号がコースに割り振られる', () => {
-  const at = n => Object.values(L.locate(n)).join('-');
+  const at = (n: number) => Object.values(L.locate(n)).join('-');
   assert.deepEqual([1, 10, 11, 30, 31, 60].map(at), ['basic-1', 'basic-10', 'easy-1', 'easy-20', 'normal-1', 'normal-30']);
   assert.deepEqual([61, 62, 63, 64, 65, 66, 67, 69].map(at),
     ['hard-1', 'hard-2', 'easy-21', 'hard-3', 'hard-4', 'normal-31', 'hard-5', 'easy-22']);

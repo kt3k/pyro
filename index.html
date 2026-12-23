@@ -5,16 +5,17 @@
 <title>Pyro</title>
 <meta name="claude:search" content="Pyro は、架空の元素を隣同士で合成するスマホ向けパズルゲームの試作。3種の形と1〜9の数字を持つ元素をスワイプで重ね、指定の元素を1つだけ残すか、全部消すとクリア。合成すると上の元素が落ちてくる。地図の一本道からステージを選び、クリアすると次が開く。ステージは際限なく続く。暗い石板に刻まれた錬成陣が盤面で、合成すると円をつなぐ線が光り、丸・三角・四角の印が線を伝って重なる。Element merge puzzle game, medieval alchemy, transmutation circle.">
 <meta name="theme-color" content="#1f1c24">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Kaisei+Tokumin:wght@500;800&family=Pirata+One&display=swap">
 <style>
 :root{color-scheme:dark;--slab:#26232b;--ink:#dcc894;--dark:#16151b;--line:#57525c;--gold:#a08b5e;--lit:#ffe39a}
 *{box-sizing:border-box;min-width:0}
+html,body,main{touch-action:pan-y}
 body{margin:0;background:var(--slab);color:var(--ink);font:500 16px/1.5 "Kaisei Tokumin","Hiragino Mincho ProN","Yu Mincho",serif;overflow-x:clip}
 #slab{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 main{overflow-x:clip;max-width:440px;margin:auto;padding:10px 16px 40px;display:grid;gap:8px}
 h1{font:400 40px/1 "Pirata One","Grenze Gotisch",serif;margin:0;flex:1}
-button{font:inherit;font-weight:800;color:inherit;border:0;background:none;min-height:44px;border-radius:6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:inherit;font-weight:800;color:inherit;border:0;background:none;min-height:44px;border-radius:6px;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
 button:disabled{color:#85808a;cursor:default}
 #play,#map{display:grid;gap:8px}
@@ -534,6 +535,10 @@ $('rules').innerHTML = [
   [L.el(0, 5), L.el(1, 2), '違う形は引き算、<br>残りの形になる'],
   [L.el(0, 2), L.el(1, 2), '違う形で同じ数字は<br>両方消える'],
 ].map(([a, b, t]) => { const r = L.merge(a, b); return `<li>${sprite(a)}＋${sprite(b)}＝${r ? sprite(r) : 'なし'}<span>${t}</span></li>`; }).join('');
+
+// 画面の拡大縮小を止める。iPhone の Safari は viewport の指定だけでは止まらない
+for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 const ro = new ResizeObserver(() => {
   if (!$('veil').hidden) return;

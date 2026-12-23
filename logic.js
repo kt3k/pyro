@@ -117,6 +117,16 @@ const Logic = (() => {
   const COURSES = ['basic', 'easy', 'normal', 'hard'];
   const BASIC_COUNT = FIXED.length + BASIC.length;
 
+  // 一本道の通し番号。[この番号まで, コース]
+  const ROAD = [[BASIC_COUNT, 'basic'], [30, 'easy'], [60, 'normal'], [Infinity, 'hard']];
+  function locate(n) {
+    let from = 0;
+    for (const [to, course] of ROAD) {
+      if (n <= to) return { course, no: n - from };
+      from = to;
+    }
+  }
+
   function board(rand, w, h, n) {
     const cells = Array(w * h).fill(0), height = Array(w).fill(0);
     for (let k = 0; k < n;) {
@@ -146,6 +156,6 @@ const Logic = (() => {
     return best;
   }
 
-  return { fam, num, el, merge, fallMap, adjacent, play, moves, isClear, outcomes, solve, stage, COURSES, BASIC_COUNT };
+  return { fam, num, el, merge, fallMap, adjacent, play, moves, isClear, outcomes, solve, stage, locate, COURSES, BASIC_COUNT };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

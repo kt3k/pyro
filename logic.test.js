@@ -37,3 +37,8 @@ test('どのステージも解ける', () => {
 test('同じ番号からは同じ問題ができる', () => {
   assert.deepEqual(L.stage('normal', 12), L.stage('normal', 12));
 });
+
+test('通し番号がコースに割り振られる', () => {
+  assert.deepEqual([1, 10, 11, 30, 31, 60, 61, 500].map(n => Object.values(L.locate(n)).join('-')),
+    ['basic-1', 'basic-10', 'easy-1', 'easy-20', 'normal-1', 'normal-30', 'hard-1', 'hard-440']);
+});

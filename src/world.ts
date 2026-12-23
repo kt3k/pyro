@@ -9,7 +9,7 @@ import * as A from './scenery.ts';
 export const PATH = [.5, .74, .8, .62, .36, .2, .22, .42, .66, .6];   // 世界の中の10問の横位置
 export const HEIGHT = 960;
 // 背の高いものが上の世界へ、地形のすそが下の世界へはみ出せるように、絵は少し大きく描いて重ねる
-const UP = 170, DOWN = 60;
+export const UP = 170, DOWN = 60;
 
 type Item = [x: number, y: number, s: number, art: string, flip?: boolean];
 const GAP = HEIGHT / PATH.length;

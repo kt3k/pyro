@@ -13,7 +13,7 @@
 html,body,main{touch-action:pan-y}
 body{margin:0;background:var(--slab);color:var(--ink);font:500 16px/1.5 var(--font),"Hiragino Mincho ProN","Yu Mincho",serif;overflow-x:clip}
 #slab{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-main{overflow-x:clip;max-width:440px;margin:auto;padding:10px 16px 40px;display:grid;gap:8px}
+main{overflow:clip;max-width:440px;margin:auto;padding:10px 16px 40px;display:grid;gap:8px}
 h1{font:400 40px/1 "Pirata One","Grenze Gotisch",serif;margin:0;flex:1}
 button{font:inherit;font-weight:800;color:inherit;border:0;background:none;min-height:44px;border-radius:6px;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
@@ -23,7 +23,8 @@ button:disabled{color:#85808a;cursor:default}
 #tools button{background:var(--dark);border:1px solid var(--line)}
 #no{display:inline-block;font-size:20px;font-weight:800}
 #top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;margin:-10px -16px 0;padding:10px 16px 22px;background:linear-gradient(#120f18e6,#120f1899 60%,#120f1800)}
-#map{gap:0}
+#map{gap:0;position:relative}
+#map::after{content:"";position:absolute;left:-16px;right:-16px;bottom:-40px;height:160px;z-index:-1;background:#1b2748}
 #road{position:relative;margin:-66px -16px 0;overflow:hidden}
 .place,.land,.name{position:absolute;left:0;right:0}
 .place{overflow:hidden;content-visibility:auto}

@@ -41,7 +41,7 @@ export const words: Words = {
   right: "a destra",
   up: "in alto",
   down: "in basso",
-  success: "Trasmutato!",
+  success: "Riuscito!",
   vanished: "Tutto svanito!",
   isDone: "superato",
   isLocked: "non ancora aperto",

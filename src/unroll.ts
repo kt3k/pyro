@@ -1,6 +1,7 @@
 // 地図を出すときの演出。巻物が開き、飛び出す絵本のように景色が起き上がって、道と番号がつながる
 import { act, hurried, wait } from './act.ts';
 import { $ } from './dom.ts';
+import { DOWN, UP } from './world.ts';
 
 const OUT = 'cubic-bezier(.2,.8,.3,1)', POP = 'cubic-bezier(.3,1.5,.5,1)';
 const LEAF = 105;                                          // 起き上がる景色の1枚の、おおよその高さ
@@ -10,16 +11,19 @@ interface Leaf { art: string[]; l: number; t: number; r: number; b: number; grou
 // 見えている景色だけを、奥から手前へ重なる何枚かの絵に分けて、元の絵の上に置く。
 // 部品は2万を超えるので1つずつは動かさず、この薄い層だけを動かす
 function leaves(): { e: SVGSVGElement; bottom: number; ground: boolean }[] {
-  const out: ReturnType<typeof leaves> = [];
-  for (const place of $('road').querySelectorAll('.place')) {
+  const out: ReturnType<typeof leaves> = [], places = [...$('road').querySelectorAll('.place')];
+  for (const [n, place] of places.entries()) {
     const box = place.getBoundingClientRect(), svg = place.firstElementChild as SVGSVGElement;
     if (box.bottom < 0 || box.top > innerHeight) continue;
     // 地図は横だけ画面幅に合わせて縮むので、縦と横の倍率は別になる
     const view = svg.viewBox.baseVal, kx = view.width / box.width, ky = view.height / box.height, list: Leaf[] = [];
     const kids = [...svg.children].map(e => ({ e, b: e.getBoundingClientRect() })), floor = kids.findIndex(({ b }) => b.height > box.height * .7);
+    // 世界の境にかかる海岸や並木は、継ぎ目を隠しているので、地面と一緒に最初から出しておく
+    const edge = (b: DOMRect, from: number) => b.bottom > from - 14 && b.top < from + DOWN + 14;
+    const seam = (b: DOMRect) => n > 0 && edge(b, box.top + UP) || n < places.length - 1 && edge(b, box.bottom - DOWN);
     kids.forEach(({ e, b }, i) => {
       if (!b.width || b.bottom < 0 || b.top > innerHeight) return;
-      const ground = i <= floor || b.height > 420, l = Math.max(b.left, -40) - 6, r = Math.min(b.right, innerWidth + 40) + 6, t = Math.max(b.top, -200) - 6, bottom = Math.min(b.bottom, innerHeight + 200) + 6;
+      const ground = i <= floor || b.height > 420 || seam(b), l = Math.max(b.left, -40) - 6, r = Math.min(b.right, innerWidth + 40) + 6, t = Math.max(b.top, -200) - 6, bottom = Math.min(b.bottom, innerHeight + 200) + 6;
       const last = list[list.length - 1];
       const fits = last && last.ground === ground && (ground || Math.max(last.b, bottom) - Math.min(last.t, t) < Math.max(LEAF, last.b - last.t));
       if (!fits) list.push({ art: [e.outerHTML], l, t, r, b: bottom, ground });
@@ -45,10 +49,9 @@ export async function unroll(live: () => boolean) {
   omen.innerHTML = '<div class="roll up"></div><div class="roll down"></div>';
   [...omen.children].forEach((e, k) => act(e, { transform: ['none', `translateY(${k ? '' : '-'}${H / 2 + 60}px)`] }, 1000, { delay: 120, easing: 'cubic-bezier(.6,0,.2,1)' }));
 
-  // 2. 地面の模様がにじみ、景色が根元を軸に起き上がる
+  // 2. 地面ははじめから描いてあり、景色が根元を軸に起き上がる
   for (const { e, bottom, ground } of sheets) {
-    if (ground) act(e, { opacity: [0, 1] }, 600, { delay: 350 });
-    else act(e, [{ transform: 'perspective(700px) rotateX(-92deg)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'perspective(700px) rotateX(16deg)', opacity: 1, offset: .62 }, { transform: 'perspective(700px) rotateX(-6deg)', offset: .82 }, { transform: 'perspective(700px) rotateX(0)', opacity: 1 }], 720, { delay: late(bottom, 620, 1150), easing: 'ease-out' });
+    if (!ground) act(e, [{ transform: 'perspective(700px) rotateX(-92deg)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'perspective(700px) rotateX(16deg)', opacity: 1, offset: .62 }, { transform: 'perspective(700px) rotateX(-6deg)', offset: .82 }, { transform: 'perspective(700px) rotateX(0)', opacity: 1 }], 720, { delay: late(bottom, 620, 1150), easing: 'ease-out' });
   }
 
   // 3. 道が下から伸び、番号と名札が順に置かれる

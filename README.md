@@ -30,6 +30,8 @@ npm run build   # 型検査をして dist/ に書き出す
 | `src/world.ts` | 地図の絵。6つの世界の配置 |
 | `src/scenery.ts` `src/life.ts` `src/lore.ts` | 絵の部品。景色と建物、人と生き物、物語（火の鳥・印・卵） |
 | `src/ink.ts` | インク画の筆づかい |
-| `src/show.ts` | クリアから次の問題までの演出 |
+| `src/enter.ts` | 問題に入るときの演出。円が燃え上がり、画面が部品ごとに組み上がる |
+| `src/show.ts` | クリアから次の問題へ進むまでの演出 |
+| `src/act.ts` | 演出の土台。動きの管理と、タップでとばす処理 |
 | `src/nav.ts` | 画面の切り替え |
 | `src/main.ts` | 入口。部品の登録 |

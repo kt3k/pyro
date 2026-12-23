@@ -1,0 +1,46 @@
+// 演出の土台。動きと待ち時間をまとめて管理し、タップで今の場面をとばせるようにする
+import { Signal } from '@kt3k/cell';
+import { $ } from './dom.ts';
+
+export const screen = new Signal<'map' | 'play'>('map');
+export const showing = new Signal(false);                   // 演出の途中か
+export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let showId = 0, skipping = false, veilAt = 0;
+const running = new Set<Animation>(), waits = new Set<() => void>();
+export const wait = (ms: number) => skipping ? Promise.resolve() : new Promise<void>(done => {
+  const end = () => { clearTimeout(t); waits.delete(end); done(); };
+  const t = setTimeout(end, calm ? Math.min(ms, 300) : ms);
+  waits.add(end);
+});
+export function act(e: Element, frames: Keyframe[] | PropertyIndexedKeyframes, duration: number, opt: KeyframeAnimationOptions = {}): Promise<unknown> {
+  const a = e.animate(frames, { duration, fill: 'both', easing: 'ease-in-out', ...opt });
+  running.add(a);
+  if (skipping || calm) a.finish();
+  return a.finished.catch(() => {});
+}
+export function skip() {
+  if (performance.now() - veilAt < 350) return;            // 最後の一手の勢いで押したぶんは無視
+  skipping = true;
+  for (const a of running) a.finish();
+  for (const end of [...waits]) end();
+}
+export function stopShow() {
+  showId++; skipping = false;
+  for (const a of running) a.cancel();
+  running.clear();
+  for (const end of [...waits]) end();
+  showing.update(false);
+  $('iris').hidden = true;
+  for (const id of ['fx', 'omen', 'title']) $(id).innerHTML = '';
+  $('fx').removeAttribute('style'); $('omen').removeAttribute('style');
+  $('map').classList.remove('busy');
+}
+export const hurried = () => skipping || calm;
+// 場面を区切る。とばすのは、その場面の終わりまで
+export const scene = () => { skipping = false; veilAt = performance.now(); showing.update(true); };
+// 演出を始める。返り値は、まだその演出が続いているかを調べる関数
+export function begin() {
+  const id = ++showId;
+  scene();
+  return () => id === showId;
+}

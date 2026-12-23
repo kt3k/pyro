@@ -4,8 +4,7 @@ import { NAMES, label, sprite } from '../elements.ts';
 import { game, hint, load, message } from '../game.ts';
 import * as L from '../logic.ts';
 
-export function Nav({ on, query, subscribe }: Context) {
-  on('click', '#back', () => history.back());
+export function Nav({ query, subscribe }: Context) {
   subscribe(game, g => { if (g) query('#no')!.textContent = `第${g.no}問` + (g.done ? ' ✓' : ''); });
 }
 

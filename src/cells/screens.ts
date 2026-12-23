@@ -2,7 +2,7 @@
 import type { Context } from '@kt3k/cell';
 import { cleared } from '../game.ts';
 import { advance, show } from '../nav.ts';
-import { screen, showing, skip } from '../show.ts';
+import { screen, showing, skip } from '../act.ts';
 
 export function Screens({ onUnmount, query, subscribe }: Context) {
   subscribe(screen, s => { query('#play')!.hidden = s !== 'play'; query('#map')!.hidden = s !== 'map'; });

@@ -1,52 +1,18 @@
-// クリアから次の問題までの演出。タップすると今の場面をとばす
-import { Signal } from '@kt3k/cell';
+// クリアから次の問題へ進むまでの演出
+import { act, begin, hurried, scene, screen, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
-import * as L from './logic.ts';
+import { ignite } from './enter.ts';
 import { game, type cleared } from './game.ts';
+import * as L from './logic.ts';
 import { look, node, road, shape } from './road.ts';
-
-export const screen = new Signal<'map' | 'play'>('map');
-export const showing = new Signal(false);                   // 演出の途中か
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let showId = 0, skipping = false, veilAt = 0;
-const running = new Set<Animation>(), waits = new Set<() => void>();
-const wait = (ms: number) => skipping ? Promise.resolve() : new Promise<void>(done => {
-  const end = () => { clearTimeout(t); waits.delete(end); done(); };
-  const t = setTimeout(end, calm ? Math.min(ms, 300) : ms);
-  waits.add(end);
-});
-function act(e: Element, frames: Keyframe[] | PropertyIndexedKeyframes, duration: number, opt: KeyframeAnimationOptions = {}): Promise<unknown> {
-  const a = e.animate(frames, { duration, fill: 'both', easing: 'ease-in-out', ...opt });
-  running.add(a);
-  if (skipping || calm) a.finish();
-  return a.finished.catch(() => {});
-}
-export function skip() {
-  if (performance.now() - veilAt < 350) return;            // 最後の一手の勢いで押したぶんは無視
-  skipping = true;
-  for (const a of running) a.finish();
-  for (const end of [...waits]) end();
-}
-export function stopShow() {
-  showId++; skipping = false;
-  for (const a of running) a.cancel();
-  running.clear();
-  for (const end of [...waits]) end();
-  showing.update(false);
-  $('iris').hidden = true;
-  $('fx').innerHTML = '';
-  $('map').classList.remove('busy');
-}
-const scene = () => { skipping = false; veilAt = performance.now(); showing.update(true); };
 
 export interface Next {
   enter(n: number): void;       // 次の問題を始める
   rest(n: number): void;        // 地図へ戻って止まる
 }
 export async function celebrate({ no: n, goal, opens }: NonNullable<ReturnType<typeof cleared.get>>, { enter, rest }: Next) {
-  const id = ++showId, live = () => id === showId;
-  scene();
+  const live = begin();
   await wait(620);                                         // 最後の合成と落下が終わるまで
   if (!live()) return;
   await sceneClear(goal);
@@ -55,7 +21,9 @@ export async function celebrate({ no: n, goal, opens }: NonNullable<ReturnType<t
   scene();
   await sceneRoad(n, goal, live);
   if (!live()) return;
-  await sceneEnter(n + 1, enter);
+  scene();
+  await ignite(n + 1, live, false);
+  if (live()) enter(n + 1);
 }
 
 // 1. 残った印が陣の中央で輝く
@@ -127,26 +95,10 @@ async function sceneRoad(n: number, goal: number, live: () => boolean) {
   await wait(650);
   if (!live()) return;
 
-  look(to, skipping || calm ? 'auto' : 'smooth');
+  look(to, hurried() ? 'auto' : 'smooth');
   act(walker, Array.from({ length: 25 }, (_, k) => {
     const p = line.getPointAtLength(len * k / 24);
     return { transform: at(p.x, p.y - Math.sin(k / 24 * Math.PI) * 14, 1 + Math.sin(k / 24 * Math.PI) * .25) };
   }), 850);
   await wait(1000);
-}
-
-// 3. 円が広がって画面を覆い、次の問題が現れる
-async function sceneEnter(n: number, enter: Next['enter']) {
-  const b = node(n)!.getBoundingClientRect(), iris = $('iris'), title = $('title'), id = showId;
-  const at = `translate(${b.x + b.width / 2}px,${b.y + b.height / 2}px)`;
-  iris.hidden = false; title.textContent = `第${n}問`;
-  act(title, { opacity: [0, 1], transform: ['scale(.7)', 'scale(1)'] }, 350, { delay: 200 });
-  await act(iris, { transform: [`${at} scale(.2)`, `${at} scale(${Math.hypot(innerWidth, innerHeight) / 38})`] }, 520, { easing: 'ease-in' });
-  await wait(450);
-  if (id !== showId) return;
-  enter(n);                                                // ここで stopShow も呼ばれ、演出の状態は片付く
-  const now = showId;
-  iris.hidden = false;
-  act(title, { opacity: [1, 0] }, 300);
-  act(iris, [{ transform: 'scale(60)', opacity: 1 }, { transform: 'scale(60)', opacity: 0 }], 380).then(() => { if (now === showId) iris.hidden = true; });
 }

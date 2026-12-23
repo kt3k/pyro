@@ -3,7 +3,7 @@ import type { Context } from '@kt3k/cell';
 import { COLOR, NAMES, label, sprite } from '../elements.ts';
 import { game, hinted, merge, message, values } from '../game.ts';
 import * as L from '../logic.ts';
-import { showing } from '../show.ts';
+import { showing } from '../act.ts';
 
 // 外周の輪。done の弧が、クリアまでの進み具合だけ光る
 const A = 8, H = A * Math.sqrt(3);                        // 陣の中を埋める六芒星の網目
@@ -78,7 +78,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
 
   function tryMerge(i: number, j: number) {
     const { board: ps, won } = game.get()!, a = ps[i]!, b = ps[j];
-    if (won) return;
+    if (won || showing.get()) return;
     sel = -1;
     if (j < 0 || !b || !L.adjacent(i, j, w)) { draw(); return refuse(i, 'そこには合成できる元素がない。'); }
     const r = L.merge(a.v, b.v);
@@ -159,7 +159,9 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     for (const k of move ?? []) els.get(game.get()!.board[k]!.id)!.classList.add('hint');
   });
 
-  const resize = new ResizeObserver(() => { if (game.get() && !showing.get() && el.offsetParent) layout(); });
+  const fit = () => { if (game.get() && !showing.get() && el.offsetParent) layout(); };
+  subscribe(showing, fit);                                 // 演出中に画面の向きが変わっていたら、終わってから合わせる
+  const resize = new ResizeObserver(fit);
   resize.observe(document.querySelector('main')!);
   onUnmount(() => resize.disconnect());
 }

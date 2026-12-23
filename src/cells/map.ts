@@ -5,7 +5,7 @@ import { DEFS } from '../ink.ts';
 import { pick } from '../nav.ts';
 import { frontier, isDone } from '../progress.ts';
 import { road, shape } from '../road.ts';
-import { showing } from '../show.ts';
+import { showing } from '../act.ts';
 import { prepare } from '../stages.ts';
 import * as World from '../world.ts';
 

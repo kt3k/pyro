@@ -41,7 +41,7 @@ export const words: Words = {
   right: "right",
   up: "up",
   down: "down",
-  success: "Transmuted!",
+  success: "Success!",
   vanished: "All gone!",
   isDone: "cleared",
   isLocked: "not open yet",

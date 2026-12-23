@@ -162,3 +162,8 @@ const Logic = (() => {
   return { fam, num, el, merge, fallMap, adjacent, play, moves, isClear, outcomes, solve, stage, locate, COURSES, BASIC_COUNT };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;
+// Worker として読み込まれたときは、頼まれた番号の問題を裏で作って返す
+if (typeof importScripts === 'function') onmessage = ({ data: n }) => {
+  const { course, no } = Logic.locate(n);
+  postMessage([n, Logic.stage(course, no)]);
+};

@@ -69,6 +69,8 @@ export const spikes = (pts: P[], w: number[], n: number, len: number, from = 0, 
 // ---- 塗り ----
 export const path = (d: string, f: string, w = 1, x = '') => `<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${w}" ${x}/>`;
 export const flat = (d: string, f: string, o = 1) => `<path d="${d}" fill="${f}" opacity="${o}"/>`;
+// 灯りや炎のまわりの明るみ
+export const glow = (r: number, o = 1, x = 0, y = 0) => flat(oval(x, y, r), 'url(#glow)', o);
 export const ink = (d: string, w = 1, c = INK, o = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"${o < 1 ? ` opacity="${o}"` : ''}/>`;
 export type Tex = 'hatch' | 'cross' | 'tile' | 'brick' | 'plank' | 'thatch' | 'scale' | 'grain';
 export const tex = (d: string, t: Tex, o = 1) => `<path d="${d}" fill="url(#ink-${t})"${o < 1 ? ` opacity="${o}"` : ''}/>`;
@@ -89,7 +91,10 @@ const rows = (n: number, f: (k: number) => string) => range(n, f).join('');
 export const DEFS = (() => {
   reseed(5);
   const pat = (id: Tex, w: number, h: number, d: string, sw = .7, x = '') => `<pattern id="ink-${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse" ${x}><path d="${d}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linecap="round"/></pattern>`;
+  const fade = (id: string, c: string) => `<linearGradient id="rock-${id}" x2="0" y2="1"><stop stop-color="${c}"/><stop offset=".62" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`;
   return `<svg width="0" height="0"><defs>${[
+    '<radialGradient id="glow"><stop stop-color="#ffe9a8" stop-opacity=".85"/><stop offset=".45" stop-color="#f3b94e" stop-opacity=".4"/><stop offset="1" stop-color="#f3b94e" stop-opacity="0"/></radialGradient>',
+    fade('near', '#a8987c'), fade('mid', '#a08a84'), fade('far', '#8b7f94'),
     pat('hatch', 24, 24, rows(8, k => `M${k * 3} ${q(rnd(0, 3))}V${q(rnd(9, 13))}M${k * 3 + .4} ${q(rnd(13, 15))}V${q(rnd(20, 24))}`), .6, 'patternTransform="rotate(38)"'),
     pat('cross', 20, 20, rows(7, k => `M${q(k * 2.9)} 0V${q(rnd(15, 20))}M${q(rnd(0, 4))} ${q(k * 2.9)}H20`), .55, 'patternTransform="rotate(38)"'),
     pat('tile', 12, 9, 'M0 .4H12M0 4.9H12M0 .4q.4 4 3 4.3 2.6-.3 3-4.3q.4 4 3 4.3 2.6-.3 3-4.3M-3 4.9q.4 4 3 4.1 2.6-.1 3-4.1q.4 4 3 4.1 2.6-.1 3-4.1q.4 4 3 4.1 2.6-.1 3-4.1', .5),

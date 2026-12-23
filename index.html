@@ -37,6 +37,8 @@ button:disabled{color:#85808a;cursor:default}
 .drift{animation:drift 7s ease-in-out infinite alternate}
 .spin{animation:spin 26s linear infinite}
 .slow{animation-duration:10s}
+.swing{animation:swing 1.9s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes bob{from{transform:translateY(9px) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
 @keyframes drift{from{transform:translate(-14px,5px) rotate(-2deg)}to{transform:translate(14px,-6px) rotate(3deg)}}

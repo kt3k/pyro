@@ -139,7 +139,7 @@ export async function assemble() {
   scene.querySelectorAll('.stage .bit').forEach((e, k) => act(e.firstElementChild!, { translate: ['0 90px', '0 0'] }, 480, { delay: 3200 + k * 110, easing: POP }));
   $('heaven').querySelectorAll('.sky').forEach((e, k) => act(e, { opacity: [0, 1], transform: ['translateY(-40px)', 'none'] }, 600, { delay: 3500 + k * 150, easing: OUT }));
   act(scene.querySelector('.hero')!, { transform: ['translateY(90px)', 'none'] }, 450, { delay: 3900, easing: POP });
-  slide($('msg'), 'translateY(16px)', 3950); slide($('reset'), 'translateY(80px)', 4000); slide($('book'), 'translateY(80px)', 4200);
+  slide($('msg'), 'translateY(16px)', 3950); slide($('resign'), 'translateY(80px)', 4000); slide($('book'), 'translateY(80px)', 4200);
   act(circle, { transform: ['scale(1)', 'scale(1.045)', 'scale(1)'] }, 420, { delay: 4250 });
   await wait(4720);
   if (live()) stopShow();                                  // 動きをすべて外すと、ふだんの見た目に重なる

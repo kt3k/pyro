@@ -24,6 +24,7 @@ export const message = new Signal('');
 export const hinted = new Signal<number[] | null>(null);          // ヒントで示す元素の位置
 export const spoken = new Signal(false);                          // message が錬金術師の言葉か
 const tell = (text: string, voice = false) => { spoken.update(voice); message.update(text); };
+export const asking = new Signal(false);                         // 「諦める」を押して、どうするかを選んでいるか
 // クリアの知らせ。opens は次の問題が新しく開くか
 export const cleared = new Signal<{ no: number; goal: number; opens: boolean } | null>(null);
 
@@ -41,6 +42,7 @@ function show(stage: L.Stage, board: Board) {
   const cells = values(board), won = L.isClear(cells, stage.goal);
   if (won) { markDone(S.n); prepare(S.n + 1); }
   save();
+  asking.update(false);
   const stuck = !won && !L.moves(cells, stage.w).length;
   game.update({ run, no: S.n, stage, board, count: S.moves.length, won, stuck, retry, done: isDone(S.n) });
   if (won) tell(say('cleared', { n: S.moves.length }));

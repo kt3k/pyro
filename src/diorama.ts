@@ -6,6 +6,7 @@ import * as O from './lore.ts';
 import * as A from './scenery.ts';
 import { PLACES } from './world.ts';
 
+const TRUCE = `<svg class="truce" viewBox="-4 -44 40 48" aria-hidden="true"><path d="M0 2V-42" stroke="${INK}" stroke-width="4.500"/><path d="M0 2V-42" stroke="#a87a48" stroke-width="2"/><path class="cloth" d="M1-41Q9-46 17-41T33-41V-21Q25-16 17-21T1-21Z" fill="#f6efdc" stroke="${INK}" stroke-width="1.800"/></svg>`;
 type Item = [art: string | (() => string), size: number, how?: string];
 interface Set { ground: [back: string, front: string]; back: Item[]; folk: Item[]; sky: Item[] }
 const birds: Item = [() => A.birds(3).replaceAll(INK, C.bone), 1.5, 'drift']   /* 暗い所でも見える色に */, cloud: Item = [A.cloud(), .62, 'drift'];
@@ -32,6 +33,6 @@ export function diorama(no: number): { ground: string; sky: string; tint: string
   const floor = `<svg class="stage" viewBox="0 0 390 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${flat(hill, ground[0])}`
     + bit(b1, 34 + shift(), 62) + bit(b2, 98 + shift(), 66) + bit(b3, 366 + shift(), 70, rnd() < .5)
     + waves + flat(near, water ? '#a08a58' : ground[1]) + people.map((p, k) => bit(p, spots[k] + shift(), water ? 88 : 90, rnd() < .5)).join('')
-    + `</svg><span class="hero">${figure}</span>`;
+    + `</svg><span class="hero">${figure}${TRUCE}</span>`;
   return { ground: floor, sky: `<svg class="sky l" viewBox="-32 -26 64 52" aria-hidden="true">${bit(s1, 0, 0)}</svg><svg class="sky r" viewBox="-32 -26 64 52" aria-hidden="true">${bit(s2, 0, 0, true)}</svg>`, tint: ground[0] };
 }

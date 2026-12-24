@@ -1,8 +1,8 @@
-// 手詰まり。陣が割れて元素の光が消え、中央に「最初から」と「諦める」が浮かぶ
+// 中央に「最初から」と「諦める」を浮かべる。手詰まりでは陣が割れて元素の光が消え、自分から諦めたときは灯りが静かに落ちる
 import type { Context } from '@kt3k/cell';
 import { showing } from '../act.ts';
 import { $ } from '../dom.ts';
-import { forfeit, game, load } from '../game.ts';
+import { asking, forfeit, game, hinted, load } from '../game.ts';
 import { say } from '../i18n.ts';
 import { leave } from '../nav.ts';
 
@@ -21,11 +21,22 @@ export function Stuck({ el, on, query, subscribe }: Context) {
       el.hidden = false; circle.classList.add('dead');
       if (keys) query('#again')!.focus();                  // キーボードで遊んでいるときは、そのまま押せるように
     }, SETTLE);
-    if (!g?.stuck) { el.hidden = true; circle.classList.remove('dead'); }
+    if (!g?.stuck) { el.hidden = !asking.get(); circle.classList.remove('dead'); }
+    circle.classList.toggle('rest', !g?.stuck && asking.get());
     if (g && g.run !== run) { run = g.run; if (!g.retry) circle.classList.remove('fresh'); }
   };
   subscribe(game, plan);
   subscribe(showing, plan);
+  subscribe(asking, yes => {
+    const keys = document.activeElement?.matches('#resign:focus-visible');
+    plan();
+    if (yes && keys) query('#again')!.focus();
+  });
+  subscribe(hinted, h => { if (h) asking.update(false); });
+  // ボタンの外を押すと、やめて続きに戻る
+  on('click', e => { if (asking.get() && !(e.target as Element).closest('#ways')) asking.update(false); });
+  const escape = (e: KeyboardEvent) => { if (e.key === 'Escape' && asking.get()) { asking.update(false); $('resign').focus(); } };
+  document.addEventListener('keydown', escape);
   on('click', '#quit', () => { forfeit(); leave(); });
   on('click', '#again', () => {
     load();

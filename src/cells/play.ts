@@ -1,7 +1,7 @@
 // 問題の画面のうち、陣のまわりの部品
 import type { Context } from '@kt3k/cell';
 import { NAMES, label, sprite } from '../elements.ts';
-import { game, load, message, spoken } from '../game.ts';
+import { asking, game, message, spoken } from '../game.ts';
 import { say } from '../i18n.ts';
 import * as L from '../logic.ts';
 
@@ -27,11 +27,12 @@ export function Message({ el, subscribe }: Context) {
 }
 
 export function Tools({ el, on, query, subscribe }: Context) {
-  const reset = query<HTMLButtonElement>('#reset')!;
-  on('click', '#reset', () => load());
+  const resign = query<HTMLButtonElement>('#resign')!;
+  on('click', '#resign', () => asking.update(!asking.get()));
+  subscribe(asking, v => resign.setAttribute('aria-expanded', v + ''));
   subscribe(game, g => {
     if (!g) return;
-    reset.disabled = !g.count;
+    resign.disabled = g.stuck;                             // 手詰まりのときは、もう中央に出ている
     el.classList.toggle('off', g.won);
   });
 }

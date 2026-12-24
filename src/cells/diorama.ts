@@ -3,7 +3,7 @@ import type { Context } from '@kt3k/cell';
 import { calm } from '../act.ts';
 import { $ } from '../dom.ts';
 import { diorama } from '../diorama.ts';
-import { game } from '../game.ts';
+import { asking, game } from '../game.ts';
 
 export function Diorama({ el, query, subscribe }: Context) {
   let no = 0, count = 0;
@@ -15,4 +15,5 @@ export function Diorama({ el, query, subscribe }: Context) {
     el.classList.toggle('joy', g.won);                     // クリアすると、みんなで跳ねる
     el.classList.toggle('sad', g.stuck);
   });
+  subscribe(asking, v => { el.classList.toggle('yield', v); });   // 白旗を上げる
 }

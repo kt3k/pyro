@@ -29,7 +29,7 @@ export async function depart(n: number, enter: (n: number) => void) {
   if (live()) enter(n);                                    // 画面が替わると、nav から assemble が呼ばれる
 }
 
-// 2. 火の鳥と自分が、足もとの陣から円の中へ入る。円が燃え上がり、闇が広がって問題の番号と紋章が浮かぶ
+// 2. 自分が足もとに陣を呼び出し、円の中へ入る。円が燃え上がり、闇が広がって問題の番号と紋章が浮かぶ
 export async function ignite(n: number, live: () => boolean) {
   const to = node(n)!, b = to.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
   const omen = $('omen');

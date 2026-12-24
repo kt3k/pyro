@@ -1,7 +1,5 @@
 // 問題の画面の背景。世界ごとの夜空と遠景が陣を囲み、足もとの地面は切れずに地の底まで続く
-import { C, INK, curve, flat, ink, oval, path, pick, puff, put, range, reseed, rnd, seg, type P } from './ink.ts';
-import * as L from './life.ts';
-import * as O from './lore.ts';
+import { C, curve, flat, ink, oval, pick, puff, put, range, reseed, rnd, seg, type P } from './ink.ts';
 import * as A from './scenery.ts';
 
 const W = 390, H = 640;                                    // 空の絵の大きさ。下の端が地面の下の端にあたる
@@ -50,38 +48,51 @@ const VIEWS: View[] = [
 ];
 
 // ---- 地の底 ----
-const mole = path('M-20 14Q-22-12-4-14 16-14 19 4 21 14 14 15Z', '#5b4a50', 1.500) + path(oval(20, 3, 5, 4), '#e39a94', 1.300) + ink('M8-3l4 1M14 8l9 2M14 10l8 5', 1.200) + path('M2 8Q10 6 13 13L8 18 3 16-2 17Z', '#e3b39a', 1.200);
-const burrow = (x: string) => flat(oval(0, 2, 33, 21), '#0008') + x;
-const worm = path('M-16 4Q-10-8-4 2T8 2 18-6', 'none', 7) + ink('M-16 4Q-10-8-4 2T8 2 18-6', 4.600, '#d98a80') + ink('M15-5h.800', 1.800);
-const carrot = path('M-8-10Q0-14 8-10 6 8 0 24-6 8-8-10Z', '#dd7a34', 1.500) + ink('M-5-2h5M1 6h4M-3 12h3', 1.100) + ink('M0-12Q-8-20-9-27M0-12V-28M0-12Q8-20 9-26', 2.400, '#6f8d4a');
-const turnip = path('M0-12Q17-14 16 0 14 11 0 13-14 11-16 0-17-14 0-12Z', '#e6d7c0', 1.500) + flat('M-15-3Q-15-12 0-11 15-12 15-3 0 3-15-3Z', '#a5527a', .85) + ink('M0 13Q-1 19 2 25', 1.400) + ink('M0-12Q-8-18-10-27M0-12Q1-20 0-28M0-12Q8-18 10-26', 2.600, '#6f8d4a');
-const barrel = path('M-13-15Q0-18 13-15 18 0 13 15 0 18-13 15-18 0-13-15Z', C.wood, 1.500) + ink('M-15-7Q0-10 15-7M-15 7Q0 10 15 7', 3) + ink('M-5-16V16M5-16V16', .9);
-const chest = path('M-18-2V14H18V-2Z', C.wood, 1.500) + path('M-18-2Q-18-15 0-15 18-15 18-2Z', C.woodDark, 1.500) + path('M-15-2Q-8-9 0-6T15-2Z', C.gold, 1.200) + path('M-4-3H4V5H-4Z', C.gold, 1.200) + ink('M-11-13V13M11-13V13', 1.600, C.gold);
-const weed = (h: number) => ink(curve(range(6, (k): P => [k % 2 ? 5 : -4, 16 - k * h / 5]), false, 1), 5, INK) + ink(curve(range(6, (k): P => [k % 2 ? 5 : -4, 16 - k * h / 5]), false, 0), 3, '#4f9a72');
-const shroom = path('M-4 14Q-3 4-5-1H5Q3 4 5 14Z', C.cream, 1.300) + path('M-15 0Q-13-15 0-15 13-15 15 0 0 4-15 0Z', C.red, 1.500) + flat(oval(-6, -7, 2.500) + oval(4, -9, 3) + oval(8, -3, 2), C.cream);
-const vault = flat('M-28 22V-2Q-28-22 0-22T28-2V22Z', '#0009') + ink('M-28 22V-2Q-28-22 0-22T28-2V22', 3, '#b8a07c');
-const gem = (f: string) => A.crystal(f), stone = () => flat(puff(0, 0, rnd(6, 11), rnd(4, 7), 6), '#0003');
-const shell = path('M0 12Q-20 6-15-8-8-17 0-14 8-17 15-8 20 6 0 12Z', '#e8c3a4', 1.500) + ink('M0 11V-13M0 11Q-8 0-9-13M0 11Q8 0 9-13M0 11Q-14 2-15-5M0 11Q14 2 15-5', 1.100);
-const star = path(seg(range(10, (k): P => { const r = k % 2 ? 6 : 14, a = k * Math.PI / 5 - Math.PI / 2; return [Math.cos(a) * r, Math.sin(a) * r]; }), true, 0), C.gold, 1.300);
-type Thing = [art: () => string, size: number, hang?: boolean];
-interface Deep { tone: [string, string]; things: Thing[]; shore?: Thing[] }   // shore は海の砂浜の側
+// 埋まっているのは、くすんだ色の石と金物と骨だけ。夜の土になじむよう、線も暗くする
+const DIM = '#130f16', BONE = '#978e78', PALE = '#aaa189', OLD = '#6d6656', STONE = '#5c5961', IRON = '#59606a', RUST = '#6b4a3b', PIT = '#0d0a10';
+const cut = (d: string, f: string, w = 1.5) => `<path d="${d}" fill="${f}" stroke="${DIM}" stroke-width="${w}"/>`, scratch = (d: string, w = 1.1, c = DIM) => ink(d, w, c);
+const limb = (d: string, w = 4) => scratch(d, w + 2.4) + scratch(d, w, BONE);          // 骨の棒
+const skull = cut('M-14-4Q-15-20 1-20 16-20 15-4 15 3 10 6L9 13H-7L-8 7Q-14 4-14-4Z', BONE) + flat('M2-19Q15-19 14-4 14 2 10 5 9-8 2-19Z', OLD, .55) + flat(oval(-6, -3, 4.200, 4.800) + oval(6, -3, 4.200, 4.800) + 'M0 2L-2.500 7H2.500Z', PIT) + scratch('M-4 9V13M0 9V13M4 9V13M-9-17L-6-12-9-9', 1.200);
+const jawless = put(0, 3, 1, skull, false, 14) + limb('M-24 13L-13 9', 3);
+const crossed = limb('M-19-6L19 15M19-6L-19 15', 4) + flat([[-20, -8], [-21, -4], [20, 17], [21, 13], [20, -8], [21, -4], [-20, 17], [-21, 13]].map(([x, y]) => oval(x, y, 3)).join(''), BONE) + put(0, -3, .8, skull);
+const ribs = limb('M-27 0Q0-7 27 1', 4) + range(5, k => { const x = -19 + k * 9.500, h = 19 - Math.abs(k - 1.800) * 2.600; return limb(`M${x}-3Q${x - 9} ${h * .5} ${x + 3} ${h}`, 2.700); }).join('');
+const hand = limb('M1 24L0 8M6 24L5 8', 3) + range(4, k => limb(`M${-4 + k * 3.600} 6L${-9 + k * 6}-5L${-8 + k * 5.600 + (k % 2 ? 2 : -2)}-15`, 2.300)).join('') + limb('M-4 7L-14 2-16-4', 2.300) + cut('M-7 3Q1-1 10 4L8 11H-4Z', BONE, 1.200);
+const coffin = cut('M-26-5L-17-12H22L28-7V8L22 13H-17L-26 6Z', '#463730') + scratch('M-24 1H27M-17-12V13M22-12V13', 1) + scratch('M-6-6V7M-11-2H-1', 2.600, IRON) + flat('M8-12L12-3 9 3 16 13H22V-12Z', PIT, .9) + limb('M12 8L20-2', 2.200);
+const beast = cut('M-26 5Q-25-9-8-13 8-17 20-9 27-3 24 3L12 5 4 11-14 13Q-24 13-26 5Z', BONE) + flat(oval(9, -5, 5, 4.200) + oval(-20, 3, 2.200, 1.700), PIT) + cut('M15-11Q22-24 34-22 25-16 23-6Z', OLD, 1.300) + cut('M-22 12L-20 19-17 13-14 19-11 13-8 18-5 12Z', PALE, 1);
+const crystals = (f: string, g: string) => cut('M-19 14L-22 2-16-6-10 2-9 14Z', g) + cut('M9 14L8 0 15-9 21-1 19 14Z', g) + cut('M-10 14L-11-10-1-23 9-11 9 14Z', f) + flat('M-1-23L9-11 9 14H1L0-8Z', DIM, .3) + scratch('M-11-10L0-8 9-11M0-8L1 14', 1) + scratch('M-8-8L-7 9', 1.400, '#c9cbe0');
+const vein = (f: string) => cut(puff(0, 0, 21, 14, 8), STONE) + scratch('M-15 3L-7-4 1 2 9-6 16-1', 4.500) + scratch('M-15 3L-7-4 1 2 9-6 16-1', 2.400, f) + scratch('M-6 9l5-2M8 7l4 2', 1);
+const urn = cut('M-7-17H7L5-11Q17-5 14 6 11 16 0 16-11 16-14 6-17-5-5-11Z', '#6a4b40') + scratch('M-13-2Q0 3 13-2M-14 3Q0 8 14 3', 1.200) + flat('M4-11L8-3 4 2 10 9 14 5Q17-5 5-11Z', PIT, .85);
+const sword = put(0, 0, 1, cut('M-2.600-6H2.600V22L0 28-2.600 22Z', IRON, 1.200) + cut('M-10-9H10V-5H-10Z', RUST, 1.200) + cut('M-1.800-20H1.800V-9H-1.800Z', '#40322c', 1) + cut(oval(0, -22, 3), RUST, 1.100) + scratch('M0-4V20', .8), false, 58);
+const helm = cut('M-15 12V-4Q-15-19 0-19T15-4V12L6 15V1H-6V15Z', IRON) + flat('M-6 1H6V14L0 16-6 14Z', PIT) + scratch('M0-19V1M-14-3H-6M6-3H14', 1.300) + put(0, 8, .42, skull);
+const chain = range(6, k => scratch(oval(-24 + k * 9.500, Math.sin(k * 1.300) * 5, 6, k % 2 ? 2 : 4), 4) + scratch(oval(-24 + k * 9.500, Math.sin(k * 1.300) * 5, 6, k % 2 ? 2 : 4), 2, IRON)).join('');
+const stele = cut('M-13 17V-8Q-13-19 0-19 14-19 13-7V17Z', STONE) + scratch('M-6-8H6M0-13V4M-7 4H7M-6 10L0 7 6 10M10-14L5-6 9 0', 1.600);
+const idol = cut('M-19 15Q-22-8-13-16 0-22 13-16 22-8 19 15Z', STONE) + flat('M-13-4H-3V1H-13ZM3-4H13V1H3Z', PIT) + scratch('M0-5L-4 6H3M-8 10H8M-15-8Q-8-12-2-8M2-8Q8-12 15-8M12-15L9-9 13-5', 1.500);
+const anchor = scratch('M0-14V16M-9-7H9M-17 4Q-13 17 0 17T17 4', 6.400) + scratch('M0-14V16M-9-7H9M-17 4Q-13 17 0 17T17 4', 4, IRON) + scratch(oval(0, -18, 4), 5) + scratch(oval(0, -18, 4), 2.600, IRON);
+const wreck = scratch('M-28 14Q0 21 28 12', 6) + scratch('M-28 14Q0 21 28 12', 3.800, '#4b3a32') + range(5, k => { const x = -20 + k * 10, h = [20, 26, 24, 27, 15][k]; const d = `M${x} 16Q${x - 5} ${16 - h * .6} ${x + 2} ${16 - h}`; return scratch(d, 5) + scratch(d, 2.800, '#4b3a32'); }).join('');
+const orb = cut(oval(0, 0, 15), '#4a4866') + flat('M4-14Q15-10 15 0 14 12 3 15 11 2 4-14Z', DIM, .45) + scratch('M-9-3L-2 1-5 8M-2 1L5-5 4-11', 1.300) + scratch('M-23 8Q0 17 23-8', 4) + scratch('M-23 8Q0 17 23-8', 2, '#7d7690');
+const stone = () => flat(puff(0, 0, rnd(6, 11), rnd(4, 7), 6), '#0003');
+const BLUE = () => crystals('#4a6580', '#3a4d66'), VIOLET = () => crystals('#5d4d78', '#493d60'), GREEN = () => crystals('#476b60', '#37534d'), RED = () => crystals('#74434a', '#58353d');
+type Thing = [art: () => string, size: number];
+// odd は骨など不気味なもの、plain は石や金物。shore は海の砂浜の側
+interface Deep { tone: [string, string]; odd: Thing[]; plain: Thing[]; shore?: Thing[] }
 const DEEPS: Deep[] = [
-  { tone: ['#25607a', '#0e2436'], things: [[() => A.fish(C.red), 1.1], [() => A.fish(C.gold), .95], [() => weed(40), 1], [() => L.kraken(), .4], [() => A.fish(C.blue), 1.200]], shore: [[() => chest, 1], [() => shell, 1], [() => A.bones, .42], [() => O.egg, .85]] },
-  { tone: ['#3f3a26', '#1c1812'], things: [[() => burrow(mole), .95], [() => worm, .9], [() => shroom, .95], [() => A.bones, .46], [() => burrow(put(0, 6, .8, L.hound())), 1], [() => O.egg, .9]] },
-  { tone: ['#5e4522', '#2a1d12'], things: [[() => carrot, 1, true], [() => turnip, 1, true], [() => burrow(mole), .95], [() => worm, .9], [() => carrot, .85, true], [() => chest, .9]] },
-  { tone: ['#5a4a38', '#241d1c'], things: [[() => vault + put(0, 6, .9, barrel), 1], [() => vault + put(0, 6, .85, chest), 1], [() => A.bones, .46], [() => barrel, .95], [() => vault + put(0, 20, .95, L.monk), 1], [() => worm, .8]] },
-  { tone: ['#40363c', '#1a161e'], things: [[() => gem(C.blue), 1.100], [() => gem(C.red), 1], [() => put(0, 14, 1.200, A.oreCart), 1], [() => vault + put(0, 20, 1, L.miner(C.ochre)), 1], [() => A.bones, .5], [() => O.egg, .95]] },
-  { tone: ['#2c3462', '#12112e'], things: [[() => star, 1], [() => put(0, 0, .4, A.moon), 1], [() => A.cloud(), .7], [() => star, .7], [() => gem(C.gold), 1], [() => O.ripples, .5]] },
+  { tone: ['#183f52', '#0a1a28'], odd: [[() => wreck, 1.150], [() => crossed, .95], [() => beast, .95]], plain: [[() => anchor, 1], [GREEN, .95], [() => urn, .95]], shore: [[() => skull, 1], [() => ribs, .95], [() => urn, .95], [() => hand, 1], [() => chain, .9]] },
+  { tone: ['#2b2a1f', '#12100e'], odd: [[() => skull, 1], [() => hand, 1.050], [() => ribs, 1], [() => jawless, .95], [() => beast, .95]], plain: [[() => stele, .95], [GREEN, .95], [() => vein('#6f7a55'), .95], [() => sword, .95]] },
+  { tone: ['#3a2b1c', '#19120e'], odd: [[() => hand, 1.050], [() => coffin, 1], [() => skull, 1], [() => crossed, .95], [() => ribs, 1]], plain: [[() => urn, 1], [() => sword, 1], [() => helm, 1], [() => vein('#8a6a3a'), .95]] },
+  { tone: ['#382f2a', '#171214'], odd: [[() => coffin, 1.050], [() => skull, 1], [() => crossed, 1], [() => hand, 1.050], [() => helm, 1]], plain: [[() => chain, .95], [() => urn, .95], [() => stele, 1], [RED, .95]] },
+  { tone: ['#2e272f', '#121016'], odd: [[() => beast, 1.100], [() => ribs, 1.050], [() => skull, 1], [() => helm, 1]], plain: [[BLUE, 1], [VIOLET, 1], [RED, .95], [() => vein('#8a7440'), 1]] },
+  { tone: ['#232750', '#0e0d22'], odd: [[() => idol, 1], [() => skull, .95], [() => hand, 1.050], [() => ribs, 1]], plain: [[() => orb, 1], [VIOLET, 1], [BLUE, 1], [() => stele, .95]] },
 ];
 function deep(world: number, near: string): string {
-  const { tone, things, shore } = DEEPS[world], bag = [...things], beach = [...shore ?? []], slots = [38, 114, 196, 276, 352];
+  const { tone, odd, plain, shore } = DEEPS[world], bags = [[...odd], [...plain]], beach = [...shore ?? []], first = Math.floor(rnd() * 2), slots = [38, 114, 196, 276, 352];
   const band = (y: number, o: number) => flat(curve([[-20, y], ...range(9, (k): P => [k * 50 - 5, y + rnd(-6, 6)]), [420, y]], false, 1) + 'V900H-30Z', tone[1], o);
-  const items = slots.map((x, k) => { if (k === 2 && (shore || rnd() < .3)) return ''; const from = shore && k < 2 ? beach : bag, [art, s, hang] = from.splice(Math.floor(rnd() * from.length), 1)[0]; return put(x + rnd(-9, 9), hang ? 25 : rnd(33, 41), s, art(), !hang && rnd() < .5, hang ? rnd(-6, 6) : 0); }).join('');
-  const lower = range(5, k => put(rnd(14, 376), 330 + k * 46, rnd(.7, 1.100), pick([stone, () => gem(C.blue), () => O.egg, stone])())).join('');
+  // 骨と石を、かわるがわる埋める
+  const items = slots.map((x, k) => { if (k === 2 && shore) return ''; const from = shore && k < 2 ? beach : bags[(k + first) % 2], [art, s] = from.splice(Math.floor(rnd() * from.length), 1)[0]; return put(x + rnd(-8, 8), rnd(33, 38), s, art(), rnd() < .5, rnd(-9, 9)); }).join('');
+  const lower = range(6, k => put(rnd(14, 376), 330 + k * 40, rnd(.8, 1.100), pick([...odd, ...plain])[0]())).join('');
   // 海だけは、砂浜がそのまま沖へ深くなっていく
-  const sand = world ? '' : flat('M-20-2H208Q236 34 300 52T410 92V900H-20Z', '#7d6c48') + flat('M-20 30Q80 24 170 52T410 128V900H-20Z', '#5f5239') + flat('M-20 84Q160 80 410 190V900H-20Z', '#3a342c');
-  return `<defs><linearGradient id="deep" x2="0" y2="1"><stop stop-color="${world ? near : tone[0]}"/><stop offset=".09" stop-color="${tone[0]}"/><stop offset=".6" stop-color="${tone[1]}"/></linearGradient></defs><path d="M-20-2H410V900H-20Z" fill="url(#deep)"/>`
-    + (world ? band(58, .35) + band(112, .4) + band(240, .5) : sand) + (world === 5 ? '' : range(16, () => put(rnd(0, W), rnd(12, 90), 1, stone())).join('')) + items + lower;
+  const sand = world ? '' : flat('M-20-2H206Q236 34 300 52T410 92V900H-20Z', 'url(#shore)') + flat('M-20 30Q80 24 170 52T410 128V900H-20Z', '#453c2f') + flat('M-20 84Q160 80 410 190V900H-20Z', '#2c2724');
+  return `<defs><linearGradient id="deep" x2="0" y2="1"><stop stop-color="${world ? near : '#2f5a66'}"/><stop offset=".07" stop-color="${tone[0]}"/><stop offset=".6" stop-color="${tone[1]}"/></linearGradient><linearGradient id="shore" gradientUnits="userSpaceOnUse" x2="0" y2="70"><stop stop-color="#a08a58"/><stop offset="1" stop-color="#51462f"/></linearGradient></defs><path d="M-20-2H410V900H-20Z" fill="url(#deep)"/>`
+    + (world ? band(58, .35) + band(112, .4) + band(240, .5) : sand) + (world === 5 ? '' : range(20, () => put(rnd(0, W), rnd(12, 90), 1, stone())).join('')) + `<g opacity=".78">${items}${lower}</g>`;   // 土に半ば沈ませる
 }
 
 export function backdrop(no: number, world: number, near: string): string {

@@ -9,7 +9,7 @@ const p = (d: string, f: string, w = 1.8) => `<path d="${d}" fill="${f}" stroke=
 const PACK = 'M-10-38Q-23-40-24-28L-23-14Q-16-9-8-13Z', CLOAK = 'M-7-41Q-15-28-16-10-1-3 16-10 14-29 7-41Z', FACE = 'M-10-54Q-12-37 2-36 15-37 14-54Z';
 const HAT = 'M-24-53Q-15-59-11-61-10-79 5-88 14-91 21-84 13-84 12-79 14-69 15-61 23-59 28-53 2-49-24-53Z', FEATHER = 'M-8-63Q-24-70-25-90-13-88-7-75-5-69-8-63Z', BOOT = 'M-4-13H4V-4Q9-4 9 0H-4Z';
 const boot = (x: number, k: number) => `<g transform="translate(${x} 0)"><g class="leg l${k}">${p(BOOT, '#5b3a24')}</g></g>`;
-const ART = `<svg viewBox="-40 -96 80 100" aria-hidden="true"><path d="${PACK}${CLOAK}${FACE}${HAT}${FEATHER}" fill="${RIM}" stroke="${RIM}" stroke-width="6"/>
+export const figure = `<svg viewBox="-40 -96 80 100" aria-hidden="true"><path d="${PACK}${CLOAK}${FACE}${HAT}${FEATHER}" fill="${RIM}" stroke="${RIM}" stroke-width="6"/>
 ${boot(-6, 0)}${boot(4, 1)}
 <g class="body">${p(PACK, '#8a5f38')}${l('M-23-27Q-16-23-10-27M-17-25V-19', 1.2)}${p('M-24-40Q-26-44-22-45L-7-43V-37L-22-38Z', '#ead9ac', 1.4)}${p(CLOAK, RED)}${l('M-9-12Q-9-24-5-32M4-9Q5-22 3-32', 1.1, DARK)}
 ${p('M7-32Q17-29 20-23L16-18Q9-20 5-24Z', RED, 1.5)}<circle cx="24" cy="-15" r="13" fill="url(#glow)"/>${l('M19-20 24-23')}${p('M22-24H27V-19Q33-15 30-9 24-6 19-9 16-15 22-19Z', '#e6f2dc', 1.4)}<path d="M18.500-14Q24-12 31-14 31-9 24.500-8 18.500-9 18.500-14Z" fill="#3fb98f"/>
@@ -28,7 +28,7 @@ const at = ([x, y]: Spot) => `translate(${x}px,${y + FOOT}px)`;
 const map = () => shape($('road').clientWidth, road.get()!.now);
 // 次の円のある方を向く
 const left = (n: number, x: (n: number) => number) => x(n + 1) < x(n);
-export const hero = (n: number, { x, y }: Pick<ReturnType<typeof shape>, 'x' | 'y'>) => `<div id="me" data-n="${n}" class="${left(n, x) ? 'left' : ''}" aria-hidden="true" style="transform:${at([x(n), y(n)])}"><span>${ART}</span></div>`;
+export const hero = (n: number, { x, y }: Pick<ReturnType<typeof shape>, 'x' | 'y'>) => `<div id="me" data-n="${n}" class="${left(n, x) ? 'left' : ''}" aria-hidden="true" style="transform:${at([x(n), y(n)])}"><span class="hero">${figure}</span></div>`;
 
 const me = () => document.getElementById('me');
 const inner = () => me()?.firstElementChild;
@@ -58,10 +58,10 @@ export async function travel(n: number, ms?: number) {
   e.classList.remove('walk');
   e.classList.toggle('left', left(n, x));
 }
-// 足もとの円の中へ飛び込む
-export function dive(delay: number) {
+// 足もとに陣を描き、光に包まれて円の中へ沈む
+export function sink(ms: number) {
   const e = inner();
-  if (e) act(e, [{ transform: 'none' }, { transform: 'scale(1.14,.8)', offset: .22 }, { transform: 'translateY(-52px)', offset: .6 }, { transform: 'translateY(-6px) scale(.1)', opacity: 1, offset: .98 }, { transform: 'translateY(-6px) scale(0)', opacity: 0 }], 460, { delay });
+  if (e) act(e, [{ transform: 'none' }, { transform: 'translateY(-10px) rotate(-6deg)', offset: .14 }, { transform: 'none', offset: .3 }, { transform: 'none', offset: .5 }, { transform: 'translateY(-34px)', offset: .78, easing: 'ease-in' }, { transform: 'translateY(-4px) scale(.5,.1)', opacity: 1, offset: .99 }, { transform: 'translateY(-4px) scale(0)', opacity: 0 }], ms);
 }
 export const cheer = (delay = 0) => { const e = inner(); if (e) act(e, { transform: ['none', 'scale(1.1,.88)', 'translateY(-20px) rotate(-7deg)', 'none', 'translateY(-11px) rotate(6deg)', 'none'] }, 720, { delay }); };
 export const arrive = (delay: number) => { const e = inner(); if (e) act(e, [{ transform: 'translateY(-150px) scale(.8)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', offset: .66 }, { transform: 'scale(1.16,.8)', offset: .8 }, { transform: 'none', opacity: 1 }], 520, { delay, easing: 'ease-in' }); };

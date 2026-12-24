@@ -25,7 +25,7 @@ export async function celebrate({ no: n, goal, opens }: NonNullable<ReturnType<t
   await sceneRoad(n, goal, live);
   if (!live()) return;
   scene();
-  await ignite(n + 1, live, false);
+  await ignite(n + 1, live);
   if (live()) enter(n + 1);
 }
 

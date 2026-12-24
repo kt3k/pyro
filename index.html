@@ -62,11 +62,11 @@ button:disabled{color:#85808a;cursor:default}
 /* 地図の上の自分。#me が位置、span が跳ねる動き、svg がふだんの息づかいと歩み */
 #me{position:absolute;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none}
 #me span{position:absolute;left:-29px;top:-70px;width:58px;height:73px;transform-origin:50% 96%}
-#me svg{display:block;width:100%;height:100%;overflow:visible;stroke-linecap:round;stroke-linejoin:round}
+.hero svg{display:block;width:100%;height:100%;overflow:visible;stroke-linecap:round;stroke-linejoin:round}
 #me.left svg{scale:-1 1}
-#me .body{animation:me-breathe 2.4s ease-in-out infinite;transform-origin:0 -8px}
-#me .plume{animation:me-plume 2.4s ease-in-out infinite;transform-origin:-8px -63px}
-#me .look{animation:me-blink 4.6s linear infinite;transform-origin:0 -46.5px}
+.hero .body{animation:me-breathe 2.4s ease-in-out infinite;transform-origin:0 -8px}
+.hero .plume{animation:me-plume 2.4s ease-in-out infinite;transform-origin:-8px -63px}
+.hero .look{animation:me-blink 4.6s linear infinite;transform-origin:0 -46.5px}
 #me.walk .leg{animation:me-leg .36s ease-in-out infinite alternate;transform-origin:0 -14px}
 #me.walk .l1{animation-direction:alternate-reverse}
 #me.walk .body{animation:me-trot .18s ease-in-out infinite alternate}
@@ -126,7 +126,9 @@ button:disabled{color:#85808a;cursor:default}
 @keyframes glow{to{stroke:#fff2c4;stroke-width:5}}
 @keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #msg{min-height:42px;line-height:1.35;font-size:15px;margin:0;display:grid;place-items:center;text-align:center}
-#tools{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:88px;overflow:hidden}
+#tools{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:100px;overflow:hidden;position:relative;margin:0 -16px;padding:0 16px}
+#tools>button{position:relative}
+#reset{margin-bottom:6px}
 #reset{padding:0 18px;flex:none}
 #msg>span:not(:empty){transition:background .2s}
 #msg.said{justify-items:end}
@@ -150,6 +152,33 @@ button:disabled{color:#85808a;cursor:default}
 #lang option{background:#16151b;color:#dcc894}
 #circle,#road,#atlas{direction:ltr}
 :lang(ko){word-break:keep-all}
+/* 問題の画面の舞台。盤面の邪魔をしないよう、少し暗くして下に敷く */
+#play{position:relative}
+#play::before{content:"";position:absolute;left:-16px;right:-16px;top:-10px;height:260px;z-index:-1;background:linear-gradient(var(--w),#0000);opacity:.34;pointer-events:none}
+#scene{position:absolute;inset:0;background:linear-gradient(#0000,color-mix(in srgb,var(--w) 45%,#0000));transition:opacity .4s}
+#heaven{position:absolute;left:-16px;right:-16px;top:-10px;height:62px;pointer-events:none;opacity:.85}
+#heaven .sky{position:absolute;top:4px;width:66px;height:54px}
+#heaven .l{left:8px}#heaven .r{right:8px}
+#scene svg,#heaven svg{stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#scene .stage{position:absolute;inset:0;width:100%;height:100%}
+#scene::after{content:"";position:absolute;inset:0;background:#1c1a2233}
+#scene .hero{position:absolute;left:calc(50% - 42px);bottom:3px;width:52px;height:65px;transform-origin:50% 96%;z-index:1}
+#tools:has(.here) #scene{opacity:.3}
+#scene .idle,#heaven .idle{animation:nod 5.6s ease-in-out infinite}
+#scene .bob,#heaven .bob{animation:rock 3.4s ease-in-out infinite alternate}
+#heaven .drift{animation:roam 9s ease-in-out infinite alternate}
+#heaven .swing{animation:sway 3s ease-in-out infinite alternate}
+#heaven .turn{animation:sway 8s ease-in-out infinite alternate}
+#scene.joy .stage .idle,#scene.joy .stage .bob{animation:jump .42s ease-out infinite alternate;animation-delay:0s!important}
+#scene.joy .hero{animation:jump .36s ease-out infinite alternate}
+#scene.sad .hero{transform:rotate(-9deg) translateY(3px);filter:grayscale(.7) brightness(.7);transition:.3s}
+@keyframes rock{from{transform:translateY(2px) rotate(-2deg)}to{transform:translateY(-2px) rotate(2deg)}}
+@media(max-width:360px){#scene .hero{left:calc(50% + 2px)}}
+@media(min-width:441px){#scene,#play::before{-webkit-mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000);mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000)}}
+@keyframes nod{0%,72%,100%{transform:none}80%{transform:translateY(-3px)}88%{transform:none}94%{transform:translateY(-2px)}}
+@keyframes roam{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes jump{to{transform:translateY(-11px)}}
 /* 手詰まり。陣が揺れて割れ、光が消えたあとに、ボタンが中央へ浮かぶ */
 #circle.dead{animation:quake .25s linear}
 #circle.dead #board{pointer-events:none}
@@ -178,7 +207,7 @@ button:disabled{color:#85808a;cursor:default}
 @keyframes rise{from{opacity:0;transform:translateY(12px) scale(.8)}}
 @keyframes beckon{50%{transform:scale(1.045);box-shadow:0 4px 0 #0008,0 0 36px 12px #ffd36b88}}
 @keyframes unwind{from{transform:rotate(360deg)}}
-#tools.off,#tools.off~#book{visibility:hidden}
+#tools.off>button,#tools.off~#book{visibility:hidden}
 #fx{position:absolute;inset:0;pointer-events:none;z-index:4}
 .spark{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--c);box-shadow:0 0 12px 3px var(--c);opacity:0}
 .arm{position:absolute;inset:0;opacity:0}
@@ -203,7 +232,12 @@ button:disabled{color:#85808a;cursor:default}
 #omen>*{position:absolute;left:0;top:0}
 #omen .dim{inset:0;background:radial-gradient(circle at var(--x) var(--y),#120f1800 60px,#120f18c0 260px)}
 #omen .white{inset:0;opacity:0;background:radial-gradient(circle at var(--x) var(--y),#fff6d8,#ffcf6bcc 30%,#ff8a3c66 70%)}
-#omen .bird{width:230px;height:230px;margin:-115px;overflow:visible;stroke-linecap:round;stroke-linejoin:round}
+#rite>*{position:absolute;left:0;top:0;opacity:0}
+#rite .floor{width:190px;height:190px;margin:-95px}
+#rite .floor svg{width:100%;height:100%;fill:none;stroke:#ffe39a;stroke-width:3.5;filter:drop-shadow(0 0 5px #ffb84a);overflow:visible}
+#rite .drip{width:12px;height:16px;margin:-8px -6px;border-radius:50%/65% 65% 40% 40%;background:#54dcb8;box-shadow:0 0 10px 3px #54dcb8}
+#rite .pillar{border-radius:0 0 60px 60px/0 0 26px 26px;width:120px;height:420px;margin:-420px -60px 0;transform-origin:50% 100%;background:linear-gradient(#ffe39a00,#ffe39acc);-webkit-mask:linear-gradient(90deg,#0000,#000 30% 70%,#0000);mask:linear-gradient(90deg,#0000,#000 30% 70%,#0000)}
+#rite .spark{width:9px;height:9px;margin:-4px;border-radius:50%;background:#fff2c4;box-shadow:0 0 8px 3px #ffb84a}
 #omen .rays,#omen .ring,#omen .fire{left:var(--x);top:var(--y);opacity:0}
 #omen .rays{width:520px;height:520px;margin:-260px;border-radius:50%;background:repeating-conic-gradient(#ffdf8a00 0 7deg,#ffdf8a99 11deg,#ffdf8a00 15deg 20deg);-webkit-mask:radial-gradient(#0000 38px,#000 46px,#0000 70%);mask:radial-gradient(#0000 38px,#000 46px,#0000 70%)}
 #omen .ring{width:80px;height:80px;margin:-40px;border-radius:50%;border:3px solid var(--lit)}
@@ -231,11 +265,12 @@ p{margin:0}
     <div id="foot"><button id="resume" class="js-resume"></button></div>
   </section>
   <section id="play" hidden>
+  <div id="heaven" aria-hidden="true"></div>
   <div id="nav" class="js-nav"><span id="no"></span></div>
   <div id="goal" class="js-goal"></div>
   <div id="circle" class="js-circle"><svg id="ring" viewBox="-100 -100 200 200" aria-hidden="true"></svg><div id="board"></div><div id="fx" aria-hidden="true"></div><div id="stuck" class="js-stuck" hidden></div></div>
   <p id="msg" class="js-message" role="status"></p>
-  <div id="tools" class="js-tools"><button id="reset" data-t="reset"></button><button id="helper" class="js-helper" disabled></button></div>
+  <div id="tools" class="js-tools"><div id="scene" class="js-diorama" aria-hidden="true"></div><button id="reset" data-t="reset"></button><button id="helper" class="js-helper" disabled></button></div>
   <section id="book">
   <h2 data-t="rules"></h2>
   <ul id="rules" class="js-rules"></ul>

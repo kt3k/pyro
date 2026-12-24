@@ -179,7 +179,7 @@ const comet = path('M0-7Q-50-22-120-46-70-8-4 8Q-50 6-90 2-50 14 0 9Z', C.goldLi
 // sky: 下の色 → 途中 → 上の色。上の色は次の世界の下の色と同じにして、つながって見せる
 // alive: ゆっくり動くもの [横, 縦, 倍率, 絵, 動き]
 type Alive = [x: number, y: number, scale: number, art: string, how: string];
-const PLACES: { name: string; sky: string[]; art: () => string; alive: () => Alive[] }[] = [
+export const PLACES: { name: string; sky: string[]; art: () => string; alive: () => Alive[] }[] = [
   { name: words.worlds[0], sky: ['#1b2748', '#37626a', '#5f8c86', '#5f8c86'], art: sea, alive: () => [[92, 782, 1.25, put(0, 40, 1, A.ship() + put(-44, -40, .95, L.traveller) + put(0, 12, 1.7, A.splash)), 'bob slow'], [340, 88, .56, O.bird[0](), 'bob']] },
   { name: words.worlds[1], sky: ['#8f9160', '#7d8150', '#8d8a52', '#a3975a'], art: forest, alive: () => [[190, 640, .7, A.birds(3), 'drift'], [346, 82, .6, O.bird[1](), '']] },
   { name: words.worlds[2], sky: ['#a3975a', '#c0a860', '#cdb16c'], art: fields, alive: () => [[250, 399, 1.45, A.millSails, 'spin'], [344, 82, .62, O.bird[2](), 'bob']] },

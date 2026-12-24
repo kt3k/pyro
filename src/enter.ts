@@ -1,20 +1,18 @@
-// 問題に入るまでの演出。地図で円が燃え上がり、錬成陣の画面が部品ごとに組み上がる
+// 問題に入るまでの演出。地図で円が光に包まれ、錬成陣の画面が部品ごとに組み上がる
 import { act, begin, hurried, stopShow, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { COLOR, label } from './elements.ts';
 import { game } from './game.ts';
-import { dive, travel } from './hero.ts';
+import { sink, travel } from './hero.ts';
 import { say } from './i18n.ts';
 import * as L from './logic.ts';
-import * as O from './lore.ts';
 import { look, node } from './road.ts';
 import { names } from './world.ts';
 
 const OUT = 'cubic-bezier(.2,.8,.3,1)', POP = 'cubic-bezier(.3,1.5,.5,1)';
-const list = <T>(n: number, f: (k: number) => T) => Array.from({ length: n }, (_, k) => f(k));
 const EMBLEM = `<svg viewBox="-100 -100 200 200" aria-hidden="true">${['M0-95A95 95 0 1 1-.1-95Z', 'M0-84A84 84 0 1 1-.1-84Z', 'M0-84 72.7 42H-72.700Z', 'M0 84-72.7-42H72.700Z', 'M0-42A42 42 0 1 1-.1-42Z'].map(d => `<path pathLength="100" d="${d}"/>`).join('')}</svg>`;
 
-// 1. 押した円へ火の鳥が飛び込む
+// 1. 押した円まで歩いていく
 export async function depart(n: number, enter: (n: number) => void) {
   const live = begin(), to = node(n)!, { top, bottom } = to.getBoundingClientRect();
   $('map').classList.add('busy');
@@ -26,35 +24,22 @@ export async function depart(n: number, enter: (n: number) => void) {
   }
   await travel(n);
   if (!live()) return;
-  await ignite(n, live, true);
+  await ignite(n, live);
   if (live()) enter(n);                                    // 画面が替わると、nav から assemble が呼ばれる
 }
 
-// 2. 円が燃え上がり、闇が広がって問題の番号と紋章が浮かぶ
-export async function ignite(n: number, live: () => boolean, withBird: boolean) {
+// 2. 雫を落とすと足もとに陣が広がり、光の柱の中へ沈む。円が燃え上がり、闇が広がって問題の番号と紋章が浮かぶ
+export async function ignite(n: number, live: () => boolean) {
   const to = node(n)!, b = to.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
-  const omen = $('omen'), hit = withBird ? 1500 : 120;
+  const omen = $('omen'), hit = 1500;
   omen.style.cssText = `--x:${x}px;--y:${y}px`;
-  omen.innerHTML = '<div class="dim"></div><div class="rays"></div>' + (withBird ? `${'<i class="ember"></i>'.repeat(34)}<svg class="bird" viewBox="-130 -130 260 260">${O.bird[0]()}</svg>` : '')
+  omen.innerHTML = '<div class="dim"></div><div class="rays"></div>' + `<div id="rite"><b class="drip"></b><div class="floor">${EMBLEM}</div><div class="pillar"></div>${'<i class="spark"></i>'.repeat(20)}</div>`
     + '<i class="ring"></i>'.repeat(4) + '<i class="fire"></i>'.repeat(30) + '<div class="white"></div>';
   const all = (s: string) => [...omen.querySelectorAll(s)];
-  dive(withBird ? hit - 420 : 0);                       // 自分も円の中へ
-  act(all('.dim')[0], { opacity: [0, 1] }, withBird ? 600 : 200);
+  rite(omen, x, y, hit);
+  act(all('.dim')[0], { opacity: [0, 1] }, 600);
   act(to, { transform: ['scale(1)', 'scale(.86)', 'scale(1.12)', 'scale(1)'] }, 420);
   act(all('.rays')[0], [{ transform: 'rotate(0) scale(.1)', opacity: 0 }, { transform: `rotate(${hit / 30}deg) scale(.5)`, opacity: .55, offset: hit / (hit + 900) }, { transform: `rotate(${hit / 30 + 60}deg) scale(1.5)`, opacity: 1 }], hit + 900, { easing: 'linear' });
-  if (withBird) {
-    // 円と反対の下手から入り、弧を描いて上から飛び込む
-    const from = x < innerWidth / 2 ? innerWidth + 110 : -110, late = 180, fly = hit - late;
-    const at = (t: number) => { const u = t * .55 + t * t * .45, v = 1 - u, q = (a: number, b: number, c: number, d: number) => v ** 3 * a + 3 * v * v * u * b + 3 * v * u * u * c + u ** 3 * d; return [q(from, innerWidth - from * .8, innerWidth / 2, x), q(y + 190, y + 20, y - 620, y)]; };
-    act(all('.bird')[0], list(33, k => {
-      const t = k / 32, [px, py] = at(t), [ax, ay] = at(Math.max(0, t - .02)), [bx, by] = at(Math.min(1, t + .02));
-      return { transform: `translate(${px}px,${py}px) rotate(${Math.atan2(by - ay, bx - ax)}rad) scale(1,${bx < ax ? -1 : 1}) scale(${1 - Math.max(0, t - .7) * 2.2})`, opacity: k < 32 ? 1 : 0 };
-    }), fly, { delay: late, easing: 'linear' });
-    all('.ember').forEach((e, k) => {
-      const t = k / 34, [px, py] = at(t), dx = (k * 13 % 7 - 3) * 6;
-      act(e, [{ transform: `translate(${px}px,${py}px) scale(1.3)`, opacity: 0 }, { opacity: 1, offset: .1 }, { transform: `translate(${px + dx}px,${py + 46 + k % 5 * 14}px) scale(0)`, opacity: .8 }], 950, { delay: late + t * fly, easing: 'ease-out' });
-    });
-  }
   all('.white').forEach(e => act(e, { opacity: [0, .85, 0] }, 520, { delay: hit - 40, easing: 'ease-out' }));
   all('.ring').forEach((e, k) => act(e, [{ transform: 'scale(.3)', opacity: 1 }, { transform: `scale(${5 + k * 1.6})`, opacity: 0 }], 900, { delay: hit + k * 110, easing: OUT, fill: 'forwards' }));
   all('.fire').forEach((e, k) => {
@@ -80,6 +65,20 @@ export async function ignite(n: number, live: () => boolean, withBird: boolean) 
   act(title.querySelector('span')!, { opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, 350, { delay: 900 });
   await act(iris, { transform: [`${pos} scale(.2)`, `${pos} scale(${Math.hypot(innerWidth, innerHeight) / 38})`] }, 520, { easing: 'ease-in' });
   await wait(1180);
+}
+
+function rite(omen: HTMLElement, x: number, y: number, ms: number) {
+  const at = (dx: number, dy: number, k = '') => `translate(${x + dx}px,${y + dy}px)${k}`, all = (s: string) => omen.querySelectorAll('#rite ' + s);
+  const hand = $('me').classList.contains('left') ? -17 : 17;
+  sink(ms);
+  act(all('.drip')[0], [{ transform: at(hand, -20), opacity: 0 }, { transform: at(hand, -18), opacity: 1, offset: .4 }, { transform: at(0, 6), opacity: 1, offset: .95 }, { transform: at(0, 6, ' scale(3,.4)'), opacity: 0 }], 420, { delay: 120, easing: 'ease-in' });
+  all('path').forEach((e, k) => act(e, { strokeDasharray: ['0 100', '100 100'] }, 520, { delay: 480 + k * 80 }));
+  act(all('.floor')[0], [{ transform: at(0, 6, ' scale(1,.42) rotate(-60deg)'), opacity: 1 }, { transform: at(0, 6, ' scale(1.15,.48) rotate(60deg)'), opacity: 1 }], 1100, { delay: 440, easing: 'ease-out' });
+  act(all('.pillar')[0], [{ transform: at(0, 12, ' scale(.3,0)'), opacity: 0 }, { transform: at(0, 12), opacity: .95 }], 420, { delay: 860, easing: OUT });
+  all('.spark').forEach((e, k) => {
+    const a = k * 2.4;
+    act(e, [{ transform: at(Math.cos(a) * 80, Math.sin(a) * 32), opacity: 0 }, { opacity: 1, offset: .2 }, { transform: at(Math.cos(a + 1.4) * 34, -90 - k * 9), opacity: 0 }], 700, { delay: 640 + k * 34, easing: 'ease-in' });
+  });
 }
 
 // 3. 陣の輪、線と穴、お題、元素、操作ボタンの順に組み上がる
@@ -134,6 +133,12 @@ export async function assemble() {
   // 操作まわり
   const slide = (e: Element, from: string, delay: number) => act(e, { opacity: [0, 1], transform: [from, 'none'] }, 420, { delay, easing: POP });
   slide($('no'), 'translateY(-50px)', 3750);
+  // 舞台は、景色、住人、自分の順に現れる
+  const scene = $('scene');
+  act(scene.querySelector('.stage')!, { opacity: [0, 1] }, 500, { delay: 3000 });
+  scene.querySelectorAll('.stage .bit').forEach((e, k) => act(e.firstElementChild!, { translate: ['0 90px', '0 0'] }, 480, { delay: 3200 + k * 110, easing: POP }));
+  $('heaven').querySelectorAll('.sky').forEach((e, k) => act(e, { opacity: [0, 1], transform: ['translateY(-40px)', 'none'] }, 600, { delay: 3500 + k * 150, easing: OUT }));
+  act(scene.querySelector('.hero')!, { transform: ['translateY(90px)', 'none'] }, 450, { delay: 3900, easing: POP });
   slide($('msg'), 'translateY(16px)', 3950); slide($('reset'), 'translateY(80px)', 4000); slide($('book'), 'translateY(80px)', 4200);
   act(circle, { transform: ['scale(1)', 'scale(1.045)', 'scale(1)'] }, 420, { delay: 4250 });
   await wait(4720);

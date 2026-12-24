@@ -16,5 +16,5 @@ const SIGN = [ring(30), poly(6, 33), poly(8, 33, .5)];
 const CREST = [ring(24.5) + Array.from({ length: 24 }, (_, k) => `M${dot([25, k / 24])}L${dot([29, k / 24])}`).join(''), star(6, 31), star(8, 31, .5)];
 export function sprite(v: number): string {
   const f = L.fam(v), c = COLOR[f];
-  return `<svg viewBox="-40 -40 80 80" aria-hidden="true"><g stroke="${c}" fill="none" stroke-linejoin="round"><path d="${SIGN[f]}" fill="${c}" fill-opacity=".16" stroke-opacity=".3" stroke-width="9"/><path d="${CREST[f]}" stroke-width="1.4" opacity=".75"/><path d="${SIGN[f]}" stroke-width="3"/></g><circle r="17" fill="#17151d" opacity=".78"/><text y="13" text-anchor="middle" font-family="'Grenze Gotisch',serif" font-weight="700" font-size="40" fill="${c}">${L.num(v)}</text></svg>`;
+  return `<svg viewBox="-40 -40 80 80" aria-hidden="true"><g stroke="${c}" fill="none" stroke-linejoin="round"><path d="${SIGN[f]}" fill="${c}" fill-opacity=".16" stroke-opacity=".3" stroke-width="9"/><path d="${CREST[f]}" stroke-width="1.4" opacity=".75"/><path d="${SIGN[f]}" stroke-width="3"/></g><circle r="17" fill="#17151d" opacity=".78"/><text y="12" text-anchor="middle" style="font-variant-numeric:lining-nums" font-family="'Grenze Gotisch',serif" font-weight="700" font-size="40" fill="${c}">${L.num(v)}</text></svg>`;
 }

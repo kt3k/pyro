@@ -3,9 +3,11 @@ import { Debug } from './cells/debug.ts';
 import { Circle } from './cells/circle.ts';
 import { Helper } from './cells/helper.ts';
 import { Count, Language, Resume, Road } from './cells/map.ts';
+import { Diorama } from './cells/diorama.ts';
 import { Goal, Message, Nav, Rules, Tools } from './cells/play.ts';
 import { Stuck } from './cells/stuck.ts';
 import { Screens, Veil } from './cells/screens.ts';
+import { DEFS } from './ink.ts';
 import { dress } from './i18n.ts';
 import { show } from './nav.ts';
 
@@ -16,6 +18,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
 history.scrollRestoration = 'manual';                     // 地図の位置はこちらで決める
 history.replaceState(null, '', location.pathname + location.search);   // 開いたときは必ず地図から
 
+document.body.insertAdjacentHTML('afterbegin', `<div class="inks" aria-hidden="true">${DEFS}</div>`);   // どの画面の絵からも使う柄
 dress();
 register(Screens, 'js-screens');
 register(Veil, 'js-veil');
@@ -26,6 +29,7 @@ register(Nav, 'js-nav');
 register(Goal, 'js-goal');
 register(Circle, 'js-circle');
 register(Message, 'js-message');
+register(Diorama, 'js-diorama');
 register(Tools, 'js-tools');
 register(Rules, 'js-rules');
 register(Stuck, 'js-stuck');

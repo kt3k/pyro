@@ -1,7 +1,6 @@
 // 地図。下から上へ登る一本道で、クリアすると次の円が開く
 import type { Context } from '@kt3k/cell';
 import { DEBUG } from '../debug.ts';
-import { DEFS } from '../ink.ts';
 import { hero, whereabouts } from '../hero.ts';
 import { LANGS, lang, say, setLang } from '../i18n.ts';
 import { pick } from '../nav.ts';
@@ -21,7 +20,7 @@ export function Road({ el, on, onUnmount, subscribe }: Context) {
     const { now } = r;
     W = el.clientWidth;
     const { places, last, tall, x, y, path } = shape(W, now), me = whereabouts(now);
-    let html = `<div class="inks" aria-hidden="true">${DEFS}</div>` + World.scenes(places) + `<p id="more">${say('more')}</p>`;
+    let html = World.scenes(places) + `<p id="more">${say('more')}</p>`;
     html += `<svg viewBox="0 0 ${W} ${tall}" aria-hidden="true"><path d="${path(last)}"/><path id="trail" d="${path(last)}"/><path id="lit" d="${path(now)}"/></svg>`;
     for (let n = 1; n <= last; n++) {
       const open = n === now || isDone(n) || DEBUG && !showing.get();   // 演出中は錠が要るので、デバッグでも閉じておく

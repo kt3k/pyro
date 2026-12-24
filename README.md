@@ -27,6 +27,7 @@ npm run build   # 型検査をして dist/ に書き出す
 | `src/game.ts` | 盤面の状態。変化を Signal で知らせる |
 | `src/cells/` | 画面の部品（cell のコンポーネント）。HTML の `js-*` クラスに結び付く |
 | `src/road.ts` | 地図の道の座標 |
+| `src/hero.ts` | 地図の上の自分。絵と、歩く・跳ぶ動き |
 | `src/world.ts` | 地図の絵。6つの世界の配置 |
 | `src/scenery.ts` `src/life.ts` `src/lore.ts` | 絵の部品。景色と建物、人と生き物、物語（火の鳥・印・卵） |
 | `src/ink.ts` | インク画の筆づかい |

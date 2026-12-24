@@ -2,6 +2,7 @@
 import type { Context } from '@kt3k/cell';
 import { DEBUG } from '../debug.ts';
 import { DEFS } from '../ink.ts';
+import { hero } from '../hero.ts';
 import { LANGS, lang, say, setLang } from '../i18n.ts';
 import { pick } from '../nav.ts';
 import { frontier, isDone } from '../progress.ts';
@@ -26,6 +27,7 @@ export function Road({ el, on, onUnmount, subscribe }: Context) {
       const open = n === now || isDone(n) || DEBUG && !showing.get();   // 演出中は錠が要るので、デバッグでも閉じておく
       html += `<button class="node${n === now ? ' now' : isDone(n) ? ' clear' : ''}" data-n="${n}" style="left:${x(n)}px;top:${y(n)}px" aria-label="${say('stage', { n })}${n !== now && isDone(n) ? ', ' + say('isDone') : open ? '' : ', ' + say('isLocked')}"${open ? '' : ' disabled'}>${n}${open ? '' : LOCK}</button>`;
     }
+    html += hero(now, x(now), y(now));
     el.style.height = tall + 'px';
     el.innerHTML = html;
     prepare(now);

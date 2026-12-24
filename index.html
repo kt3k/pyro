@@ -59,6 +59,22 @@ button:disabled{color:#85808a;cursor:default}
 .lock .hole{fill:var(--dark);stroke:none}
 #walker{position:absolute;left:0;top:0;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--dark);border:2px solid var(--lit);box-shadow:0 0 18px 4px #ffe39a88;padding:4px;z-index:3;display:grid;place-items:center}
 #walker svg{width:100%;height:100%}
+/* 地図の上の自分。#me が位置、span が跳ねる動き、svg がふだんの息づかいと歩み */
+#me{position:absolute;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none}
+#me span{position:absolute;left:-29px;top:-70px;width:58px;height:73px;transform-origin:50% 96%}
+#me svg{display:block;width:100%;height:100%;overflow:visible;stroke-linecap:round;stroke-linejoin:round}
+#me.left svg{scale:-1 1}
+#me .body{animation:me-breathe 2.4s ease-in-out infinite;transform-origin:0 -8px}
+#me .plume{animation:me-plume 2.4s ease-in-out infinite;transform-origin:-8px -63px}
+#me .look{animation:me-blink 4.6s linear infinite;transform-origin:0 -46.5px}
+#me.walk .leg{animation:me-leg .36s ease-in-out infinite alternate;transform-origin:0 -14px}
+#me.walk .l1{animation-direction:alternate-reverse}
+#me.walk .body{animation:me-trot .18s ease-in-out infinite alternate}
+@keyframes me-breathe{50%{transform:scale(1.02,.965)}}
+@keyframes me-plume{50%{transform:rotate(-9deg)}}
+@keyframes me-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+@keyframes me-leg{from{transform:rotate(32deg)}to{transform:rotate(-32deg)}}
+@keyframes me-trot{to{transform:translateY(-3px) rotate(2deg)}}
 .flash{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;border:4px solid var(--lit);pointer-events:none;opacity:0}
 .node{box-shadow:0 3px 0 #0006;position:absolute;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--dark);border:2px solid var(--line);font:700 28px/1 "Grenze Gotisch",serif;padding:0 0 3px}
 .node::before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid currentColor;opacity:.5}

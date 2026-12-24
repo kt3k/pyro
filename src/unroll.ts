@@ -1,6 +1,7 @@
 // 地図を出すときの演出。巻物が開き、飛び出す絵本のように景色が起き上がって、道と番号がつながる
 import { act, hurried, wait } from './act.ts';
 import { $ } from './dom.ts';
+import { arrive } from './hero.ts';
 import { DOWN, UP } from './world.ts';
 
 const OUT = 'cubic-bezier(.2,.8,.3,1)', POP = 'cubic-bezier(.3,1.5,.5,1)';
@@ -68,6 +69,7 @@ export async function unroll(live: () => boolean) {
   for (const { e, b } of names) act(e, { transform: ['translateX(-240px)', 'none'] }, 520, { delay: late(b.top, 1300, 1000), easing: POP });
   // いつも動いている船や風車は transform を使っているので、scale で重ねる
   for (const { e, b } of alive) act(e, { scale: ['0', '1'], opacity: [0, 1] }, 600, { delay: late(b.bottom, 1250, 900), easing: POP });
+  arrive(2150);                                            // 最後に自分が降り立つ
   act($('top'), { transform: ['translateY(-110%)', 'none'] }, 450, { delay: 2250, easing: OUT });
   act($('foot'), { transform: ['translateY(120%)', 'none'] }, 450, { delay: 2400, easing: OUT });
   await wait(2900);

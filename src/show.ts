@@ -4,6 +4,7 @@ import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
 import { ignite } from './enter.ts';
 import { game, type cleared } from './game.ts';
+import { bag, cheer, follow } from './hero.ts';
 import { say } from './i18n.ts';
 import * as L from './logic.ts';
 import { look, node, road, shape } from './road.ts';
@@ -50,7 +51,7 @@ async function sceneClear(goal: number) {
   await wait(2500);
 }
 
-// 2. 地図に戻り、光が道を走って錠を外し、印が次の円まで進む
+// 2. 地図に戻り、できた元素を荷物にしまう。光が道を走って錠を外し、自分が次の円まで歩く
 async function sceneRoad(n: number, goal: number, live: () => boolean) {
   await act($('play'), { opacity: [1, 0] }, 260);
   if (!live()) return;
@@ -78,7 +79,10 @@ async function sceneRoad(n: number, goal: number, live: () => boolean) {
   await wait(430);
   if (!live()) return;
   from.classList.replace('now', 'clear'); flash(n);
-  await wait(450);
+  const [bx, by] = bag(n);
+  act(walker, [{ transform: at(x0, y0), opacity: 1 }, { transform: at((x0 + bx) / 2, y0 - 62, .9), offset: .45 }, { transform: at(bx, by, .2), opacity: 1, offset: .98 }, { transform: at(bx, by, 0), opacity: 0 }], 560);
+  cheer(430);
+  await wait(1050);
   if (!live()) return;
 
   $('road').querySelector(':scope>svg')!.insertAdjacentHTML('beforeend', `<path id="step" d="${step(n + 1)}"/>`);
@@ -100,9 +104,6 @@ async function sceneRoad(n: number, goal: number, live: () => boolean) {
   if (!live()) return;
 
   look(to, hurried() ? 'auto' : 'smooth');
-  act(walker, Array.from({ length: 25 }, (_, k) => {
-    const p = line.getPointAtLength(len * k / 24);
-    return { transform: at(p.x, p.y - Math.sin(k / 24 * Math.PI) * 14, 1 + Math.sin(k / 24 * Math.PI) * .25) };
-  }), 850);
-  await wait(1000);
+  await follow(line, n + 1, 1700);
+  await wait(350);
 }

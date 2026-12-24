@@ -10,7 +10,7 @@ import { showing } from '../act.ts';
 import { prepare } from '../stages.ts';
 import * as World from '../world.ts';
 
-const LOCK = '<svg class="lock" viewBox="0 0 20 24" aria-hidden="true"><path class="bow" d="M5 12V7a5 5 0 0 1 10 0v5"/><rect x="1" y="11" width="18" height="12" rx="2.5"/><circle class="hole" cx="10" cy="17" r="2"/></svg>';
+const LOCK = '<svg class="lock" viewBox="0 0 20 24" aria-hidden="true"><path class="bow" d="M5 12V7a5 5 0 0 1 10 0v5"/><rect x="1" y="11" width="18" height="12" rx="3" fill="url(#leaf-gold)"/><path class="hole" d="M8 20L9 17A2.4 2.4 0 1 1 11 17L12 20Z"/></svg>';
 
 export function Road({ el, on, onUnmount, subscribe }: Context) {
   let W = 0;                                               // 描いたときの幅
@@ -20,8 +20,9 @@ export function Road({ el, on, onUnmount, subscribe }: Context) {
     const { now } = r;
     W = el.clientWidth;
     const { places, last, tall, x, y, path } = shape(W, now), me = whereabouts(now);
+    const trail = path(last);
     let html = World.scenes(places) + `<p id="more">${say('more')}</p>`;
-    html += `<svg viewBox="0 0 ${W} ${tall}" aria-hidden="true"><path d="${path(last)}"/><path id="trail" d="${path(last)}"/><path id="lit" d="${path(now)}"/></svg>`;
+    html += `<svg viewBox="0 0 ${W} ${tall}" aria-hidden="true"><path d="${trail}"/><path id="trail" d="${trail}"/><path id="tracks" d="${trail}"/><path id="lit" d="${path(now)}"/></svg>`;
     for (let n = 1; n <= last; n++) {
       const open = n === now || isDone(n) || DEBUG && !showing.get();   // 演出中は錠が要るので、デバッグでも閉じておく
       html += `<button class="node${n === now ? ' now' : isDone(n) ? ' clear' : ''}${n === me ? ' on' : ''}" data-n="${n}" style="left:${x(n)}px;top:${y(n)}px" aria-label="${say('stage', { n })}${n !== now && isDone(n) ? ', ' + say('isDone') : open ? '' : ', ' + say('isLocked')}"${open ? '' : ' disabled'}>${n}${open ? '' : LOCK}</button>`;

@@ -1,12 +1,12 @@
 // 問題の画面の背景。世界ごとの夜空と遠景が陣を囲み、足もとの地面は切れずに地の底まで続く
-import { C, curve, flat, ink, oval, pick, puff, put, range, reseed, rnd, seg, type P } from './ink.ts';
+import { C, curve, flare, flat, glow, ink, tex, wash, oval, pick, puff, put, range, reseed, rnd, seg, type P } from './ink.ts';
 import * as A from './scenery.ts';
 
 const W = 390, H = 640;                                    // 空の絵の大きさ。下の端が地面の下の端にあたる
 // 絵を一色の影にする
 const shade = (art: string, f: string) => art.replace(/<(path|circle)[^>]*url\(#glow[^>]*>/g, '').replace(/fill="(?!none)[^"]*"/g, `fill="${f}"`).replace(/stroke="(?!none)[^"]*"/g, `stroke="${f}"`).replace(/ opacity="[^"]*"/g, '');
 const edge = (x: number) => Math.abs(x - W / 2) / (W / 2);  // 中央で0、両端で1。陣を囲むように、端ほど高くする
-const lamps = (n: number, f: () => P) => range(n, () => { const [x, y] = f(); return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="3" height="4.500" rx="1" fill="#ffd27a" opacity="${rnd(.5, .95).toFixed(2)}"/>`; }).join('');
+const lamps = (n: number, f: () => P) => range(n, () => { const [x, y] = f(); return glow(10, .65, x, y) + `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="3" height="4.500" rx="1" fill="#ffd27a" opacity="${rnd(.5, .95).toFixed(2)}"/>`; }).join('');
 
 function pines(f: string, n: number, low: number, high: number): string {
   return flat(range(n, k => {
@@ -27,21 +27,21 @@ const row = (arts: (() => string)[], f: string, y: number, n: number, k: number)
 type Mote = 'fly' | 'bubble' | 'fluff' | 'lantern' | 'snow' | 'glitter';
 interface View { sky: [top: string, mid: string, low: string]; mote: Mote; figure: P[][]; art: () => string }
 const VIEWS: View[] = [
-  { sky: ['#10243d', '#17485f', '#2f7680'], mote: 'bubble', figure: [[[0, -20], [0, 18]], [[-9, -10], [9, -10]], [[-17, 6], [-10, 16], [0, 18], [10, 16], [17, 6]]], art: () => {
+  { sky: ['#0b1536', '#133558', '#2e96a0'], mote: 'bubble', figure: [[[0, -20], [0, 18]], [[-9, -10], [9, -10]], [[-17, 6], [-10, 16], [0, 18], [10, 16], [17, 6]]], art: () => {
     const rock = (x: number, w: number, h: number, f: string) => flat(seg([[x - w, 640], [x - w * .8, 600 - h * .5], [x - w * .35, 600 - h], [x + w * .3, 600 - h * .92], [x + w * .7, 600 - h * .4], [x + w, 640]], true, 4), f);
-    return rock(6, 44, 150, '#1d5063') + rock(388, 50, 176, '#1d5063') + rock(44, 26, 74, '#1a4659') + rock(340, 28, 84, '#1a4659') + put(385, 428, .5, shade(A.lighthouse, '#1d5063')) + flat('M385 398L-10 330V384Z', '#ffe9a8', .1) + flat('M-10 566H400V660H-10Z', '#225f70')
-      + range(9, k => flat(oval(195 + rnd(-14 - k * 6, 14 + k * 6), 570 + k * 5, rnd(8, 22), 1.300), '#cfeee6', .4)).join('') + range(3, k => ink(curve(range(14, (i): P => [i * 32 - 10, 574 + k * 12 + (i % 2 ? 3 : -3)]), false, 1), 1.400, '#4f97a0', .6)).join('');
+    return rock(6, 44, 150, '#1d5063') + rock(360, 51, 112, '#1d5063') + rock(44, 26, 74, '#1a4659') + rock(361, 28, 84, '#1a4659') + put(359, 502, .82, shade(A.lighthouse, '#163650')) + glow(36, 1, 359, 448) + flat(oval(359, 448, 3), '#fff3ba') + flat('M359 448L-10 393V468Z', '#ffe9a8', .16) + flat('M-10 553H400V660H-10Z', '#146678')
+      + range(9, k => flat(oval(292 + rnd(-10 - k * 3, 10 + k * 3), 556 + k * 4, rnd(8, 22), 1.300), '#cfeee6', .4)).join('') + range(3, k => ink(curve(range(14, (i): P => [i * 32 - 10, 574 + k * 12 + (i % 2 ? 3 : -3)]), false, 1), 1.400, '#4f97a0', .6)).join('');
   } },
-  { sky: ['#101f26', '#1c3f3a', '#4a6a40'], mote: 'fly', figure: [[[0, 20], [0, -20], [-13, -4], [0, -8], [13, -4], [0, -20]], [[-13, 8], [0, 2], [13, 8]]], art: () => pines('#1d4540', 17, 34, 190) + pines('#16352f', 13, 8, 118) },
-  { sky: ['#201c3c', '#53375a', '#a8653f'], mote: 'fluff', figure: [[[0, 20], [0, -18]], [[-10, -12], [0, -4], [10, -12]], [[-10, -2], [0, 6], [10, -2]], [[-5, -22], [0, -18], [5, -22]]], art: () => {
+  { sky: ['#0b1731', '#0b353e', '#518357'], mote: 'fly', figure: [[[0, 20], [0, -20], [-13, -4], [0, -8], [13, -4], [0, -20]], [[-13, 8], [0, 2], [13, 8]]], art: () => pines('#1d4540', 17, 34, 190) + pines('#16352f', 13, 8, 118) },
+  { sky: ['#19153b', '#59305b', '#f18741'], mote: 'fluff', figure: [[[0, 20], [0, -18]], [[-10, -12], [0, -4], [10, -12]], [[-10, -2], [0, 6], [10, -2]], [[-5, -22], [0, -18], [5, -22]]], art: () => {
     const s = rnd() < .5 ? 1 : -1, x = s > 0 ? 348 : 42;
-    return hills('#4b3554', 540, 92, 1.100) + put(x, 474, .95, shade(A.millBody, '#33284a')) + put(x, 414, .95, shade(A.millSails, '#33284a'), false, rnd(0, 80)) + lamps(2, () => [x + rnd(-6, 4), 452 + rnd(-8, 8)]) + hills('#3d2c49', 566, 66, .800) + range(3, k => put(W - x + s * k * 24, 508 + k * 13, .6, shade(A.oak(), '#33284a'))).join('') + hills('#4f3440', 590, 26, 1.400);
+    return hills('#4b3554', 540, 92, 1.100) + put(x, 506, .95, shade(A.millBody, '#33284a')) + put(x, 448, .95, shade(A.millSails, '#33284a'), false, rnd(0, 80)) + lamps(2, () => [x + rnd(-6, 4), 482 + rnd(-8, 8)]) + hills('#3d2c49', 566, 66, .800) + range(3, k => put(W - x + s * k * 24, 508 + k * 13, .6, shade(A.oak(), '#33284a'))).join('') + hills('#4f3440', 590, 26, 1.400);
   } },
-  { sky: ['#161b3c', '#39396a', '#8d6156'], mote: 'lantern', figure: [[[-12, 12], [-9, -8], [0, -16], [9, -8], [12, 12], [-12, 12]], [[0, -16], [0, -22]], [[0, 12], [0, 18]]], art: () =>
+  { sky: ['#100e2c', '#382e68', '#ce7361'], mote: 'lantern', figure: [[[-12, 12], [-9, -8], [0, -16], [9, -8], [12, 12], [-12, 12]], [[0, -16], [0, -22]], [[0, 12], [0, 18]]], art: () =>
     put(rnd(20, 34), 560, .82, shade(A.belfry, '#2d2f5c')) + put(rnd(360, 372), 566, .72, shade(A.belfry, '#2d2f5c')) + row([() => A.house(), () => A.cityHall, () => A.gate], '#2d2f5c', 578, 8, .95) + lamps(16, () => { const x = rnd(0, W); return [x, 562 - 60 * edge(x) ** 2 + rnd(-16, 10)]; })
     + row([() => A.house(), () => A.inn(C.red)], '#25264c', 606, 7, .9) + lamps(14, () => { const x = rnd(0, W); return [x, 590 - 34 * edge(x) ** 2 + rnd(-10, 8)]; }) },
-  { sky: ['#15172f', '#3a3557', '#7d5a68'], mote: 'snow', figure: [[[0, -20], [0, 18]], [[-9, 8], [9, 8]], [[-3, 18], [3, 18]]], art: () => crags('#453f63', '#c9c3dc', 7, 40, 230) + crags('#322d4c', '#9d97b8', 6, 20, 120) },
-  { sky: ['#15133c', '#33337a', '#6d64ac'], mote: 'glitter', figure: [[[-15, 10], [-17, -10], [-7, 0], [0, -14], [7, 0], [17, -10], [15, 10], [-15, 10]]], art: () => {
+  { sky: ['#12142f', '#273359', '#987eaa'], mote: 'snow', figure: [[[0, -20], [0, 18]], [[-9, 8], [9, 8]], [[-3, 18], [3, 18]]], art: () => crags('#453f63', '#c9c3dc', 7, 40, 230) + crags('#322d4c', '#9d97b8', 6, 20, 120) },
+  { sky: ['#100c2c', '#302067', '#9b72de'], mote: 'glitter', figure: [[[-15, 10], [-17, -10], [-7, 0], [0, -14], [7, 0], [17, -10], [15, 10], [-15, 10]]], art: () => {
     const bank = (f: string, n: number, y: number, up: number) => flat(range(n, k => { const x = k / (n - 1) * W; return puff(x, y - up * edge(x) ** 1.7 + rnd(-6, 6), rnd(38, 54), rnd(24, 34), 9); }).join('') + `M-20 ${y}H410V680H-20Z`, f);
     return ink([214, 246, 278].map(r => oval(195, 301, r)).join(''), 1, '#a9a4ea', .35) + [[214, 3.9], [246, 2.4], [278, 5.5], [246, .6]].map(([r, a]) => flat(oval(195 + Math.cos(a) * r, 301 + Math.sin(a) * r, 5), '#ffe39a', .8)).join('') + put(28, 520, .5, shade(A.belfry, '#47479a')) + put(366, 500, .62, shade(A.abbey, '#47479a')) + bank('#47479a', 8, 556, 56) + bank('#3a3a85', 7, 594, 34);
   } },
@@ -73,7 +73,7 @@ const orb = cut(oval(0, 0, 15), '#4a4866') + flat('M4-14Q15-10 15 0 14 12 3 15 1
 const stone = () => flat(puff(0, 0, rnd(6, 11), rnd(4, 7), 6), '#0003');
 const BLUE = () => crystals('#4a6580', '#3a4d66'), VIOLET = () => crystals('#5d4d78', '#493d60'), GREEN = () => crystals('#476b60', '#37534d'), RED = () => crystals('#74434a', '#58353d');
 // ピロより前に火の鳥を追った、見習いたちの名残
-const cap = cut('M-19-14Q-11-19-9-20-8-34 4-42 13-45 17-38 10-39 10-33 12-26 13-19 20-17 23-13 2-9-19-14Z', '#5c3a36') + scratch('M-9-21Q2-17 13-21', 2.6, '#6d6045') + cut('M-8-22Q-20-26-21-40-11-38-7-30Z', '#6b5a4c', 1.200);
+const cap = cut('M-19-14Q-11-19-9-20-8-34 4-42 13-45 17-38 10-39 10-33 12-26 13-19 20-17 23-13 2-9-19-14Z', '#5c3a36') + scratch('M-9-21Q2-17 13-21', 2.6, '#6d6045') + scratch('M-15-15Q0-13 18-16M-5-28Q-3-36 3-38', 1.1, '#956044') + cut('M-6-21L-3-24 0-21-3-18Z', '#947345', .8) + cut('M-8-22Q-20-26-21-40-11-38-7-30Z', '#6b5a4c', 1.200);
 const capped = skull + put(1, 0, 1, cap);
 const grasp = put(-1, -14, 1, cut('M0 0Q-9-10-4-27 7-14 2 0Z', '#7a5a42', 1.200) + scratch('M0 2L-2-21', 1), false, 24) + hand;
 const lamp = cut('M-8 12V-6L0-14 8-6V12Z', IRON) + flat('M-4 9V-4H4V9Z', PIT) + scratch('M0-14V-19M-10 12H10M0-4V9', 1.800, RUST);
@@ -99,7 +99,48 @@ function deep(world: number, near: string): string {
   // 海だけは、砂浜がそのまま沖へ深くなっていく
   const sand = world ? '' : flat('M-20-2H206Q236 34 300 52T410 92V900H-20Z', 'url(#shore)') + flat('M-20 30Q80 24 170 52T410 128V900H-20Z', '#453c2f') + flat('M-20 84Q160 80 410 190V900H-20Z', '#2c2724');
   return `<defs><linearGradient id="deep" x2="0" y2="1"><stop stop-color="${world ? near : '#2f5a66'}"/><stop offset=".07" stop-color="${tone[0]}"/><stop offset=".6" stop-color="${tone[1]}"/></linearGradient><linearGradient id="shore" gradientUnits="userSpaceOnUse" x2="0" y2="70"><stop stop-color="#a08a58"/><stop offset="1" stop-color="#51462f"/></linearGradient></defs><path d="M-20-2H410V900H-20Z" fill="url(#deep)"/>`
-    + (world ? band(58, .35) + band(112, .4) + band(240, .5) : sand) + (world === 5 ? '' : range(20, () => put(rnd(0, W), rnd(12, 90), 1, stone())).join('')) + `<g opacity=".78">${items}${lower}</g>`;   // 土に半ば沈ませる
+    + (world ? band(58, .35) + band(112, .4) + band(240, .5) : sand) + (world === 5 ? '' : range(20, () => put(rnd(0, W), rnd(12, 90), 1, stone())).join('')) + tex('M0 1H390V850H0Z', 'grain', .8)
+    + `<g opacity=".78">${items}${lower}</g>` + flat(range(52, () => oval(rnd(0, 390), rnd(6, 90), rnd(.5, 2.4), .9)).join(''), '#e7bc85', .29);   // 土に半ば沈ませる
+}
+
+// 盤面の手前には描かず、周りにだけ光と細かい星を入れる
+function starlight(world: number) {
+  const light = ['#44e7f3', '#4deaac', '#ffa14d', '#fa7757', '#8fffe6', '#cf93ff'][world];
+  const dust = range(220, () => {
+    const x = rnd(0, W), y = rnd(0, 538);
+    return Math.hypot(x - 195, y - 301) > 177 ? oval(x, y, rnd(.25, .9)) : '';
+  }).join('');
+  const stream = 'M-20 153Q62 41 193 144T410 111V244Q300 154 178 192T-20 239Z';
+  return `<defs><radialGradient id="afterglow"><stop stop-color="${light}" stop-opacity=".45"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></radialGradient>
+    ${wash('curtain', [light + '00', light + '30', light + '00'])}</defs>`
+    + flat(oval(203, 555, 305, 196), 'url(#afterglow)') + flat(stream, 'url(#curtain)')
+    + flat(dust, '#f6edd2', .84) + range(16, k => {
+      const x = k % 2 ? rnd(10, 69) : rnd(322, 378), y = rnd(45, 500);
+      return glow(9, .35, x, y) + flare(x, y, rnd(1.8, 4));
+    }).join('');
+}
+// 場所ごとに地平線のシルエットと光源を変える
+function horizon(world: number) {
+  switch (world) {
+    case 0:
+      return glow(54, .74, 292, 525) + flat(oval(292, 525, 18), '#ffdb90')
+        + flat('M0 534Q57 516 99 539T230 541Q320 519 390 545V584H0Z', '#18435e')
+        + put(82, 554, .32, shade(A.ship(), '#10304b'));
+    case 1:
+      return flat('M-20 402L118 478 0 447ZM390 363L198 542 390 427ZM390 460L250 535 390 478Z', '#8dfae0', .09)
+        + range(8, k => put(4 + k * 53, 581, 1.25, shade(A.pine('#295151', 56 + k * 59 % 92), '#286058'))).join('');
+    case 2:
+      return glow(102, .75, 190, 537) + flat(oval(190, 537, 38), '#ffa15d', .88)
+        + ink('M76 542Q146 526 246 539T402 507M-4 491Q51 464 108 489', 2, '#ffb775', .42);
+    case 3:
+      return glow(82, .86, 300, 474) + flat('M312 445A33 33 0 1 0 326 498A30 30 0 0 1 312 445Z', '#ffdd9e')
+        + range(6, k => put(k * 69 + 24, 562, .52 + .12 * (k % 3), shade(A.abbey, '#494068'))).join('');
+    case 4:
+      return flat('M0 350Q58 452 149 464T390 327V440Q301 510 147 507T0 463Z', 'url(#curtain)')
+        + ink('M0 447Q157 587 390 400', 1.6, '#8affdb', .46);
+    default:
+      return glow(110, .88, 264, 522) + put(264, 522, .76, A.rays(20, 34, 78)) + put(264, 522, .76, A.sunFace);
+  }
 }
 
 export function backdrop(no: number, world: number, near: string): string {
@@ -110,5 +151,6 @@ export function backdrop(no: number, world: number, near: string): string {
   const sign = put(s > 0 ? 356 : 34, rnd(150, 162), 1.050, ink(figure.map(l => 'M' + l.map(p => p.join(' ')).join('L')).join(''), 1, '#ffe9b8', .5) + flat(figure.flat().map(([x, y]) => oval(x, y, 1.900)).join(''), '#fff4d6', .95), false, s * 9);
   const high = mote === 'fly' || mote === 'bubble' ? 330 : 40;
   const motes = range(mote === 'snow' ? 14 : 9, k => { const x = k % 3 === 2 ? rnd(8, 92) : k % 2 ? rnd(0, 15) : rnd(85, 98); return `<i class="${mote}" style="left:${x.toFixed(1)}%;top:${(rnd(high, 575) / H * 100).toFixed(1)}%;animation-delay:${-rnd(0, 14).toFixed(1)}s;scale:${rnd(.7, 1.200).toFixed(2)}"></i>`; }).join('');
-  return `<div class="view"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset=".55" stop-color="${sky[1]}"/><stop offset=".92" stop-color="${sky[2]}"/></linearGradient></defs><path d="M-200-600H600V700H-200Z" fill="${sky[0]}"/><path d="M-200 0H600V700H-200Z" fill="url(#dusk)"/>${stars}${sign}${art()}</svg>${motes}</div><div class="soil"><svg viewBox="0 0 ${W} 860" preserveAspectRatio="xMidYMin slice">${deep(world, near)}</svg></div>`;
+  const scenery = art(), soil = deep(world, near);
+  return `<div class="view"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset=".55" stop-color="${sky[1]}"/><stop offset=".92" stop-color="${sky[2]}"/></linearGradient></defs><path d="M-200-600H600V700H-200Z" fill="${sky[0]}"/><path d="M-200 0H600V700H-200Z" fill="url(#dusk)"/>${starlight(world)}${stars}${sign}${horizon(world)}${scenery}</svg>${motes}</div><div class="soil"><svg viewBox="0 0 ${W} 860" preserveAspectRatio="xMidYMin slice">${soil}</svg></div>`;
 }

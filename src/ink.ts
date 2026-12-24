@@ -1,11 +1,11 @@
 // 絵地図を描く筆。中世の写本や木版画に寄せて、揺れたインクの線、かけ網、くすんだ顔料で描く
 export type P = [x: number, y: number];
 
-export const INK = '#2e1f14';
+export const INK = '#291a20';
 export const C = {
-  paper: '#dcc592', cream: '#eadbb2', stone: '#b8a988', stoneDark: '#8c7d62', wood: '#7b5533', woodDark: '#543720',
-  red: '#a03f2b', redDark: '#74291d', blue: '#3d5f7c', blueDark: '#26405a', green: '#61764a', greenDark: '#3d5238',
-  olive: '#8b8a4b', ochre: '#bf8f3d', gold: '#dfae45', goldLight: '#f6dc8c', flesh: '#dcb48a', bone: '#e6d7b0',
+  paper: '#dcc592', cream: '#ffe5b2', stone: '#b8a988', stoneDark: '#8c7d62', wood: '#7b5533', woodDark: '#543720',
+  red: '#b03e2a', redDark: '#74291d', blue: '#316682', blueDark: '#26405a', green: '#51774b', greenDark: '#294f41',
+  olive: '#8b8a4b', ochre: '#bf8f3d', gold: '#efb23b', goldLight: '#ffdf87', flesh: '#dcb48a', bone: '#e6d7b0',
 };
 
 // 毎回同じ絵になるように、乱数は世界ごとに種から始める
@@ -86,15 +86,33 @@ export const put = (x: number, y: number, s: number, art: string, flip = false, 
 export const stack = (items: [x: number, y: number, s: number, art: string, flip?: boolean][]) =>
   items.sort((a, b) => a[1] - b[1]).map(([x, y, s, art, f]) => put(x, y, s, art, f)).join('');
 
+// 金箔と薄塗り。画面をまたぐ部品は、同じ定義を参照する
+export const wash = (id: string, colors: string[], axis = 'x2="0" y2="1"') =>
+  `<linearGradient id="${id}" ${axis}>${colors.map((c, k) => `<stop offset="${k / (colors.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+export const flare = (x: number, y: number, r: number, c = '#fff3ba') =>
+  put(x, y, r, flat('M0-1.4Q.08-.08 1 0 .08.08 0 1.4Q-.08.08-1 0-.08-.08 0-1.4Z', c));
+const pigments = [
+  wash('leaf-gold', ['#fff4bf', '#ffce66', '#ac6127', '#f9c658', '#fff0a4'], 'x1=".1" x2=".8" y2="1"'),
+  wash('chiaroscuro', ['#fff3b94d', '#ffdda000', '#26112d66'], 'x2=".65" y2="1"'),
+  wash('silk', ['#ff8150', '#e44029', '#9a1830']),
+  wash('feather', ['#fff6ad', '#ffb631', '#ff5721', '#ab2037']),
+  wash('glass', ['#edffee', '#59fee4', '#0d968d', '#164877']),
+  '<radialGradient id="plate-shade" r=".7"><stop offset=".46" stop-color="#0e061d" stop-opacity="0"/><stop offset="1" stop-color="#0e061d" stop-opacity=".65"/></radialGradient>',
+  '<radialGradient id="iron" cx=".34" cy=".25" r=".82"><stop stop-color="#56688a"/><stop offset=".44" stop-color="#303553"/><stop offset=".76" stop-color="#151127"/><stop offset=".89" stop-color="#522639"/><stop offset="1" stop-color="#de6026"/></radialGradient>',
+  '<radialGradient id="workshop-shade" gradientUnits="userSpaceOnUse" cx="195" cy="310" r="470"><stop offset=".34" stop-color="#0a0418" stop-opacity="0"/><stop offset=".8" stop-color="#09041a" stop-opacity=".32"/><stop offset="1" stop-color="#09041a" stop-opacity=".77"/></radialGradient>',
+  wash('town-dusk', ['#43154480', '#55203b24', '#cb684400']),
+  wash('midnight', ['#314561', '#191a32', '#0d1124']),
+].join('');
+
 // 面に敷くインクの柄。地図に1度だけ置く
 const rows = (n: number, f: (k: number) => string) => range(n, f).join('');
 export const DEFS = (() => {
   reseed(5);
   const pat = (id: Tex, w: number, h: number, d: string, sw = .7, x = '') => `<pattern id="ink-${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse" ${x}><path d="${d}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linecap="round"/></pattern>`;
   const fade = (id: string, c: string) => `<linearGradient id="rock-${id}" x2="0" y2="1"><stop stop-color="${c}"/><stop offset=".62" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`;
-  return `<svg width="0" height="0"><defs>${[
+  return `<svg width="0" height="0"><defs>${pigments}${[
     '<radialGradient id="glow"><stop stop-color="#ffe9a8" stop-opacity=".85"/><stop offset=".45" stop-color="#f3b94e" stop-opacity=".4"/><stop offset="1" stop-color="#f3b94e" stop-opacity="0"/></radialGradient>',
-    fade('near', '#a8987c'), fade('mid', '#a08a84'), fade('far', '#8b7f94'),
+    fade('near', '#c5a192'), fade('mid', '#aa8490'), fade('far', '#827698'),
     pat('hatch', 24, 24, rows(8, k => `M${k * 3} ${q(rnd(0, 3))}V${q(rnd(9, 13))}M${k * 3 + .4} ${q(rnd(13, 15))}V${q(rnd(20, 24))}`), .6, 'patternTransform="rotate(38)"'),
     pat('cross', 20, 20, rows(7, k => `M${q(k * 2.9)} 0V${q(rnd(15, 20))}M${q(rnd(0, 4))} ${q(k * 2.9)}H20`), .55, 'patternTransform="rotate(38)"'),
     pat('tile', 12, 9, 'M0 .4H12M0 4.9H12M0 .4q.4 4 3 4.3 2.6-.3 3-4.3q.4 4 3 4.3 2.6-.3 3-4.3M-3 4.9q.4 4 3 4.1 2.6-.1 3-4.1q.4 4 3 4.1 2.6-.1 3-4.1q.4 4 3 4.1 2.6-.1 3-4.1', .5),

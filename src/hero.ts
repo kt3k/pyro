@@ -1,21 +1,52 @@
 // 地図の上の「自分」。火の鳥の羽根を帽子に挿した、旅の錬金術師の見習い
 import { act } from './act.ts';
 import { $ } from './dom.ts';
-import { INK } from './ink.ts';
+import { INK, flat, glow, ink, oval, path } from './ink.ts';
 import { node, road, shape } from './road.ts';
 
-const RIM = '#f3e6c0', RED = '#b43a28', DARK = '#7d241b';
-const p = (d: string, f: string, w = 1.8) => `<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${w}"/>`, l = (d: string, w = 1.3, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
-const PACK = 'M-10-38Q-23-40-24-28L-23-14Q-16-9-8-13Z', CLOAK = 'M-7-41Q-15-28-16-10-1-3 16-10 14-29 7-41Z', FACE = 'M-10-54Q-12-37 2-36 15-37 14-54Z';
-const HAT = 'M-24-53Q-15-59-11-61-10-79 5-88 14-91 21-84 13-84 12-79 14-69 15-61 23-59 28-53 2-49-24-53Z', FEATHER = 'M-8-63Q-24-70-25-90-13-88-7-75-5-69-8-63Z', BOOT = 'M-4-13H4V-4Q9-4 9 0H-4Z';
-const boot = (x: number, k: number) => `<g transform="translate(${x} 0)"><g class="leg l${k}">${p(BOOT, '#5b3a24')}</g></g>`;
-export const figure = `<svg viewBox="-40 -96 80 100" aria-hidden="true"><path d="${PACK}${CLOAK}${FACE}${HAT}${FEATHER}" fill="${RIM}" stroke="${RIM}" stroke-width="6"/>
-${boot(-6, 0)}${boot(4, 1)}
-<g class="body">${p(PACK, '#8a5f38')}${l('M-23-27Q-16-23-10-27M-17-25V-19', 1.2)}${p('M-24-40Q-26-44-22-45L-7-43V-37L-22-38Z', '#ead9ac', 1.4)}${p(CLOAK, RED)}${l('M-9-12Q-9-24-5-32M4-9Q5-22 3-32', 1.1, DARK)}
-${p('M7-32Q17-29 20-23L16-18Q9-20 5-24Z', RED, 1.5)}<circle cx="24" cy="-15" r="13" fill="url(#glow)"/>${l('M19-20 24-23')}${p('M22-24H27V-19Q33-15 30-9 24-6 19-9 16-15 22-19Z', '#e6f2dc', 1.4)}<path d="M18.500-14Q24-12 31-14 31-9 24.500-8 18.500-9 18.500-14Z" fill="#3fb98f"/>
-${p(FACE, '#ecc79c')}<g class="look"><circle cx="4" cy="-46.500" r="1.900" fill="${INK}"/><circle cx="11" cy="-46.500" r="1.900" fill="${INK}"/></g>${l('M6-41Q8-39 10.500-41')}<circle cx="-.500" cy="-42.500" r="2.200" fill="#d98a6c" opacity=".7"/>
-${p('M-12-55Q-14-42-9-38-5-44-6-53Z', '#6b4326', 1.4)}${p('M-9-39Q2-34 12-39L11-33Q1-29-9-33Z', '#e2b04a', 1.5)}
-<g class="plume"><circle cx="-16" cy="-78" r="14" fill="url(#glow)"/>${p(FEATHER, '#ef7a2a', 1.5)}<path d="M-10-67Q-20-74-22-85-13-80-10-67Z" fill="#ffd66b"/></g>${p(HAT, RED)}${p('M-11-61Q2-56 15-61L14.500-67Q2-62-10.500-67Z', '#e2b04a', 1.4)}${l('M-2-72Q0-79 6-82', 1.1, DARK)}</g></svg>`;
+const PACK = 'M-10-38Q-24-40-25-28L-24-15Q-21-10-8-13Z';
+const CLOAK = 'M-6-39Q-11-19-20-12Q-7-3 16-10Q12-32 7-40Z';
+const FACE = 'M-12-55Q-13-35 4-35Q18-35 16-53Z';
+const HAT = 'M-28-53Q-23-59-13-62Q-8-91 9-88Q16-88 22-81Q12-85 12-78L16-63Q25-61 30-55Q11-48-28-53Z';
+const FEATHER = 'M-10-62Q-21-64-25-75L-20-73Q-28-80-26-93Q-23-88-16-86L-17-81L-13-84Q-5-75-10-62Z';
+const boot = (x: number, k: number) => `<g transform="translate(${x} 0)"><g class="leg l${k}">${path('M-4-13H4V-5Q10-4 9 0H-4Z', '#562c25', 1.6)}${ink('M-3-6H3M4-3H6', 1, '#eda75c')}</g></g>`;
+const eyes = (x: number) => flat(oval(x, -45, 1.9, 2.65), INK) + flat(oval(x - .45, -46, .74), '#fffbee');
+
+// 同じ型紙を使い、師匠だけ色褪せた羽根と白髭に替える
+export function apprentice(old = false): string {
+  const coat = old ? '#305076' : 'url(#silk)', hat = old ? '#995854' : 'url(#silk)';
+  const gold = old ? '#b19562' : 'url(#leaf-gold)', hair = old ? '#dfdad0' : '#713225';
+  const stitch = old ? '#91a0b4' : '#ffb456';
+  const beard = path('M-8-41Q-8-26 4-18Q16-26 15-42Q11-38 7-41Q1-38-8-41Z', '#fff1d9', 1.5)
+    + ink('M-4-36Q-2-28 3-25M10-35L8-29M-1-49L4-50M10-50L14-49', 1.4, '#b6a79c');
+  return `<svg viewBox="-40 -96 80 100" aria-hidden="true">
+<path d="${PACK}${CLOAK}${FACE}${HAT}" fill="#ffe9ba" stroke="#ffe9ba" stroke-width="5"/>
+${boot(-7, 0)}${boot(5, 1)}
+<g class="body">
+${path(PACK, '#965532', 1.8)}${path('M-25-32L-10-30-12-24Q-21-22-25-25Z', '#c47a40', 1.3)}
+${path('M-22-26H-18V-21H-22Z', gold)}${path('M-25-33Q-30-40-23-41L-7-39V-32Z', '#ffe6a0', 1.6)}${ink('M-25-34Q-22-36-24-39M-20-40V-33')}
+${path(CLOAK, coat, 1.9)}${flat('M-6-34Q-7-17-11-9L-18-12Q-10-22-6-34M12-12L3-9Q9-18 7-26Z', '#341530', .36)}
+${ink('M-15-13Q-4-8 13-13M1-15L4-31', 1.3, stitch)}
+${path('M-10-24Q-1-20 11-24L12-20Q0-15-12-20Z', '#633423', 1.2)}${path('M-1-22L3-24 6-20 2-17Z', gold)}
+${path('M7-32Q18-31 21-24L16-18Q10-19 5-24', coat, 1.6)}${ink('M14-21L18-26', 2, stitch)}
+${path(oval(20, -22, 3.4, 3.2), '#ffcca0', 1.4)}
+${glow(14, 1, 26, -14)}${path('M23-22H29V-19Q36-14 32-9Q27-5 20-9Q16-14 23-19Z', '#def8ed', 1.5)}
+${flat('M19-15Q25-13 33-15Q34-7 26-8Q18-8 19-15Z', 'url(#glass)')}${path('M22-25H30V-22H22Z', '#d7924f')}${ink('M22-15L21-13', 1.8, '#fff')}
+${path('M-5-35Q-15-37-23-29L-20-34-31-36Q-21-42-6-40Z', gold, 1.4)}
+${path('M-11-39Q2-34 13-39L12-32Q1-28-11-33Z', gold, 1.5)}${path(oval(-6, -34, 3.1), '#42c3a1', 1.1)}
+${path(FACE, old ? '#dfad86' : '#ffd1a1', 1.8)}${flat('M-9-52L15-53V-47Q4-51-7-44Z', '#c1694a', .55)}
+${path('M-13-54Q-17-46-13-38L-10-41-8-37Q-4-42-4-47L1-45 4-51 8-49 11-54Z', hair, 1.4)}${ink('M-10-50L-11-45M-7-49L-7-47', 1, stitch)}
+${flat(oval(.1, -41.7, 3, 1.8) + oval(14, -41, 1.5, 1.3), '#ef8768', .82)}
+<g class="look">${eyes(4)}${eyes(12)}</g>${old ? beard : ink('M6-40Q8-37 10.5-40', 1.35)}
+<g class="plume"><path d="${FEATHER}" fill="#ffe9ba" stroke="#ffe9ba" stroke-width="5"/>${glow(16, .85, -18, -77)}${path(FEATHER, old ? '#998678' : 'url(#feather)', 1.5)}
+${ink('M-10-63Q-13-74-23-86M-14-72L-20-74M-16-77L-15-80', 1.4, old ? '#c0b09a' : '#fff3a0')}</g>
+${path(HAT, hat, 1.9)}${flat('M22-81Q8-86 6-77L4-63 15-63 11-78Q11-85 22-81M-25-53Q2-60 27-55Q9-50-25-53', '#551536', .48)}
+${ink('M-6-71Q-2-83 7-85M-21-56Q-11-61-2-59', 1.5, stitch)}
+${path('M-13-62Q1-58 16-63L14-69Q2-64-11-68Z', gold, 1.4)}
+${path('M-7-64L-2-70 3-63-2-57Z', '#ffdc75', 1.3)}${path(oval(-2, -63.6, 2.4, 3.1), '#138477', 1)}${flat(oval(-2.7, -65, .9), '#fff')}
+</g></svg>`;
+}
+export const figure = apprentice();
 
 // 今いる円。0 なら、次に挑む円にいる
 let here = 0;

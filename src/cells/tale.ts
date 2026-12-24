@@ -2,14 +2,14 @@
 import type { Context } from '@kt3k/cell';
 import { calm, showing } from '../act.ts';
 import { picker, say, setLang, words } from '../i18n.ts';
-import { page } from '../pages.ts';
+import { flourish, page } from '../pages.ts';
 import { read } from '../plot.ts';
 import { frontier } from '../progress.ts';
 import { open, tell } from '../tale.ts';
 import { front } from '../title.ts';
 
 const RTL = document.documentElement.dir === 'rtl', TURN = 620, EASE = 'cubic-bezier(.4,.1,.3,1)';
-const sheet = (n: number) => `<article class="sheet"><div class="plate">${page(n)}</div><p>${words.tale[n]}</p></article>`;
+const sheet = (n: number) => `<article class="sheet"><div class="plate">${flourish}${page(n)}${flourish}</div><p>${words.tale[n]}</p></article>`;
 
 export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
   const main = document.querySelector('main')!;

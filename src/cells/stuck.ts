@@ -12,7 +12,7 @@ const CRACKS = ['M4-6 12-24 6-38 20-56 16-74 27-94', 'M8 4 26 8 40 0 60 10 76 6 
 export function Stuck({ el, on, query, subscribe }: Context) {
   let timer: ReturnType<typeof setTimeout> | undefined, run = 0;
   const circle = $('circle');
-  el.innerHTML = `<svg viewBox="-100 -100 200 200" aria-hidden="true">${CRACKS.map((d, k) => `<path pathLength="100" class="${k < 4 ? 'big' : ''}" d="${d}"/>`).join('')}</svg><div id="ways"><button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.400-5.500M17.500 2.500V7H13"/></svg><b>${say('reset')}</b></button><button id="quit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 5.500 9 3 15 5.500 21.500 3V18.500L15 21 9 18.500 2.500 21ZM9 3V18.500M15 5.500V21"/></svg><b>${say('giveUp')}</b><small>${say('toMap')}</small></button></div>`;
+  el.innerHTML = `<svg viewBox="-100 -100 200 200" aria-hidden="true">${CRACKS.map((d, k) => `<path pathLength="100" class="${k < 4 ? 'big' : ''}" d="${d}"/>`).join('')}</svg><div id="ways"><button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.400-5.500M17.500 2.500V7H13"/><path d="M12 8L13 11 16 12 13 13 12 16 11 13 8 12 11 11Z" stroke="none" fill="currentColor"/></svg><b>${say('reset')}</b></button><button id="quit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 5.500 9 3 15 5.500 21.500 3V18.500L15 21 9 18.500 2.500 21ZM9 3V18.500M15 5.500V21" stroke-width="1.6"/><path d="M5 16Q7 9 11 13T19 7" stroke-dasharray="1 2" stroke-width="1.4"/></svg><b>${say('giveUp')}</b><small>${say('toMap')}</small></button></div>`;
   const plan = () => {
     const g = game.get();
     clearTimeout(timer);

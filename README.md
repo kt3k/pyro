@@ -29,6 +29,7 @@ npm run build   # 型検査をして dist/ に書き出す
 | `src/road.ts` | 地図の道の座標 |
 | `src/hero.ts` | 地図の上の自分。絵と、歩く・跳ぶ動き |
 | `src/title.ts` | タイトル画面の絵と、大釜が爆発して地図へ飛び込む演出 |
+| [docs/artwork.md](docs/artwork.md) | ゲーム内の絵の一覧、描画元、確認方法 |
 | `docs/story.md` | 物語と設定（結末まで書いてある） |
 | `src/plot.ts` `src/tale.ts` | 物語のどの頁をいつ見せるかと、本を開く処理 |
 | `src/pages.ts` | 物語の挿絵 |

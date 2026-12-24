@@ -2,7 +2,7 @@
 import { C, INK, curve, flat, fuse, glow, ink, oval, path, pick, puff, put, range, rnd, seg, side, solid, spikes, spine, tex, tube, type P } from './ink.ts';
 
 // ---- 地面 ----
-export const shadow = (w: number) => tex(oval(0, 0, w, w * .16), 'cross', .75);
+export const shadow = (w: number) => flat(oval(w * .15, 0, w, w * .19), '#27172d', .27) + tex(oval(0, 0, w, w * .16), 'cross', .6);
 export const grass = (n: number, x0: number, x1: number, y0: number, y1: number, c = INK, o = .6) =>
   ink(range(n, () => { const x = rnd(x0, x1), y = rnd(y0, y1); return `M${x.toFixed(1)} ${y.toFixed(1)}l-1.6-4m1.6 4l.3-5.4m-.3 5.4l2.3-3.8`; }).join(''), .7, c, o);
 export const flowers = (n: number, x0: number, x1: number, y0: number, y1: number) => range(n, () => {
@@ -19,7 +19,7 @@ export function hill(x0: number, x1: number, y: number, up: number, base: number
       : furrow === 2 ? curve([[x0 + (x0 > 0 ? 34 : 0), y + 8 + k * 6], [(x0 + x1) / 2, y - up * 1.3 + 8 + k * 7], [x1 - (x0 > 0 ? 0 : 34), y + 8 + k * 6]])
       : curve([[x, yy + 4], [x + 7, yy + 10], [x + 9, yy + 19]]);
   }).join('');
-  return path(d, f, 1.1) + ink(line, .6, INK, .5) + tex(d, 'grain', .5);
+  return path(d, f, 1.1) + flat(d, 'url(#chiaroscuro)', .74) + ink(line, .6, INK, .5) + tex(d, 'grain', .5);
 }
 export const rock = (w: number, h: number) => {
   const p: P[] = [[-w / 2, 0], [-w * .42, -h * .6], [-w * .12, -h], [w * .22, -h * .86], [w * .46, -h * .4], [w / 2, 0]];
@@ -32,12 +32,12 @@ export function oak(f = C.green, s = 1): string {
   const lobes = [puff(-w * .5, y + 6, w * .62, h * .62, 8), puff(w * .5, y + 7, w * .6, h * .6, 8), puff(0, y - 5, w * .78, h * .8, 10)];
   const leaves = range(30, () => { const t = rnd(0, 6.28), r = Math.sqrt(rnd()) * .92; return `M${(Math.cos(t) * w * r * 1.02).toFixed(1)} ${(y + Math.sin(t) * h * r).toFixed(1)}q1.6 2.6 3.4 .2`; }).join('');
   return shadow(w * .9) + path(`M-3 0Q-1.6-10-4-20H4Q2-9 4.4 0Q0-2-3 0Z`, C.wood, 1) + ink('M-1-2V-16M1.6-3V-13M-2-14l-5-7M2-15l6-7', .7)
-    + fuse(lobes, f, 2) + tex(puff(w * .34, y + 5, w * .66, h * .78, 9), 'hatch', .85) + ink(leaves, .75) + ink(puff(-w * .3, y - 6, w * .3, h * .28, 5), .6, INK, .5);
+    + fuse(lobes, f, 2) + flat(lobes.join(''), 'url(#chiaroscuro)') + ink(`M${-w * .9} ${y + 3}q1-7 6-7M-9 ${y - 7}q2-7 7-6M2 ${y - 11}q5 0 6 5`, 1.4, C.goldLight, .6) + tex(puff(w * .34, y + 5, w * .66, h * .78, 9), 'hatch', .85) + ink(leaves, .75) + ink(puff(-w * .3, y - 6, w * .3, h * .28, 5), .6, INK, .5);
 }
 export function pine(f = C.greenDark, h = 58): string {
   const tiers = range(5, k => { const y = -8 - k * h * .17, w = h * .27 * (1 - k * .17); return seg([[0, y - h * .27], [w * .45, y - h * .1], [w, y + 2], [w * .55, y - 1], [w * .2, y + 3], [-w * .2, y - 1], [-w * .6, y + 3], [-w, y + 1], [-w * .5, y - h * .1]], true, .9); });
   const strokes = range(26, () => { const u = rnd(), w = h * .24 * (1 - u * .86), x = rnd(-.2, .95) * w; return `M${x.toFixed(1)} ${(-10 - u * h * .85).toFixed(1)}l${(x * .16 + .6).toFixed(1)} 4.4`; }).join('');
-  return shadow(h * .24) + path(seg([[-2, 0], [-1.6, -12], [1.6, -12], [2.2, 0]]), C.woodDark, .9) + tiers.map(d => path(d, f, 1)).join('') + ink(strokes, .8);
+  return shadow(h * .24) + path(seg([[-2, 0], [-1.6, -12], [1.6, -12], [2.2, 0]]), C.woodDark, .9) + tiers.map(d => path(d, f, 1)).join('') + flat(tiers.join(''), 'url(#chiaroscuro)') + ink(strokes, .8);
 }
 export const bush = (f = C.green) => fuse([puff(-7, -5, 8, 6, 7), puff(6, -5, 8, 6, 7), puff(0, -9, 8, 6, 7)], f, 1.8) + ink('M-9-4q1.5 2 3 0M-2-9q1.5 2 3 0M5-5q1.5 2 3 0M1-3q1.5 2 3 0M8-8q1.5 2 3 0', .7);
 export const fern = ink(range(7, k => { const a = -2.6 + k * .35, x = Math.cos(a) * 15, y = Math.sin(a) * 15; return `M0 0Q${(x * .4).toFixed(1)} ${(y * .9).toFixed(1)} ${x.toFixed(1)} ${(y * .8).toFixed(1)}`; }).join(''), 3) + ink(range(7, k => { const a = -2.6 + k * .35, x = Math.cos(a) * 15, y = Math.sin(a) * 15; return `M0 0Q${(x * .4).toFixed(1)} ${(y * .9).toFixed(1)} ${x.toFixed(1)} ${(y * .8).toFixed(1)}`; }).join(''), 1.7, '#7e9154');
@@ -45,7 +45,7 @@ export const fern = ink(range(7, k => { const a = -2.6 + k * .35, x = Math.cos(a
 // ---- 建物 ----
 const win = (x: number, y: number, w = 5, h = 7, arch = false, lit = false) => {
   const d = arch ? `M${x - w / 2} ${y}V${y - h + w / 2}Q${x - w / 2} ${y - h} ${x} ${y - h - 1.5}Q${x + w / 2} ${y - h} ${x + w / 2} ${y - h + w / 2}V${y}Z` : seg([[x - w / 2, y], [x - w / 2, y - h], [x + w / 2, y - h], [x + w / 2, y]], true, .2);
-  return path(d, lit ? '#f4bf55' : '#3a2a1e', .8) + ink(`M${x} ${y}V${y - h}M${x - w / 2} ${y - h * .5}H${x + w / 2}`, .6, lit ? INK : C.gold);
+  return path(d, lit ? '#ffdb72' : '#3a2a1e', .8) + ink(`M${x} ${y}V${y - h}M${x - w / 2} ${y - h * .5}H${x + w / 2}`, .6, lit ? INK : C.gold) + (lit ? glow(w * 2, .78, x, y - h / 2) : '');
 };
 export const smoke = ink(curve([[0, 0], [-4, -8], [3, -15], [-3, -24], [5, -32]]) + curve([[3, -2], [0, -9], [7, -17], [2, -25], [10, -31]]), .8, INK, .5);
 interface House { w?: number; h?: number; d?: number; roof?: string; wall?: string; style?: 'timber' | 'stone'; thatch?: boolean; smoke?: boolean; lit?: boolean }
@@ -58,15 +58,15 @@ export function house({ w = 26, h = 20, d = 26, roof = C.red, wall = C.cream, st
   const F = seg(front), S = seg(flank), T = seg(top);
   return tex(seg([[-a, 1], [a + d, -e + 1], [a + d + 9, -e + 5], [a + 4, 6]]), 'cross', .7)
     + (sm ? put(d * .62, -h - g - e - 9, .8, smoke) : '') + solid(seg([[d * .5, -h - g * .5], [d * .5, -h - g - e - 9], [d * .5 + 6, -h - g - e - 10], [d * .5 + 6, -h - g * .5]]), C.stoneDark, 'brick', .7, .9)
-    + path(S, wall) + (style === 'stone' ? tex(S, 'brick', .7) : '') + tex(S, 'hatch', .75) + path(F, wall) + (style === 'stone' ? tex(F, 'brick', .5) : '') + (beams && ink(beams, 1.7, C.woodDark))
+    + path(S, wall) + flat(S, '#623338', .27) + (style === 'stone' ? tex(S, 'brick', .7) : '') + tex(S, 'hatch', .75) + path(F, wall) + (style === 'stone' ? tex(F, 'brick', .5) : '') + (beams && ink(beams, 1.7, C.woodDark))
     + win(-a * .5, -h * .56, w * .17, h * .3, false, lit) + win(a * .5, -h * .56, w * .17, h * .3, false, lit) + win(a + d * .5, -h * .3 - e * .5, d * .16, h * .34, false, lit)
     + path(`M${-w * .1} 0V${-h * .34}Q0 ${-h * .52} ${w * .1} ${-h * .34}V0Z`, C.woodDark, .8)
-    + solid(T, roof, thatch ? 'thatch' : 'tile', .85, 1.1) + ink(seg([[-a - 3, -h + 4], [0, -h - g - 2], [a + 3, -h + 4]], false, .3), 2.6) + ink(seg([[-a - 3, -h + 4], [0, -h - g - 2], [a + 3, -h + 4]], false, .3), 1.1, roof);
+    + solid(T, roof, thatch ? 'thatch' : 'tile', .85, 1.1) + flat(T, 'url(#chiaroscuro)') + ink(seg([[-a - 3, -h + 4], [0, -h - g - 2], [a + 3, -h + 4]], false, .3), 2.6) + ink(seg([[-a - 3, -h + 4], [0, -h - g - 2], [a + 3, -h + 4]], false, .3), 1.1, roof);
 }
 export const flag = (x: number, y: number, f = C.red) => ink(`M${x} ${y}v-13`, 1) + path(`M${x} ${y - 13}q5-3 9 0t8-1l-4 4 4 3q-5 2-9 0t-8 1Z`, f, .8);
 export function tower(w: number, h: number, f = C.stone, roof = C.blue, cone = 1.5): string {
   const a = w / 2, B = seg([[-a, 0], [-a, -h], [a, -h], [a, 0]]);
-  return tex(seg([[-a, 1], [a, 1], [a + h * .2, 6], [a, 6]]), 'cross', .7) + path(B, f) + tex(B, 'brick', .75) + tex(seg([[a * .1, 0], [a * .1, -h], [a, -h], [a, 0]], true, .2), 'hatch', .9)
+  return tex(seg([[-a, 1], [a, 1], [a + h * .2, 6], [a, 6]]), 'cross', .7) + path(B, f) + flat(B, 'url(#chiaroscuro)') + tex(B, 'brick', .75) + tex(seg([[a * .1, 0], [a * .1, -h], [a, -h], [a, 0]], true, .2), 'hatch', .9)
     + win(-a * .1, -h * .3, w * .2, h * .13, true) + win(-a * .1, -h * .68, w * .2, h * .13, true)
     + path(seg([[-a - 2.5, -h], [-a - 2.5, -h - 4], [a + 2.5, -h - 4], [a + 2.5, -h]]), f, .9) + ink(range(5, k => `M${-a + k * w / 4} ${-h}v3.4`).join(''), 1.2)
     + solid(seg([[-a - 4, -h - 3], [0, -h - w * cone - 4], [a + 4, -h - 3]]), roof, 'tile', .85, 1.1) + tex(seg([[1, -h - 3], [0, -h - w * cone - 4], [a + 4, -h - 3]], true, .2), 'hatch', .8);
@@ -135,7 +135,7 @@ export function ridge(x0: number, x1: number, h: number, near: number, snow: boo
     const edge: P[] = [[x, -t], [x + w * .03, -t * .8], [x - w * .03, -t * .62], [x + w * .06, -t * .42], [x + w * .01, -t * .26]];
     const dark = seg([...edge, [x + w * .2, -t * .1], [x + w * .36, -t * .28], [x + w * .2, -t * .58]], true, .8);
     const crags = range(9, () => { const u = rnd(.14, .8), a = x - w * .36 * u * rnd(.2, 1); return `M${a.toFixed(1)} ${(-t * (1 - u)).toFixed(1)}l${rnd(-4, -1).toFixed(1)} ${rnd(5, 11).toFixed(1)}l${rnd(-1, 3).toFixed(1)} ${rnd(3, 6).toFixed(1)}`; }).join('');
-    return flat(dark, '#4c4034', .28 + near * .2) + tex(dark, 'hatch', .55 + near * .45) + ink(seg(edge, false, .4), .8 + near * .4) + ink(crags, .5 + near * .35)
+    return flat(dark, '#423254', .28 + near * .2) + tex(dark, 'hatch', .55 + near * .45) + ink(seg(edge, false, .4), .8 + near * .4) + ink(crags, .5 + near * .35)
       + (snow ? path(seg([[x, -t], [x + w * .1, -t * .8], [x + w * .05, -t * .75], [x + w * .02, -t * .68], [x - w * .04, -t * .77], [x - w * .1, -t * .74]], true, .6), C.cream, .8) : '');
   }).join('') + ink(line, .8 + near * .9) + ink(range(Math.round((x1 - x0) / 9), () => { const x = rnd(x0, x1), y = rnd(-6, 12); return `M${x.toFixed(1)} ${y.toFixed(1)}l${rnd(-5, -2).toFixed(1)} ${rnd(2, 5).toFixed(1)}m5-3l2 4`; }).join(''), .7, INK, .6);
 }
@@ -168,7 +168,7 @@ export const gorge = `<path d="M-78-10L-86 96H86L80-10 30 22-6 60-24 30Z" fill="
 export const falls = (() => {
   const cliff: P[] = [[-46, 10], [-42, -34], [-30, -58], [-26, -92], [-12, -116], [0, -110], [16, -122], [28, -98], [34, -62], [46, -44], [50, 10]], d = seg(cliff, false, 1), dark = seg([[14, -108], [16, -122], [28, -98], [34, -62], [46, -44], [50, 0], [26, -2], [22, -50], [12, -70]]);
   const water = 'M-9-112Q-3-104 5-111L8-70Q14-62 16-52L20 0H-18L-13-50Q-10-62-7-70Z';
-  return `<path d="${d}Z" fill="url(#rock-near)"/>` + flat(dark, '#4c4034', .45) + tex(dark, 'cross') + ink(d, 1.7) + ink('M-30-54l6 16-4 14M-22-86l5 14M-38-28l6 12-2 14M34-54l-4 16 5 14', 1) + path(water, '#b9d3d0', 1.4) + ink('M-4-106V-74M1-106V-72M5-100V-70M-8-52V-6M-2-56V-4M4-54V-6M10-52V-4M-12-30V-4M15-30V-4', 1.1, '#5f8f96')
+  return `<path d="${d}Z" fill="url(#rock-near)"/>` + flat(dark, '#423254', .45) + tex(dark, 'cross') + ink(d, 1.7) + ink('M-30-54l6 16-4 14M-22-86l5 14M-38-28l6 12-2 14M34-54l-4 16 5 14', 1) + path(water, '#b9d3d0', 1.4) + ink('M-4-106V-74M1-106V-72M5-100V-70M-8-52V-6M-2-56V-4M4-54V-6M10-52V-4M-12-30V-4M15-30V-4', 1.1, '#5f8f96')
     + path(curve([[-14, -68], [-8, -74], [0, -70], [8, -75], [16, -66], [6, -60], [-6, -60]], true), C.cream, 1) + path(curve([[-44, 6], [-24, -4], [0, -6], [28, -4], [46, 6], [26, 16], [-20, 16]], true), '#5f8f96', 1.5) + path(curve([[-22, 2], [-12, -6], [0, -2], [12, -7], [24, 2], [10, 7], [-10, 7]], true), C.cream, 1) + ink('M-34 8h12M18 11h14M-8 13h12', 1.1, C.cream) + put(-40, -4, .5, fern) + put(42, 0, .55, fern);
 })();
 // 谷川
@@ -183,7 +183,7 @@ export const bones = (() => {
 // 岩にまぎれて眠る石の巨人
 export const giant = (() => {
   const d = seg([[-34, 12], [-36, -28], [-28, -52], [-30, -74], [-12, -92], [12, -94], [28, -80], [30, -56], [36, -36], [38, 12]], false, 1), dark = seg([[14, -92], [28, -80], [30, -56], [36, -36], [38, 0], [20, -4], [18, -40], [22, -62]]);
-  return `<path d="${d}Z" fill="url(#rock-near)"/>` + flat(dark, '#4c4034', .4) + tex(dark, 'cross') + ink(d, 1.8) + path('M-24-62Q-14-72-3-63L-4-57Q-14-62-23-56ZM4-63Q14-72 24-62L23-56Q14-62 5-57Z', C.stoneDark, 1.2) + ink('M-19-51q6 5 12 0M7-51q6 5 12 0M-16-48v2M-12-47v2M10-47v2M14-47v2', 1.6) + path('M-4-58L-8-38Q0-32 8-38L4-58Z', C.stone, 1.3) + tex('M0-58L2-36 8-38 4-58Z', 'hatch') + ink('M-10-27Q0-23 10-27', 1.700)
+  return `<path d="${d}Z" fill="url(#rock-near)"/>` + flat(dark, '#423254', .4) + tex(dark, 'cross') + ink(d, 1.8) + path('M-24-62Q-14-72-3-63L-4-57Q-14-62-23-56ZM4-63Q14-72 24-62L23-56Q14-62 5-57Z', C.stoneDark, 1.2) + ink('M-19-51q6 5 12 0M7-51q6 5 12 0M-16-48v2M-12-47v2M10-47v2M14-47v2', 1.6) + path('M-4-58L-8-38Q0-32 8-38L4-58Z', C.stone, 1.3) + tex('M0-58L2-36 8-38 4-58Z', 'hatch') + ink('M-10-27Q0-23 10-27', 1.700)
     + fuse([puff(-14, -18, 11, 9, 7), puff(14, -18, 11, 9, 7), puff(0, -10, 14, 12, 8)], C.olive, 2) + ink('M-16-20q2 6 0 10M-6-16q2 8 0 12M4-15q2 8 0 12M14-20q2 6 0 9', .9) + put(-14, -88, .5, pine()) + put(2, -92, .62, pine()) + put(18, -86, .46, pine()) + ink('M30-88q5-5 9 0M38-98q4-4 7 0', 1.2);
 })();
 // 光る水晶
@@ -195,7 +195,7 @@ export const oreCart = shadow(12) + path('M-12-5L-14-18H14L12-5Z', C.wood, 1.4) 
 // 都の堀割と、道の通る石橋、小舟
 export const bridge = path('M-40 12V-8Q0-24 40-8V12H26Q22-4 0-5-22-4-26 12Z', C.stone, 1.6) + tex('M-40 12V-8Q0-24 40-8V12H26Q22-4 0-5-22-4-26 12Z', 'brick', .8);
 export const boat = path('M-20-6Q-14 4-8 4H10Q18 3 22-7 0-1-20-6Z', C.wood, 1.3) + tex('M-20-6Q-14 4-8 4H10Q18 3 22-7 0-1-20-6Z', 'plank') + path('M-8-3V-10H8V-3Z', C.ochre, .9) + path(oval(-4, -11, 3) + oval(3, -11, 3), C.red, .8);
-export const whirl = ink(range(3, k => { const o = k * 2.09; return curve(range(22, (i): P => { const r = 4 + i * 1.75, t = o + i * .42; return [Math.cos(t) * r, Math.sin(t) * r * .5]; }), false, 0); }).join(''), 2.6, C.cream, .8) + ink(range(3, k => { const o = k * 2.09 + .5; return curve(range(22, (i): P => { const r = 4 + i * 1.75, t = o + i * .42; return [Math.cos(t) * r, Math.sin(t) * r * .5]; }), false, 0); }).join(''), 1.3) + path(oval(0, 0, 7, 3.500), '#16243c', 1);
+export const whirl = flat(oval(0, 0, 34, 16), '#0b3555', .65) + ink(range(3, k => { const o = k * 2.09; return curve(range(22, (i): P => { const r = 4 + i * 1.75, t = o + i * .42; return [Math.cos(t) * r, Math.sin(t) * r * .5]; }), false, 0); }).join(''), 2.6, C.cream, .8) + ink(range(3, k => { const o = k * 2.09 + .5; return curve(range(22, (i): P => { const r = 4 + i * 1.75, t = o + i * .42; return [Math.cos(t) * r, Math.sin(t) * r * .5]; }), false, 0); }).join(''), 1.3) + path(oval(0, 0, 7, 3.500), '#16243c', 1);
 // 間口の狭い家が軒を接して並ぶ、運河沿いや広場の家並み。破風の形と壁の色が1軒ずつ違う
 export function terrace(n: number, walls: string[], roofs: string[], lit = false): string {
   let x = 0, out = '';
@@ -287,10 +287,12 @@ export function dragon(): string {
 }
 // 海蛇。波間に胴の輪が見える
 export function serpent(): string {
-  const loop = (x: number, r: number, w: number) => { const p = range(9, (k): P => [x - Math.cos(k / 8 * Math.PI) * r, -Math.sin(k / 8 * Math.PI) * r * 1.25 + 4]); return path(spikes(p, [w * .8, w, w * .8], 12, 6), C.red, 1) + fuse([tube(p, [w * .8, w, w * .8])], C.green, 2.2, 'scale') + tex(tube(p.map(([a, b]): P => [a, b + w * .45]), [w * .3, w * .45, w * .3]), 'hatch', .9); };
+  const loop = (x: number, r: number, w: number) => { const p = range(9, (k): P => [x - Math.cos(k / 8 * Math.PI) * r, -Math.sin(k / 8 * Math.PI) * r * 1.25 + 4]); return path(spikes(p, [w * .8, w, w * .8], 12, 6), C.red, 1) + fuse([tube(p, [w * .8, w, w * .8])], '#2d886d', 2.2, 'scale') + tex(tube(p.map(([a, b]): P => [a, b + w * .45]), [w * .3, w * .45, w * .3]), 'hatch', .9); };
   const neck: P[] = [[38, 6], [36, -22], [46, -48], [36, -70], [48, -86], [62, -82]], w = [10, 9, 8, 7, 7, 6];
-  return loop(-78, 14, 5) + loop(-40, 19, 7.5) + loop(4, 22, 9) + path(spikes(neck, w, 18, 8, 0, .9), C.red, 1) + fuse([tube(neck, w, 40)], C.green, 3, 'scale')
-    + path('M52-93Q64-100 76-90L96-86Q100-80 92-79L78-78 92-71Q86-67 78-68L62-72Q50-78 52-93Z', C.green, 1.4) + tex('M52-93Q64-100 76-90L78-78 62-72Q50-78 52-93Z', 'scale', .8) + path('M56-95Q52-108 42-112 47-101 50-90Z', C.red, 1) + path(oval(69, -87, 3.2, 2.8), C.gold, 1) + ink('M69-89v4M64-92l8 1', 1.2) + ink('M92-76q9 0 12 5l4-3m-4 3l2 4', 1.4, C.red) + path('M80-78l1.5 4 2-4ZM86-79l1.5 4 2-4Z', C.cream, .6);
+  return loop(-78, 14, 5) + loop(-40, 19, 7.5) + loop(4, 22, 9) + path(spikes(neck, w, 18, 8, 0, .9), C.red, 1) + fuse([tube(neck, w, 40)], '#2d886d', 3, 'scale')
+    + ink('M42 5Q40-20 49-39Q56-50 44-68Q42-78 53-81', 3.8, '#f6c95d')
+    + ink('M32-11L32-21M33-24L38-37M39-45L36-55', 1.6, '#97ebcb')
+    + path('M52-93Q64-100 76-90L96-86Q100-80 92-79L78-78 92-71Q86-67 78-68L62-72Q50-78 52-93Z', '#37996e', 1.4) + tex('M52-93Q64-100 76-90L78-78 62-72Q50-78 52-93Z', 'scale', .8) + path('M56-95Q52-108 42-112 47-101 50-90Z', C.red, 1) + path('M58-88Q45-95 38-86Q46-87 52-81L44-79Q49-74 60-77Z', C.gold, 1.1) + ink('M45-88L57-82M49-78L55-80', 1) + path(oval(69, -87, 3.2, 2.8), C.gold, 1) + ink('M69-89v4M64-92l8 1', 1.2) + ink('M92-76q9 0 12 5l4-3m-4 3l2 4', 1.4, C.red) + path('M80-78l1.5 4 2-4ZM86-79l1.5 4 2-4Z', C.cream, .6);
 }
 export function whale(): string {
   const d = 'M-66-6Q-74-40-34-48Q10-54 40-26Q56-14 70-22Q80-42 96-44Q90-30 96-20Q82-14 74-12Q50 4 20 6H-50Z';
@@ -302,9 +304,10 @@ export function ship(): string {
   const hull = 'M-58-22Q-52 2-36 8H36Q54 0 62-26L40-17H-38Z', sail = 'M-34-92Q-22-88 0-88T36-93Q46-66 34-36Q16-44 0-42T-32-36Q-22-64-34-92Z';
   const castle = (x: number, y: number, w: number) => solid(seg([[x, y], [x - 2, y - 13], [x + w + 2, y - 13], [x + w, y]]), C.wood, 'plank', .8) + path(range(4, k => `M${x - 2 + k * (w + 4) / 4} ${y - 13}v-5h${(w + 4) / 7}v5Z`).join(''), C.ochre, .8);
   return ink('M0-10V-118', 4) + ink('M0-10V-118', 2, C.wood) + ink('M-36-20 0-108 40-20M-26-18 0-108 28-18M-14-18 0-108 14-18' + range(5, k => `M${-30 + k * 5} ${-34 - k * 13}H${32 - k * 5}`).join(''), .6)
-    + path(sail, C.cream, 2) + flat('M-7-88.5Q0-88 7-88.5Q10-64 7-42.5Q0-42-7-42.5Q-3-66-7-88.5ZM-29-73Q0-68 41-74L41.5-62Q0-56-26-61Z', C.red, .92) + tex('M10-90Q24-90 36-93Q46-66 34-36Q22-40 12-42Q20-66 10-90Z', 'hatch', .8) + ink('M-37-93Q0-88 39-95', 3) + ink('M-37-93Q0-88 39-95', 1.3, C.wood) + ink('M-20-90Q-10-66-20-39M20-91Q30-66 20-40', .6)
+    + path(sail, '#fff1be', 2) + flat(sail, 'url(#chiaroscuro)') + flat('M-7-88.5Q0-88 7-88.5Q10-64 7-42.5Q0-42-7-42.5Q-3-66-7-88.5ZM-29-73Q0-68 41-74L41.5-62Q0-56-26-61Z', C.red, .92) + tex('M10-90Q24-90 36-93Q46-66 34-36Q22-40 12-42Q20-66 10-90Z', 'hatch', .8) + ink('M-37-93Q0-88 39-95', 3) + ink('M-37-93Q0-88 39-95', 1.3, C.wood) + ink('M-20-90Q-10-66-20-39M20-91Q30-66 20-40', .6)
     + solid('M-6-106-4-116H6L8-106Z', C.wood, 'plank') + path('M1-119q12-7 22 0t20-2l-7 6 7 6q-12 3-22 0t-20 2Z', C.red, 1)
-    + castle(-56, -22, 24) + castle(36, -23, 24) + solid(hull, C.wood, 'plank', .9, 2.1) + tex('M-44-6Q-40 4-36 8H36Q46 4 52-6Q0 4-44-6Z', 'hatch', .9) + ink('M-52-11Q0 1 56-14', 2) + range(6, k => path(oval(-32 + k * 13, -10 + Math.abs(k - 2.5) * .6, 3.6), k % 2 ? C.red : C.gold, 1) + ink(`M${-35.5 + k * 13}-10h7m-3.5-3.5v7`, .6)).join('');
+    + path('M0-81L12-66 0-52-12-66Z', 'url(#leaf-gold)', 1.1) + path(oval(0, -66, 6), C.blueDark, 1) + flat('M0-72L2-67 6-66 2-65 0-60-2-65-6-66-2-67Z', C.goldLight)
+    + castle(-56, -22, 24) + castle(36, -23, 24) + solid(hull, C.wood, 'plank', .9, 2.1) + tex('M-44-6Q-40 4-36 8H36Q46 4 52-6Q0 4-44-6Z', 'hatch', .9) + flat(hull, 'url(#chiaroscuro)') + ink('M-52-11Q0 1 56-14', 2) + ink('M-52-18Q0-5 55-20M-41 0Q0 10 46-3', 1.4, C.goldLight) + range(6, k => path(oval(-32 + k * 13, -10 + Math.abs(k - 2.5) * .6, 3.6), k % 2 ? C.red : C.gold, 1) + ink(`M${-35.5 + k * 13}-10h7m-3.5-3.5v7`, .6)).join('');
 }
 export const fish = (f: string) => path('M-13 0Q-2-9 11-1L19-7Q17 0 19 7L11 1Q-2 9-13 0Z', f, 1) + tex('M-6-5Q4-6 11-1 4 6-6 5Z', 'scale', .8) + path(oval(-8, -1, 1.5), C.cream, .7) + ink('M-5-5q2 5 0 9M0-6q3-5 7-2', .8);
 export const splash = ink('M-22 2q5-7 10 0t10 0 10 0 10 0M-16 6q5-6 10 0t10 0 10 0', 1.2, C.cream) + ink('M-24 0q5-7 10 0t10 0 10 0 12 0', .8);
@@ -313,8 +316,8 @@ export const splash = ink('M-22 2q5-7 10 0t10 0 10 0 10 0M-16 6q5-6 10 0t10 0 10
 export const rays = (n: number, r0: number, r1: number) => range(n, k => { const t = k / n * Math.PI * 2, w = Math.PI / n * .8, at = (a: number, r: number) => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
   return k % 2 ? path(`M${at(t - w, r0)}Q${at(t - w * 1.8, (r0 + r1) / 2)} ${at(t, r1 * .94)}Q${at(t + w * .3, (r0 + r1) / 2)} ${at(t + w, r0)}Z`, C.red, .9) : path(`M${at(t - w, r0)}L${at(t, r1)}L${at(t + w, r0)}Z`, C.gold, .9) + ink(`M${at(t, r0)}L${at(t, r1 * .92)}`, .6); }).join('');
 export const face = ink('M-15-8q6-5 11-1M4-9q6-4 11 1M-1-6Q-3 5-5 8Q-1 12 4 8M-9 17Q0 23 9 17M-7 17.5Q0 15 7 17.5', 1.5) + path('M-15-3q5-5 10 0q-5 4-10 0ZM5-3q5-5 10 0q-5 4-10 0Z', C.cream, 1) + path(oval(-10, -3, 1.5) + oval(10, -3, 1.5), INK, 0) + tex(oval(-14, 8, 5, 4) + oval(14, 8, 5, 4), 'hatch', .8);
-export const sunFace = path(oval(0, 0, 33), C.gold, 1.6) + tex('M6-32A33 33 0 0 1 6 32Q30 0 6-32Z', 'hatch', .8) + ink(oval(0, 0, 29.5), .8) + put(0, 0, 1.2, face);
-export const moon = path('M18-46A50 50 0 1 0 30 38A42 42 0 0 1 18-46Z', C.bone, 1.6) + tex('M18-46A50 50 0 0 0-26-36Q-52 20 30 38A42 42 0 0 1 18-46Z', 'hatch', .5) + put(-7, 0, 1, ink('M-36-14q7-4 12 0M-27-10Q-16-2-12 4q-2 4-10 4M-18 16q-6 4-12 1', 1.7) + path('M-37-7q6-5 12 0q-6 4-12 0Z', C.cream, 1) + path(oval(-30, -7.5, 1.7), INK, 0)) + ink('M-44 14q6 14 18 20M-46 6q3 14 12 22', .7);
+export const sunFace = glow(90, .93) + path(oval(0, 0, 33), 'url(#leaf-gold)', 1.6) + tex('M6-32A33 33 0 0 1 6 32Q30 0 6-32Z', 'hatch', .8) + ink(oval(0, 0, 29.5), .8) + put(0, 0, 1.2, face);
+export const moon = path('M18-46A50 50 0 1 0 30 38A42 42 0 0 1 18-46Z', '#fff1bf', 1.6) + tex('M18-46A50 50 0 0 0-26-36Q-52 20 30 38A42 42 0 0 1 18-46Z', 'hatch', .5) + put(-7, 0, 1, ink('M-36-14q7-4 12 0M-27-10Q-16-2-12 4q-2 4-10 4M-18 16q-6 4-12 1', 1.7) + path('M-37-7q6-5 12 0q-6 4-12 0Z', C.cream, 1) + path(oval(-30, -7.5, 1.7), INK, 0)) + ink('M-44 14q6 14 18 20M-46 6q3 14 12 22', .7);
 export const star = (r: number, n = 8) => path(range(n * 2, k => { const t = k / n * Math.PI, a = k % 2 ? r * .36 : k % 4 ? r * .72 : r; return `${k ? 'L' : 'M'}${(Math.sin(t) * a).toFixed(1)} ${(-Math.cos(t) * a).toFixed(1)}`; }).join('') + 'Z', C.gold, .7);
 export const cloud = (w = 1) => { const d = [puff(-20 * w, 0, 17 * w, 11, 7), puff(20 * w, 1, 18 * w, 11, 7), puff(0, -7, 21 * w, 14, 8)]; return fuse(d, C.cream, 2) + ink(`M${-24 * w} 2q4-8 11-4q5 4 1 8q-5 1-5-4M${8 * w}-8q6-7 12-1q3 6-3 8q-5 0-4-5M${22 * w} 4q4-6 9-2M${-8 * w}-14q5-5 10-1`, 1) + tex(oval(4, 7, 34 * w, 5), 'hatch', .7); };
 export const compass = (r: number) => path(oval(0, 0, r), C.cream, 1.4) + ink(oval(0, 0, r * .9) + oval(0, 0, r * .56), .8) + ink(range(48, k => { const t = k * Math.PI / 24; return `M${(Math.cos(t) * r * .9).toFixed(1)} ${(Math.sin(t) * r * .9).toFixed(1)}L${(Math.cos(t) * r).toFixed(1)} ${(Math.sin(t) * r).toFixed(1)}`; }).join(''), .7)

@@ -268,12 +268,13 @@ button:disabled{color:#85808a;cursor:default}
 #front .full{left:0;top:0;width:100%;height:100%}
 #front h1{margin:0;flex:none;filter:drop-shadow(0 0 16px #ffb84a55)}
 #front h1 text{font:400 132px "Pirata One","Grenze Gotisch",serif;fill:url(#gilt);stroke:#120c14;stroke-width:9px;paint-order:stroke}
-#front .glow{border-radius:50%;background:radial-gradient(var(--c,#5fe0bd),#0000 68%);opacity:.5;animation:brew 2.6s ease-in-out infinite alternate}
-@keyframes brew{to{opacity:.72;scale:1.06}}
+#front .glow{border-radius:50%;background:radial-gradient(var(--c,#5fe0bd),#0000 68%);opacity:.34;animation:brew 2.6s ease-in-out infinite alternate}
+@keyframes brew{to{opacity:.52;scale:1.06}}
 #front .steam{border-radius:50%;background:radial-gradient(#8ff0d066,#8ff0d000 70%);animation:steam 5s linear infinite;opacity:0}
 @keyframes steam{0%{transform:translate(0,0) scale(.3);opacity:0}20%{opacity:1}100%{transform:translate(20%,-260%) scale(1.5);opacity:0}}
 #front .lick{transform-origin:50% 100%;animation:burn .32s ease-in-out infinite alternate}
 @keyframes burn{from{transform:skewX(-6deg) scaleY(.86)}to{transform:skewX(6deg) scaleY(1.12)}}
+#front .brew{position:absolute;border-radius:50%;background-color:#54dcb8;box-shadow:inset 0 calc(6*var(--u)) 0 #0b2a2a73}
 #front .boil{border-radius:50%;background:#c8ffe9cc;animation:boil 1.7s ease-out infinite;opacity:0}
 @keyframes boil{0%{transform:scale(.1);opacity:0}25%{opacity:.9}80%{transform:scale(1);opacity:.8}100%{transform:scale(1.35);opacity:0}}
 #front .gem{border-radius:50%;background:radial-gradient(#17151d 40%,color-mix(in srgb,var(--c) 45%,#17151d) 66%,#0000 70%);box-shadow:0 0 24px color-mix(in srgb,var(--c) 70%,#0000)}
@@ -286,8 +287,8 @@ button:disabled{color:#85808a;cursor:default}
 #front .beam{clip-path:polygon(0 0,100% 0,72% 100%,28% 100%);transform-origin:50% 100%;background:linear-gradient(#ffd36b00,#ffe39acc 40%,#fffdf0)}
 #front .shock{border-radius:50%;border:9px solid var(--c);box-shadow:0 0 20px var(--c)}
 #front .bit{border-radius:3px;background:var(--c);clip-path:polygon(50% 0,100% 70%,30% 100%,0 40%)}
-#front .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 65%,#fff,#ffe9a8 45%,#ffb84a)}
-#start{left:25%;bottom:.8%;width:50%;min-height:42px;height:calc(54*var(--u));padding:0;font-size:calc(21*var(--u));letter-spacing:.08em;background:#e2bb62;color:#1b1408;border:2px solid #fff0b8;border-radius:12px;box-shadow:0 0 0 0 #ffe39a88,0 6px 16px #000a;animation:call 1.8s ease-out infinite}
+#front .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 70%,#fff,#ffe9a8 45%,#ffb84a)}
+#start{z-index:1;left:25%;bottom:50.5%;width:50%;min-height:42px;height:calc(54*var(--u));padding:0;font-size:calc(21*var(--u));letter-spacing:.08em;background:#e2bb62;color:#1b1408;border:2px solid #fff0b8;border-radius:12px;box-shadow:0 0 0 0 #ffe39a88,0 6px 16px #000a;animation:call 1.8s ease-out infinite}
 @keyframes call{70%,100%{box-shadow:0 0 0 14px #ffe39a00,0 6px 16px #000a}}
 #start:lang(ar),#start:lang(hi){letter-spacing:0}
 #omen .haze{inset:0;background:#e9dcc8}

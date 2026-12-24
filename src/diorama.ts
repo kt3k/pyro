@@ -1,4 +1,5 @@
 // 問題の画面に添える、小さな舞台。いる世界の景色と住人が、問題ごとに少しずつ違う顔ぶれで並ぶ
+import { backdrop } from './backdrop.ts';
 import { figure } from './hero.ts';
 import { C, INK, flat, ink, pick, put, reseed, rnd } from './ink.ts';
 import * as L from './life.ts';
@@ -23,7 +24,7 @@ const draw = (list: Item[], n: number) => { const rest = [...list]; return Array
 const bit = ([art, s, how = 'idle']: Item, x: number, y: number, flip = false) =>
   `<g class="bit" transform="translate(${x} ${y})"><g class="${how}" style="animation-delay:${-rnd(0, 9).toFixed(1)}s">${put(0, 0, s, typeof art === 'string' ? art : art(), flip)}</g></g>`;
 
-export function diorama(no: number): { ground: string; sky: string; tint: string } {
+export function diorama(no: number): { ground: string; sky: string; back: string } {
   const world = Math.floor((no - 1) / 10) % PLACES.length, { ground, back, folk, sky } = SETS[world];
   reseed(no * 37 + 11);
   const shift = () => rnd(-7, 7), [b1, b2, b3] = draw(back, 3), three = rnd() < .6, people = draw(folk, three ? 3 : 2), spots = three ? [222, 282, 344] : [242, 322];
@@ -34,5 +35,5 @@ export function diorama(no: number): { ground: string; sky: string; tint: string
     + bit(b1, 34 + shift(), 62) + bit(b2, 98 + shift(), 66) + bit(b3, 366 + shift(), 70, rnd() < .5)
     + waves + flat(near, water ? '#a08a58' : ground[1]) + people.map((p, k) => bit(p, spots[k] + shift(), water ? 88 : 90, rnd() < .5)).join('')
     + `</svg><span class="hero">${figure}${TRUCE}</span>`;
-  return { ground: floor, sky: `<svg class="sky l" viewBox="-32 -26 64 52" aria-hidden="true">${bit(s1, 0, 0)}</svg><svg class="sky r" viewBox="-32 -26 64 52" aria-hidden="true">${bit(s2, 0, 0, true)}</svg>`, tint: ground[0] };
+  return { ground: floor, sky: `<svg class="sky l" viewBox="-32 -26 64 52" aria-hidden="true">${bit(s1, 0, 0)}</svg><svg class="sky r" viewBox="-32 -26 64 52" aria-hidden="true">${bit(s2, 0, 0, true)}</svg>`, back: backdrop(no, world, ground[1]) };
 }

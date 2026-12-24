@@ -58,10 +58,11 @@ export async function travel(n: number, ms?: number) {
   e.classList.remove('walk');
   e.classList.toggle('left', left(n, x));
 }
-// 足もとに陣を描き、光に包まれて円の中へ沈む
-export function sink(ms: number) {
-  const e = inner();
-  if (e) act(e, [{ transform: 'none' }, { transform: 'translateY(-10px) rotate(-6deg)', offset: .14 }, { transform: 'none', offset: .3 }, { transform: 'none', offset: .5 }, { transform: 'translateY(-34px)', offset: .78, easing: 'ease-in' }, { transform: 'translateY(-4px) scale(.5,.1)', opacity: 1, offset: .99 }, { transform: 'translateY(-4px) scale(0)', opacity: 0 }], ms);
-}
 export const cheer = (delay = 0) => { const e = inner(); if (e) act(e, { transform: ['none', 'scale(1.1,.88)', 'translateY(-20px) rotate(-7deg)', 'none', 'translateY(-11px) rotate(6deg)', 'none'] }, 720, { delay }); };
-export const arrive = (delay: number) => { const e = inner(); if (e) act(e, [{ transform: 'translateY(-150px) scale(.8)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', offset: .66 }, { transform: 'scale(1.16,.8)', offset: .8 }, { transform: 'none', opacity: 1 }], 520, { delay, easing: 'ease-in' }); };
+// 足もとの円から生えてくる。帽子だけ出してようすを見てから、ニョキッと伸び上がる
+export const arrive = (delay: number) => {
+  const e = inner(), spot = node(+(me()?.dataset.n ?? 0)), up = (y: number, k = '') => ({ transform: `translateY(${y}px)${k}`, clipPath: `inset(-60px -40px ${y > 0 ? y + 3 : -40}px)` });
+  if (!e || !spot) return;
+  act(e, [{ ...up(74), opacity: 0 }, { ...up(72), opacity: 1, offset: .01 }, { ...up(44), offset: .16, easing: 'ease-out' }, { ...up(48), offset: .22 }, { ...up(47, ' rotate(-7deg)'), offset: .32 }, { ...up(47, ' rotate(7deg)'), offset: .44 }, { ...up(54), offset: .54, easing: 'ease-in' }, { ...up(0, ' scale(.86,1.2)'), offset: .68, easing: 'ease-out' }, { ...up(-20, ' scale(.93,1.1)'), offset: .78, easing: 'ease-in' }, { ...up(0, ' scale(1.17,.8)'), offset: .9 }, { ...up(0), opacity: 1 }], 1150, { delay });
+  act(spot, { transform: ['none', 'scale(1.1)', 'none', 'none', 'scale(.94)', 'scale(1.16)', 'none'] }, 900, { delay, fill: 'none' });
+};

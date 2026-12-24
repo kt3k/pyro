@@ -3,9 +3,10 @@ import { act, begin, hurried, large, stopShow, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { COLOR, label } from './elements.ts';
 import { game } from './game.ts';
-import { sink, travel } from './hero.ts';
+import { travel } from './hero.ts';
 import { say } from './i18n.ts';
 import * as L from './logic.ts';
+import { rite } from './rite.ts';
 import { look, node } from './road.ts';
 import { names } from './world.ts';
 
@@ -28,15 +29,15 @@ export async function depart(n: number, enter: (n: number) => void) {
   if (live()) enter(n);                                    // 画面が替わると、nav から assemble が呼ばれる
 }
 
-// 2. 雫を落とすと足もとに陣が広がり、光の柱の中へ沈む。円が燃え上がり、闇が広がって問題の番号と紋章が浮かぶ
+// 2. 火の鳥と自分が、足もとの陣から円の中へ入る。円が燃え上がり、闇が広がって問題の番号と紋章が浮かぶ
 export async function ignite(n: number, live: () => boolean) {
   const to = node(n)!, b = to.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
-  const omen = $('omen'), hit = 1500;
+  const omen = $('omen');
   omen.style.cssText = `--x:${x}px;--y:${y}px`;
-  omen.innerHTML = '<div class="dim"></div><div class="rays"></div>' + `<div id="rite"><b class="drip"></b><div class="floor">${EMBLEM}</div><div class="pillar"></div>${'<i class="spark"></i>'.repeat(20)}</div>`
+  omen.innerHTML = '<div class="dim"></div><div class="rays"></div>' + `<div id="rite"><div class="floor">${EMBLEM}</div><div class="pillar"></div>${'<i class="spark"></i>'.repeat(20)}</div>`
     + '<i class="ring"></i>'.repeat(4) + '<i class="fire"></i>'.repeat(30) + '<div class="white"></div>';
   const all = (s: string) => [...omen.querySelectorAll(s)];
-  rite(omen, x, y, hit);
+  const hit = rite(omen, n, x, y);
   act(all('.dim')[0], { opacity: [0, 1] }, 600);
   act(to, { transform: ['scale(1)', 'scale(.86)', 'scale(1.12)', 'scale(1)'] }, 420);
   act(all('.rays')[0], [{ transform: 'rotate(0) scale(.1)', opacity: 0 }, { transform: `rotate(${hit / 30}deg) scale(.5)`, opacity: .55, offset: hit / (hit + 900) }, { transform: `rotate(${hit / 30 + 60}deg) scale(1.5)`, opacity: 1 }], hit + 900, { easing: 'linear' });
@@ -65,20 +66,6 @@ export async function ignite(n: number, live: () => boolean) {
   act(title.querySelector('span')!, { opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, 350, { delay: 900 });
   await act(iris, { transform: [`${pos} scale(.2)`, `${pos} scale(${Math.hypot(innerWidth, innerHeight) / 38})`] }, 520, { easing: 'ease-in' });
   await wait(1180);
-}
-
-function rite(omen: HTMLElement, x: number, y: number, ms: number) {
-  const at = (dx: number, dy: number, k = '') => `translate(${x + dx}px,${y + dy}px)${k}`, all = (s: string) => omen.querySelectorAll('#rite ' + s);
-  const hand = $('me').classList.contains('left') ? -17 : 17;
-  sink(ms);
-  act(all('.drip')[0], [{ transform: at(hand, -20), opacity: 0 }, { transform: at(hand, -18), opacity: 1, offset: .4 }, { transform: at(0, 6), opacity: 1, offset: .95 }, { transform: at(0, 6, ' scale(3,.4)'), opacity: 0 }], 420, { delay: 120, easing: 'ease-in' });
-  all('path').forEach((e, k) => act(e, { strokeDasharray: ['0 100', '100 100'] }, 520, { delay: 480 + k * 80 }));
-  act(all('.floor')[0], [{ transform: at(0, 6, ' scale(1,.42) rotate(-60deg)'), opacity: 1 }, { transform: at(0, 6, ' scale(1.15,.48) rotate(60deg)'), opacity: 1 }], 1100, { delay: 440, easing: 'ease-out' });
-  act(all('.pillar')[0], [{ transform: at(0, 12, ' scale(.3,0)'), opacity: 0 }, { transform: at(0, 12), opacity: .95 }], 420, { delay: 860, easing: OUT });
-  all('.spark').forEach((e, k) => {
-    const a = k * 2.4;
-    act(e, [{ transform: at(Math.cos(a) * 80, Math.sin(a) * 32), opacity: 0 }, { opacity: 1, offset: .2 }, { transform: at(Math.cos(a + 1.4) * 34, -90 - k * 9), opacity: 0 }], 700, { delay: 640 + k * 34, easing: 'ease-in' });
-  });
 }
 
 // 3. 陣の輪、線と穴、お題、元素、操作ボタンの順に組み上がる
@@ -135,9 +122,9 @@ export async function assemble() {
   // 操作まわり
   const slide = (e: Element, from: string, delay: number) => act(e, { opacity: [0, 1], transform: [from, 'none'] }, 420, { delay, easing: POP });
   slide($('no'), 'translateY(-50px)', 3750);
-  // 舞台は、景色、住人、自分の順に現れる
-  const scene = $('scene');
-  act(scene.querySelector('.stage')!, { opacity: [0, 1] }, 500, { delay: 3000 });
+  // 背景と大地を先に出し、景色、住人、自分の順に生やす
+  const scene = $('scene'), back = $('back');
+  for (const e of [back, scene.querySelector('.stage')!]) act(e, { opacity: [0, 1] }, 1100, { delay: 500 });   // 空と大地
   scene.querySelectorAll('.stage .bit').forEach((e, k) => act(e.firstElementChild!, { translate: ['0 90px', '0 0'] }, 480, { delay: 3200 + k * 110, easing: POP }));
   $('heaven').querySelectorAll('.sky').forEach((e, k) => act(e, { opacity: [0, 1], transform: ['translateY(-40px)', 'none'] }, 600, { delay: 3500 + k * 150, easing: OUT }));
   act(scene.querySelector('.hero')!, { transform: ['translateY(90px)', 'none'] }, 450, { delay: 3900, easing: POP });

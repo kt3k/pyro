@@ -9,7 +9,7 @@ export function Diorama({ el, query, subscribe }: Context) {
   let no = 0, count = 0;
   subscribe(game, g => {
     if (!g) return;
-    if (g.no !== no) { no = g.no; const { ground, sky, tint } = diorama(no); el.innerHTML = ground; $('heaven').innerHTML = sky; $('play').style.setProperty('--w', tint); }
+    if (g.no !== no) { no = g.no; const { ground, sky, back } = diorama(no); el.innerHTML = ground; $('heaven').innerHTML = sky; $('back').innerHTML = back; }
     else if (g.count > count && !calm) query('.hero')!.animate({ transform: ['none', 'scale(1.1,.86)', 'translateY(-13px)', 'none'] }, 380);
     count = g.count;
     el.classList.toggle('joy', g.won);                     // クリアすると、みんなで跳ねる

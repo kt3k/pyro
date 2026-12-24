@@ -63,3 +63,18 @@ export const athanor = path(seg([[-16, 0], [-14, -26], [14, -26], [16, 0]]), C.s
   + glow(30, 1, 0, -8) + path('M-8 0V-10Q0-20 8-10V0Z', FIRE[0], 1.3) + path('M-5 0Q-6-8-2-7 0-15 2-8 6-9 5 0Z', FIRE[3], .8) + path(oval(0, -33, 4), FIRE[4], 1)
   + ink(curve([[0, -53], [-8, -64], [8, -74], [-6, -86], [10, -98]]), 5, INK, .5) + ink(curve([[0, -53], [-8, -64], [8, -74], [-6, -86], [10, -98]]), 3, C.cream, .9);
 export const bell = ink('M0 0V5', 3) + path('M-4 5Q-7 8-8 18-9 24-13 27H13Q9 24 8 18 7 8 4 5 0 3-4 5Z', C.gold, 1.6) + tex('M2 4Q7 8 8 18 9 24 13 27H4Q6 14 2 4Z', 'hatch') + ink('M-10 23H10M-7 13H7', .9) + path(oval(0, 29, 3), C.woodDark, 1);
+// 羽ばたける火の鳥。奥の翼、背の上の人、体、手前の翼の順に重ねる
+const side = (d: number, n = 1) => range(8, k => feather(-7 + k * 2.4, -3, -72 + k * 14 + d, (54 - Math.abs(k - 2) * 3) * n, 9, FIRE[k % 2 ? 1 : 2])).join('') + range(6, k => feather(-3 + k * 2.6, -2, -62 + k * 16 + d, 30 * n, 7, FIRE[3])).join('');
+const edge = (a: string) => `<g stroke="${C.cream}" stroke-width="5">${a.replace(/<path[^>]*url\([^>]*>/g, '').replace(/ stroke="[^"]*" stroke-width="[^"]*"/g, '')}</g>`;
+export const flyer = (rider = '') => {
+  const tail = plumes([[[-14, 2], [-36, 10], [-56, 4], [-78, 14]], [[-14, 0], [-38, -2], [-58, -10], [-82, -4]], [[-14, 4], [-32, 18], [-52, 20], [-66, 32]]]);
+  const trunk = path(tube([[-16, 2], [-2, 1], [12, -4], [20, -13], [25, -17]], [2, 9, 8, 4.5, 4], 24), FIRE[2], 1.6) + tex(tube([[-12, 3], [0, 3], [12, -2]], [2, 6, 5], 14), 'scale', .8) + headRight(28, -19);
+  const far = side(16, .92), near = side(0);
+  return glow(84, .8) + `<g class="flap far">${edge(far)}${far}</g>` + edge(tail + trunk) + tail + rider + trunk + `<g class="flap">${edge(near)}${near}</g>`;
+};
+// 正面から見た火の鳥。体と、左右に開く翼
+const wide = (s: number) => range(8, k => feather(s * (5 + k * 3.6), -6 - k * 2.2, s * (118 - k * 14), 40 + k * 2.5 - (k > 5 ? (k - 5) * 4 : 0), 9, FIRE[k % 2 ? 1 : 2])).join('') + range(6, k => feather(s * (4 + k * 4), -7 - k * 2.6, s * (100 - k * 13), 23, 7, FIRE[3])).join('');
+export const front = () => {
+  const b = plume([[-2, 14], [-14, 34], [-10, 56], [-28, 74]], FIRE[1]) + plume([[2, 14], [12, 36], [6, 58], [20, 80]], FIRE[1]) + path('M0 20Q-10 6-7-8-5-20 0-24 6-20 7-8 10 6 0 20Z', FIRE[2], 1.6) + tex('M0 18Q-9 6-6-8 6-8 6-8 9 6 0 18Z', 'scale', .8) + path('M-5-20Q-7-32 2-34 8-33 7-28L15-31 7-23Q5-18 0-16Z', FIRE[3], 1.4) + ink('M2-28h1.500', 1.8) + ink('M0-34Q-4-42-9-42M2-34Q1-43-2-47M4-34Q6-41 5-46', 1.5, FIRE[1]);
+  return { body: glow(90, .9) + edge(b) + b, wings: [-1, 1].map(k => `<g class="w${k > 0 ? 'r' : 'l'}">${edge(wide(k))}${wide(k)}</g>`).join('') };
+};

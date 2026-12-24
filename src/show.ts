@@ -4,7 +4,7 @@ import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
 import { ignite } from './enter.ts';
 import { game, type cleared } from './game.ts';
-import { bag, cheer, follow } from './hero.ts';
+import { cheer, travel } from './hero.ts';
 import { say } from './i18n.ts';
 import * as L from './logic.ts';
 import { look, node, road, shape } from './road.ts';
@@ -75,12 +75,11 @@ async function sceneRoad(n: number, goal: number, live: () => boolean) {
   const at = (x: number, y: number, k = 1) => `translate(${x}px,${y}px) scale(${k})`, x0 = x(n), y0 = y(n);
   walker.style.transform = at(x0, y0);
   $('road').append(walker);
-  act(walker, { transform: [at(x0, y0, 2.4), at(x0, y0)] }, 500, { easing: 'cubic-bezier(.3,1.3,.5,1)' });
+  act(walker, { transform: [at(x0, y0, .2), at(x0, y0 - 104, 1.7)] }, 500, { easing: 'cubic-bezier(.3,1.3,.5,1)' });   // 円から頭の上へ
   await wait(430);
   if (!live()) return;
   from.classList.replace('now', 'clear'); flash(n);
-  const [bx, by] = bag(n);
-  act(walker, [{ transform: at(x0, y0), opacity: 1 }, { transform: at((x0 + bx) / 2, y0 - 62, .9), offset: .45 }, { transform: at(bx, by, .2), opacity: 1, offset: .98 }, { transform: at(bx, by, 0), opacity: 0 }], 560);
+  act(walker, [{ transform: at(x0, y0 - 104, 1.7), opacity: 1 }, { transform: at(x0, y0 - 112, 1.5), offset: .4 }, { transform: at(x0, y0 - 24, .2), opacity: 1, offset: .98 }, { transform: at(x0, y0 - 24, 0), opacity: 0 }], 560);
   cheer(430);
   await wait(1050);
   if (!live()) return;
@@ -104,6 +103,6 @@ async function sceneRoad(n: number, goal: number, live: () => boolean) {
   if (!live()) return;
 
   look(to, hurried() ? 'auto' : 'smooth');
-  await follow(line, n + 1, 1700);
+  await travel(n + 1, 1700);
   await wait(350);
 }

@@ -2,7 +2,7 @@
 import { act } from './act.ts';
 import { $ } from './dom.ts';
 import { INK } from './ink.ts';
-import { node } from './road.ts';
+import { node, road, shape } from './road.ts';
 
 const RIM = '#f3e6c0', RED = '#b43a28', DARK = '#7d241b';
 const p = (d: string, f: string, w = 1.8) => `<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${w}"/>`, l = (d: string, w = 1.3, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
@@ -17,53 +17,51 @@ ${p(FACE, '#ecc79c')}<g class="look"><circle cx="4" cy="-46.500" r="1.900" fill=
 ${p('M-12-55Q-14-42-9-38-5-44-6-53Z', '#6b4326', 1.4)}${p('M-9-39Q2-34 12-39L11-33Q1-29-9-33Z', '#e2b04a', 1.5)}
 <g class="plume"><circle cx="-16" cy="-78" r="14" fill="url(#glow)"/>${p(FEATHER, '#ef7a2a', 1.5)}<path d="M-10-67Q-20-74-22-85-13-80-10-67Z" fill="#ffd66b"/></g>${p(HAT, RED)}${p('M-11-61Q2-56 15-61L14.500-67Q2-62-10.500-67Z', '#e2b04a', 1.4)}${l('M-2-72Q0-79 6-82', 1.1, DARK)}</g></svg>`;
 
-// n 番の円の横で、道にも名札にもかからない側の足もと
-const SIDE = [1, -1, 1, 1, 1, 1, -1, -1, -1, 1];
+// 今いる円。0 なら、次に挑む円にいる
+let here = 0;
+export const settle = (n: number) => { here = n; };
+export const whereabouts = (now: number) => here && here < now ? here : now;
+
 type Spot = [x: number, y: number];
-const at = ([x, y]: Spot, s = '') => `translate(${x}px,${y}px)${s}`;
-// 狭い画面では、はみ出さないように円へ寄る
-const spot = (n: number, x: number, y: number, W = $('road').clientWidth): Spot => [Math.max(27, Math.min(W - 27, x + SIDE[(n - 1) % 10] * 54)), y + 26];
-export const hero = (n: number, x: number, y: number) => `<div id="me" class="${SIDE[(n - 1) % 10] > 0 ? 'left' : ''}" aria-hidden="true" style="transform:${at(spot(n, x, y))}"><span>${ART}</span></div>`;
+const FOOT = 5;                                            // 円の中心から足もとまで
+const at = ([x, y]: Spot) => `translate(${x}px,${y + FOOT}px)`;
+const map = () => shape($('road').clientWidth, road.get()!.now);
+// 次の円のある方を向く
+const left = (n: number, x: (n: number) => number) => x(n + 1) < x(n);
+export const hero = (n: number, { x, y }: Pick<ReturnType<typeof shape>, 'x' | 'y'>) => `<div id="me" data-n="${n}" class="${left(n, x) ? 'left' : ''}" aria-hidden="true" style="transform:${at([x(n), y(n)])}"><span>${ART}</span></div>`;
 
 const me = () => document.getElementById('me');
-const mid = (n: number): Spot => { const { left, top } = node(n)!.style; return [parseFloat(left), parseFloat(top)]; };
 const inner = () => me()?.firstElementChild;
 
-// 歩く。向きは進む方に合わせ、着いたら円の方を向く
-async function walk(way: Spot[], n: number, ms: number) {
+// 道の線に沿って n 番の円まで歩く。遠いときは、画面のすぐ外の道から現れる
+export async function travel(n: number, ms?: number) {
   const e = me();
   if (!e) return;
-  const dx = way[way.length - 1][0] - way[0][0];
+  const from = +e.dataset.n!, { x, y, between } = map(), top = $('road').getBoundingClientRect().top;
+  if (from === n) return;
+  const dir = Math.sign(n - from), out = (k: number) => { const v = y(k) + top; return v < -20 || v > innerHeight + 90; };
+  let a = n;
+  while (a !== from && !out(a)) a -= dir;
+  const steps = Math.abs(n - a) || 1, line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  line.setAttribute('d', between(Math.min(a, n), Math.max(a, n)));
+  const all = line.getTotalLength(), N = steps * 24;
+  const way = Array.from({ length: N + 1 }, (_, k): Spot => { const p = line.getPointAtLength(all * (dir > 0 ? k : N - k) / N); return [p.x, p.y]; });
+  node(from)?.classList.remove('on'); node(n)?.classList.add('on');
+  e.dataset.n = n + '';
+  e.style.transform = at([x(n), y(n)]);
   e.classList.add('walk');
-  e.classList.toggle('left', dx < 0);
-  await act(e, way.map(p => ({ transform: at(p) })), ms, { easing: 'linear' });
+  const time = ms ?? Math.min(2600, 500 + steps * 380);
+  // 曲がり道では、進む方へ向き直る
+  const face = inner()!.firstElementChild!, turn = way.map((_, k) => { const q = way[Math.min(N, k + 2)], o = way[Math.max(0, k - 2)]; return q[0] < o[0] ? '-1 1' : '1 1'; });
+  act(face, turn.map(scale => ({ scale, easing: 'steps(1)' })), time, { easing: 'linear', fill: 'none' });
+  await act(e, way.map(p => ({ transform: at(p) })), time, { easing: 'linear' });
   e.classList.remove('walk');
-  e.classList.toggle('left', SIDE[(n - 1) % 10] > 0);
+  e.classList.toggle('left', left(n, x));
 }
-// 前の円から、光る道 line に沿って n 番へ
-export function follow(line: SVGPathElement, n: number, ms: number) {
-  const all = line.getTotalLength(), N = 40, a = spot(n - 1, ...mid(n - 1)), b = spot(n, ...mid(n));
-  return walk(Array.from({ length: N + 1 }, (_, k): Spot => {
-    const t = k / N, q = line.getPointAtLength(all * t), s = Math.max(0, 1 - t * 4) ** 2, e = Math.max(0, t * 4 - 3) ** 2, m = 1 - s - e;
-    return [a[0] * s + b[0] * e + q.x * m, a[1] * s + b[1] * e + (q.y + 6) * m];
-  }), n, ms);
-}
-// 離れた円を選んだときは、駆けつける。遠すぎるときは画面の端から
-export function rush(n: number, ms: number) {
-  const e = me();
-  if (!e) return;
-  const r = e.getBoundingClientRect(), o = e.parentElement!.getBoundingClientRect(), b = spot(n, ...mid(n));
-  const a: Spot = [r.left - o.left, Math.max(-90, Math.min(innerHeight + 90, r.top)) - o.top];
-  return walk([a, b], n, ms);
-}
-// 円の中へ飛び込む
-export function dive(n: number, delay: number) {
+// 足もとの円の中へ飛び込む
+export function dive(delay: number) {
   const e = inner();
-  if (!e) return;
-  const [cx, cy] = mid(n), k = cx - spot(n, cx, cy)[0];
-  act(e, [{ transform: 'none' }, { transform: 'scale(1.12,.84)', offset: .22 }, { transform: `translate(${k / 2}px,-74px)`, offset: .62 }, { transform: `translate(${k}px,-26px) scale(.1)`, opacity: 1, offset: .98 }, { transform: `translate(${k}px,-26px) scale(0)`, opacity: 0 }], 460, { delay });
+  if (e) act(e, [{ transform: 'none' }, { transform: 'scale(1.14,.8)', offset: .22 }, { transform: 'translateY(-52px)', offset: .6 }, { transform: 'translateY(-6px) scale(.1)', opacity: 1, offset: .98 }, { transform: 'translateY(-6px) scale(0)', opacity: 0 }], 460, { delay });
 }
 export const cheer = (delay = 0) => { const e = inner(); if (e) act(e, { transform: ['none', 'scale(1.1,.88)', 'translateY(-20px) rotate(-7deg)', 'none', 'translateY(-11px) rotate(6deg)', 'none'] }, 720, { delay }); };
 export const arrive = (delay: number) => { const e = inner(); if (e) act(e, [{ transform: 'translateY(-150px) scale(.8)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', offset: .66 }, { transform: 'scale(1.16,.8)', offset: .8 }, { transform: 'none', opacity: 1 }], 520, { delay, easing: 'ease-in' }); };
-// 荷物の位置。手に入れた元素をここへしまう
-export const bag = (n: number): Spot => { const [x, y] = spot(n, ...mid(n)); return [x, y - 26]; };

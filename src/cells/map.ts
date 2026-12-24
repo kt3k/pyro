@@ -2,7 +2,7 @@
 import type { Context } from '@kt3k/cell';
 import { DEBUG } from '../debug.ts';
 import { DEFS } from '../ink.ts';
-import { hero } from '../hero.ts';
+import { hero, whereabouts } from '../hero.ts';
 import { LANGS, lang, say, setLang } from '../i18n.ts';
 import { pick } from '../nav.ts';
 import { frontier, isDone } from '../progress.ts';
@@ -20,14 +20,14 @@ export function Road({ el, on, onUnmount, subscribe }: Context) {
     if (!r) return;
     const { now } = r;
     W = el.clientWidth;
-    const { places, last, tall, x, y, path } = shape(W, now);
+    const { places, last, tall, x, y, path } = shape(W, now), me = whereabouts(now);
     let html = `<div class="inks" aria-hidden="true">${DEFS}</div>` + World.scenes(places) + `<p id="more">${say('more')}</p>`;
     html += `<svg viewBox="0 0 ${W} ${tall}" aria-hidden="true"><path d="${path(last)}"/><path id="trail" d="${path(last)}"/><path id="lit" d="${path(now)}"/></svg>`;
     for (let n = 1; n <= last; n++) {
       const open = n === now || isDone(n) || DEBUG && !showing.get();   // 演出中は錠が要るので、デバッグでも閉じておく
-      html += `<button class="node${n === now ? ' now' : isDone(n) ? ' clear' : ''}" data-n="${n}" style="left:${x(n)}px;top:${y(n)}px" aria-label="${say('stage', { n })}${n !== now && isDone(n) ? ', ' + say('isDone') : open ? '' : ', ' + say('isLocked')}"${open ? '' : ' disabled'}>${n}${open ? '' : LOCK}</button>`;
+      html += `<button class="node${n === now ? ' now' : isDone(n) ? ' clear' : ''}${n === me ? ' on' : ''}" data-n="${n}" style="left:${x(n)}px;top:${y(n)}px" aria-label="${say('stage', { n })}${n !== now && isDone(n) ? ', ' + say('isDone') : open ? '' : ', ' + say('isLocked')}"${open ? '' : ' disabled'}>${n}${open ? '' : LOCK}</button>`;
     }
-    html += hero(now, x(now), y(now));
+    html += hero(me, { x, y });
     el.style.height = tall + 'px';
     el.innerHTML = html;
     prepare(now);

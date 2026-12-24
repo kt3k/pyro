@@ -3,7 +3,7 @@ import { act, begin, hurried, stopShow, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { COLOR, label } from './elements.ts';
 import { game } from './game.ts';
-import { dive, rush } from './hero.ts';
+import { dive, travel } from './hero.ts';
 import { say } from './i18n.ts';
 import * as L from './logic.ts';
 import * as O from './lore.ts';
@@ -24,7 +24,7 @@ export async function depart(n: number, enter: (n: number) => void) {
     if (!live()) return;
     look(to);
   }
-  if (!to.classList.contains('now')) await rush(n, 700);
+  await travel(n);
   if (!live()) return;
   await ignite(n, live, true);
   if (live()) enter(n);                                    // 画面が替わると、nav から assemble が呼ばれる
@@ -38,7 +38,7 @@ export async function ignite(n: number, live: () => boolean, withBird: boolean) 
   omen.innerHTML = '<div class="dim"></div><div class="rays"></div>' + (withBird ? `${'<i class="ember"></i>'.repeat(34)}<svg class="bird" viewBox="-130 -130 260 260">${O.bird[0]()}</svg>` : '')
     + '<i class="ring"></i>'.repeat(4) + '<i class="fire"></i>'.repeat(30) + '<div class="white"></div>';
   const all = (s: string) => [...omen.querySelectorAll(s)];
-  dive(n, withBird ? hit - 420 : 0);                       // 自分も円の中へ
+  dive(withBird ? hit - 420 : 0);                       // 自分も円の中へ
   act(all('.dim')[0], { opacity: [0, 1] }, withBird ? 600 : 200);
   act(to, { transform: ['scale(1)', 'scale(.86)', 'scale(1.12)', 'scale(1)'] }, 420);
   act(all('.rays')[0], [{ transform: 'rotate(0) scale(.1)', opacity: 0 }, { transform: `rotate(${hit / 30}deg) scale(.5)`, opacity: .55, offset: hit / (hit + 900) }, { transform: `rotate(${hit / 30 + 60}deg) scale(1.5)`, opacity: 1 }], hit + 900, { easing: 'linear' });

@@ -15,7 +15,8 @@ export function shape(W: number, now: number) {
   const curve = (n: number) => `C${x(n - 1)} ${y(n - 1) - GAP / 2} ${x(n)} ${y(n) + GAP / 2} ${x(n)} ${y(n)}`;
   const path = (to: number) => `M${x(1)} ${y(1)}` + Array.from({ length: to - 1 }, (_, k) => curve(k + 2)).join('');
   const step = (n: number) => `M${x(n - 1)} ${y(n - 1)}${curve(n)}`;
-  return { places, last, tall, x, y, path, step };
+  const between = (a: number, b: number) => `M${x(a)} ${y(a)}` + Array.from({ length: b - a }, (_, k) => curve(a + k + 1)).join('');
+  return { places, last, tall, x, y, path, step, between };
 }
 export const node = (n: number) => $('road').querySelector<HTMLButtonElement>(`[data-n="${n}"]`);
 // 円を画面の下寄りに置き、これから進む先が広く見えるようにする

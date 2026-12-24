@@ -2,7 +2,7 @@ import type { Words } from '../i18n.ts';
 import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["Kreis", "Dreieck", "Quadrat"],
+  shapes: ["Kreis", "Sechseck", "Achteck"],
   worlds: ["Meer der Bestien", "Jagdwald", "Weizendorf", "Glockenstadt", "Drachengipfel", "Das Firmament"],
   names: LATIN,
   stage: "Rätsel {n}",
@@ -14,6 +14,8 @@ export const words: Words = {
   none: "Alles auflösen",
   noneSub: "Nichts auf dem Feld übrig lassen",
   reset: "Neu beginnen",
+  giveUp: "Aufgeben",
+  toMap: "Zurück zur Karte",
   skip: "Tippen zum Überspringen",
   rules: "Regeln der Verschmelzung",
   r1: "Gleiche Form: addieren",

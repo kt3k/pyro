@@ -2,7 +2,7 @@ import type { Words } from '../i18n.ts';
 import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["círculo", "triángulo", "cuadrado"],
+  shapes: ["círculo", "hexágono", "octágono"],
   worlds: ["Mar de bestias", "Bosque de caza", "Aldea del trigo", "Ciudad campana", "Pico del dragón", "Los cielos"],
   names: LATIN,
   stage: "Nivel {n}",
@@ -14,6 +14,8 @@ export const words: Words = {
   none: "Elimínalo todo",
   noneSub: "No dejes nada en el tablero",
   reset: "Reiniciar",
+  giveUp: "Rendirse",
+  toMap: "Volver al mapa",
   skip: "Toca para saltar",
   rules: "Reglas de fusión",
   r1: "Misma forma: se suman",

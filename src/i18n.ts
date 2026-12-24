@@ -1,7 +1,7 @@
 // 表示する言語。端末の設定に合わせ、地図の右上で選び直せる。使う言語の文だけを読み込む
 import type { words as ja } from './locales/ja.ts';
 
-type Text = 'stage' | 'count' | 'play' | 'more' | 'goal' | 'only' | 'none' | 'noneSub' | 'reset' | 'skip'
+type Text = 'stage' | 'count' | 'play' | 'more' | 'goal' | 'only' | 'none' | 'noneSub' | 'reset' | 'giveUp' | 'toMap' | 'skip'
   | 'rules' | 'r1' | 'r2' | 'r3' | 'nothing' | 'how' | 'tip1' | 'tip2' | 'tip3' | 'tip4'
   | 'noPair' | 'over' | 'made' | 'gone' | 'cleared' | 'stuck' | 'dead'
   | 'offer' | 'helper' | 'h1' | 'h2' | 'h3' | 'left' | 'right' | 'up' | 'down'      // 錬金術師の言葉

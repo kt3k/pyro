@@ -2,7 +2,7 @@ import type { Words } from '../i18n.ts';
 import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["cerchio", "triangolo", "quadrato"],
+  shapes: ["cerchio", "esagono", "ottagono"],
   worlds: ["Mare dei mostri", "Bosco di caccia", "Borgo del grano", "Città campana", "Picco del drago", "I cieli"],
   names: LATIN,
   stage: "Livello {n}",
@@ -10,10 +10,12 @@ export const words: Words = {
   play: "Gioca il livello {n}",
   more: "La strada continua",
   goal: "Obiettivo",
-  only: "Lascia solo il {x}",
+  only: "Lascia solo: {x}",
   none: "Elimina tutto",
   noneSub: "Non lasciare nulla sul tavolo",
   reset: "Ricomincia",
+  giveUp: "Arrenditi",
+  toMap: "Torna alla mappa",
   skip: "Tocca per saltare",
   rules: "Regole di fusione",
   r1: "Stessa forma: si sommano",
@@ -35,8 +37,8 @@ export const words: Words = {
   offer: "Ti serve aiuto?",
   helper: "Chiedi un indizio (rimasti: {n})",
   h1: "L'ultima fusione sarà {a} + {b}.",
-  h2: "Ora muovi il {x}.",
-  h3: "Prova a spostare il {x} {d}.",
+  h2: "Ora muovi: {x}.",
+  h3: "Prova così: {x} {d}.",
   left: "a sinistra",
   right: "a destra",
   up: "in alto",

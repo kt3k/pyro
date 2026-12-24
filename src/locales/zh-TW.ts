@@ -1,7 +1,7 @@
 import type { Words } from '../i18n.ts';
 
 export const words: Words = {
-  shapes: ["圓", "三角", "方塊"],
+  shapes: ["圓", "六角", "八角"],
   worlds: ["海獸之海", "狩獵之森", "麥田村", "鐘之都", "龍之峰", "天球"],
   names: "光素 燼素 曦素 曜素 陽素 熾素 星素 焰素 凰素 棘素 哀素 緋素 角素 榴素 蜂素 赤素 龍素 巨素 苔素 夜素 海素 翠素 淵素 歌素 冰素 鯤素 洋素".split(' '),
   stage: "第{n}關",
@@ -13,6 +13,8 @@ export const words: Words = {
   none: "全部消除",
   noneSub: "盤面上什麼也不留",
   reset: "重新開始",
+  giveUp: "放棄",
+  toMap: "返回地圖",
   skip: "點一下跳過",
   rules: "合成規則",
   r1: "形狀相同：數字相加",

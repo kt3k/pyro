@@ -62,6 +62,9 @@ export function load(keep = false) {
   show(stage, board);
 }
 
+// 諦める。次に来たときは最初から始まる
+export const forfeit = () => { S.moves = []; save(); };
+
 // i を j に合成する。できることは呼ぶ側が L.merge などで確かめておく
 export function merge(i: number, j: number) {
   const { stage, board } = game.get()!;

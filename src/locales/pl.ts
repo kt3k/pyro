@@ -2,7 +2,7 @@ import type { Words } from '../i18n.ts';
 import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["koło", "trójkąt", "kwadrat"],
+  shapes: ["koło", "sześciokąt", "ośmiokąt"],
   worlds: ["Morze potworów", "Las łowów", "Wioska zbóż", "Miasto dzwonów", "Smoczy szczyt", "Niebiosa"],
   names: LATIN,
   stage: "Zagadka {n}",
@@ -14,6 +14,8 @@ export const words: Words = {
   none: "Usuń wszystko",
   noneSub: "Nie zostawiaj nic na planszy",
   reset: "Od nowa",
+  giveUp: "Poddaj się",
+  toMap: "Wróć na mapę",
   skip: "Dotknij, aby pominąć",
   rules: "Zasady łączenia",
   r1: "Ten sam kształt: dodawanie",

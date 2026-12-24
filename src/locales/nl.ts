@@ -2,7 +2,7 @@ import type { Words } from '../i18n.ts';
 import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["cirkel", "driehoek", "vierkant"],
+  shapes: ["cirkel", "zeshoek", "achthoek"],
   worlds: ["Zee der monsters", "Jachtwoud", "Tarwedorp", "Klokkenstad", "Drakenpiek", "De hemelsfeer"],
   names: LATIN,
   stage: "Puzzel {n}",
@@ -14,6 +14,8 @@ export const words: Words = {
   none: "Laat alles verdwijnen",
   noneSub: "Laat niets op het bord liggen",
   reset: "Opnieuw",
+  giveUp: "Opgeven",
+  toMap: "Terug naar de kaart",
   skip: "Tik om over te slaan",
   rules: "Regels voor versmelten",
   r1: "Zelfde vorm: optellen",

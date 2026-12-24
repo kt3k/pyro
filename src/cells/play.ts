@@ -32,7 +32,6 @@ export function Tools({ el, on, query, subscribe }: Context) {
   subscribe(game, g => {
     if (!g) return;
     reset.disabled = !g.count;
-    reset.classList.toggle('stuck', g.stuck);
     el.classList.toggle('off', g.won);
   });
 }

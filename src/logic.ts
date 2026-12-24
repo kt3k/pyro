@@ -1,5 +1,5 @@
 // 合成ルール・ステージ生成・ヒント探索。画面には依存しない。
-// マスの値: 0 = 空き、1〜27 = 族(0:● 1:▲ 2:■) * 9 + 数字(1〜9)
+// マスの値: 0 = 空き、1〜27 = 族(0:丸 1:六角 2:八角) * 9 + 数字(1〜9)
 export type Course = 'basic' | 'easy' | 'normal' | 'hard';
 export type Move = [from: number, to: number];
 export interface Stage {

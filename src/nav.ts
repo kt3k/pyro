@@ -44,8 +44,10 @@ function enter(n: number) {
 }
 export const pick = (n: number) => { if (performance.now() > quietUntil && !showing.get() && isOpen(n)) depart(n, enter); };   // 演出をとばす連打で、地図の問題に入らないように
 
+export const leave = () => history.back();                  // 地図へ戻る
+
 // クリアしたら演出を見せて、次の問題へ進む。解き直しのときは地図で止まる
 export const advance = (c: Parameters<typeof celebrate>[0]) => celebrate(c, {
   enter,
-  rest() { quietUntil = performance.now() + 700; history.back(); },
+  rest() { quietUntil = performance.now() + 700; leave(); },
 });

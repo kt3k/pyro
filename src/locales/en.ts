@@ -2,7 +2,7 @@ import type { Words } from '../i18n.ts';
 import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["circle", "triangle", "square"],
+  shapes: ["circle", "hexagon", "octagon"],
   worlds: ["Sea of Beasts", "Hunting Wood", "Wheat Village", "City of Bells", "Dragon Peak", "The Heavens"],
   names: LATIN,
   stage: "Stage {n}",
@@ -14,6 +14,8 @@ export const words: Words = {
   none: "Clear everything",
   noneSub: "Leave nothing on the board",
   reset: "Start over",
+  giveUp: "Give up",
+  toMap: "Back to the map",
   skip: "Tap to skip",
   rules: "Rules of fusion",
   r1: "Same shape: add the numbers",

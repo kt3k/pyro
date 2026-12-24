@@ -18,6 +18,12 @@ export function act(e: Element, frames: Keyframe[] | PropertyIndexedKeyframes, d
   if (skipping || calm) a.finish();
   return a.finished.catch(() => {});
 }
+// 拡大して見せる絵を、はじめから k 倍の大きさで描いておく。小さく描いた絵を引き伸ばすと滲むため。
+// 場所は変わらない。動かす側は、倍率を k で割って使う
+export const large = (e: Element, side: number, k: number, duration: number, opt: KeyframeAnimationOptions = {}, more: Keyframe = {}) => {
+  const box = { width: side * k + 'px', height: side * k + 'px', margin: side * (1 - k) / 2 + 'px', ...more };
+  return act(e, [box, box], duration, opt);
+};
 export function skip() {
   if (performance.now() - veilAt < 350) return;            // 最後の一手の勢いで押したぶんは無視
   skipping = true;

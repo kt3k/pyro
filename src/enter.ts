@@ -1,5 +1,5 @@
 // 問題に入るまでの演出。地図で円が光に包まれ、錬成陣の画面が部品ごとに組み上がる
-import { act, begin, hurried, stopShow, wait } from './act.ts';
+import { act, begin, hurried, large, stopShow, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { COLOR, label } from './elements.ts';
 import { game } from './game.ts';
@@ -96,7 +96,8 @@ export async function assemble() {
   title.innerHTML = EMBLEM;
   const mark = title.querySelector('svg')!, m = mark.getBoundingClientRect();
   act(title, { opacity: [1, 1, 0] }, 750);
-  act(mark, { transform: ['none', `translate(${cx - m.x - m.width / 2}px,${cy - m.y - m.height / 2}px) scale(${side / m.width})`] }, 600);
+  large(mark, side, 1, 600, {}, { margin: `${-side / 2}px auto 0` });
+  act(mark, { transform: [`scale(${m.width / side})`, `translate(${cx - m.x - m.width / 2}px,${cy - m.y - m.height / 2}px)`] }, 600);
   const [stars, inner, outer, ...rest] = [...$('ring').children].slice(1);
   act($('ring'), { transform: ['rotate(-120deg)', 'none'] }, 1500, { delay: 250, easing: OUT });
   [inner, outer].forEach((e, k) => act(e, { strokeDasharray: ['0 620', '620 620'] }, 1000, { delay: 350 + k * 150 }));
@@ -112,8 +113,9 @@ export async function assemble() {
   // お題の印が中央に大きく現れてから、上の札へ収まる
   const G = 1700, sign = $('goal').querySelector('svg');
   if (sign) {
-    const r = sign.getBoundingClientRect(), to = `translate(${cx - r.x - r.width / 2}px,${cy - r.y - r.height / 2}px)`;
-    act(sign, [{ transform: `${to} rotate(-200deg) scale(0)`, easing: POP }, { transform: `${to} scale(3)`, offset: .32 }, { transform: `${to} scale(3.2)`, offset: .72, easing: 'ease-in-out' }, { transform: 'none' }], 1500, { delay: G, easing: 'linear' });
+    const r = sign.getBoundingClientRect(), to = `translate(${cx - r.x - r.width / 2}px,${cy - r.y - r.height / 2}px)`, K = 3.2, opt = { delay: G, easing: 'linear', fill: 'backwards' } as const;
+    large(sign, r.width, K, 1500, opt);
+    act(sign, [{ transform: `${to} rotate(-200deg) scale(0)`, easing: POP }, { transform: `${to} scale(${3 / K})`, offset: .32 }, { transform: to, offset: .72, easing: 'ease-in-out' }, { transform: `scale(${1 / K})` }], 1500, opt);
   }
   fx.querySelectorAll('.wave').forEach((e, k) => act(e, [{ transform: 'scale(.15)', opacity: 0 }, { opacity: .9, offset: .2 }, { transform: 'scale(1.2)', opacity: 0 }], 850, { delay: k < 2 ? G + 120 + k * 180 : 4250, easing: 'ease-out' }));
   act($('banner'), [{ opacity: 0, transform: 'scale(1.5)' }, { opacity: 1, transform: 'scale(1)', offset: .22 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(.9)' }], 1250, { delay: G + 180 });

@@ -1,5 +1,5 @@
 // クリアから次の問題へ進むまでの演出
-import { act, begin, hurried, scene, screen, wait } from './act.ts';
+import { act, begin, hurried, large, scene, screen, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
 import { ignite } from './enter.ts';
@@ -39,7 +39,9 @@ async function sceneClear(goal: number) {
   const t = $('board').querySelector<HTMLElement>('.tile:not(.gone)');
   if (t) {
     t.style.zIndex = '5';
-    act(t, { transform: [t.style.transform, `translate(${(w - 1) / 2 * size}px,${(h - 1) / 2 * size}px) scale(1.9)`] }, 700, { easing: 'cubic-bezier(.3,1.4,.5,1)' });
+    const K = 1.9;
+    large(t, size, K, 700, {}, { padding: size * K * .1 + 'px' });
+    act(t, { transform: [`${t.style.transform} scale(${1 / K})`, `translate(${(w - 1) / 2 * size}px,${(h - 1) / 2 * size}px)`] }, 700, { easing: 'cubic-bezier(.3,1.4,.5,1)' });
   }
   act($('ring'), { transform: ['rotate(0)', 'rotate(360deg)'] }, 2100);
   fx.querySelectorAll('.wave').forEach((e, k) => act(e, [{ transform: 'scale(.15)', opacity: 0 }, { opacity: .9, offset: .2 }, { transform: 'scale(1.25)', opacity: 0 }], 1000, { delay: 450 + k * 260, easing: 'ease-out' }));
@@ -75,11 +77,11 @@ async function sceneRoad(n: number, goal: number, live: () => boolean) {
   const at = (x: number, y: number, k = 1) => `translate(${x}px,${y}px) scale(${k})`, x0 = x(n), y0 = y(n);
   walker.style.transform = at(x0, y0);
   $('road').append(walker);
-  act(walker, { transform: [at(x0, y0, .2), at(x0, y0 - 104, 1.7)] }, 500, { easing: 'cubic-bezier(.3,1.3,.5,1)' });   // 円から頭の上へ
+  act(walker, { transform: [at(x0, y0, .12), at(x0, y0 - 104)] }, 500, { easing: 'cubic-bezier(.3,1.3,.5,1)' });   // 円から頭の上へ
   await wait(430);
   if (!live()) return;
   from.classList.replace('now', 'clear'); flash(n);
-  act(walker, [{ transform: at(x0, y0 - 104, 1.7), opacity: 1 }, { transform: at(x0, y0 - 112, 1.5), offset: .4 }, { transform: at(x0, y0 - 24, .2), opacity: 1, offset: .98 }, { transform: at(x0, y0 - 24, 0), opacity: 0 }], 560);
+  act(walker, [{ transform: at(x0, y0 - 104), opacity: 1 }, { transform: at(x0, y0 - 112, .88), offset: .4 }, { transform: at(x0, y0 - 24, .12), opacity: 1, offset: .98 }, { transform: at(x0, y0 - 24, 0), opacity: 0 }], 560);
   cheer(430);
   await wait(1050);
   if (!live()) return;

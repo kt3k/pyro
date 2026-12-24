@@ -4,6 +4,7 @@ import { Circle } from './cells/circle.ts';
 import { Helper } from './cells/helper.ts';
 import { Count, Language, Resume, Road } from './cells/map.ts';
 import { Diorama } from './cells/diorama.ts';
+import { Front } from './cells/front.ts';
 import { Goal, Message, Nav, Rules, Tools } from './cells/play.ts';
 import { Stuck } from './cells/stuck.ts';
 import { Screens, Veil } from './cells/screens.ts';
@@ -21,6 +22,7 @@ history.replaceState(null, '', location.pathname + location.search);   // 開い
 document.body.insertAdjacentHTML('afterbegin', `<div class="inks" aria-hidden="true">${DEFS}</div>`);   // どの画面の絵からも使う柄
 dress();
 register(Screens, 'js-screens');
+register(Front, 'js-front');
 register(Veil, 'js-veil');
 register(Count, 'js-count');
 register(Road, 'js-road');

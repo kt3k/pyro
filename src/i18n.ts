@@ -1,7 +1,7 @@
 // 表示する言語。端末の設定に合わせ、地図の右上で選び直せる。使う言語の文だけを読み込む
 import type { words as ja } from './locales/ja.ts';
 
-type Text = 'stage' | 'count' | 'play' | 'more' | 'goal' | 'only' | 'none' | 'noneSub' | 'reset' | 'giveUp' | 'toMap' | 'skip'
+type Text = 'stage' | 'count' | 'play' | 'more' | 'goal' | 'only' | 'none' | 'noneSub' | 'reset' | 'giveUp' | 'toMap' | 'start' | 'skip'
   | 'rules' | 'r1' | 'r2' | 'r3' | 'nothing' | 'how' | 'tip1' | 'tip2' | 'tip3' | 'tip4'
   | 'noPair' | 'over' | 'made' | 'gone' | 'cleared' | 'stuck' | 'dead'
   | 'offer' | 'helper' | 'h1' | 'h2' | 'h3' | 'left' | 'right' | 'up' | 'down'      // 錬金術師の言葉
@@ -46,6 +46,7 @@ export const say = (key: Text, vars: Record<string, string | number> = {}) => wo
 
 export function setLang(to: string) {
   try { localStorage.setItem(KEY, to); } catch {}
+  try { sessionStorage.setItem('pyro-in', '1'); } catch {}   // 読み直した後は、タイトルを出さずに地図へ
   location.reload();
 }
 // ページ全体を言語に合わせる。HTML の data-t の所に文を入れる

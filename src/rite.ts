@@ -4,6 +4,7 @@ import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
 import { figure } from './hero.ts';
 import * as L from './logic.ts';
+import { flyer } from './lore.ts';
 
 const OUT = 'cubic-bezier(.2,.8,.3,1)';
 const T = (x: number, y: number) => (dx: number, dy: number, k = '') => `translate(${x + dx}px,${y + dy}px)${k}`;
@@ -17,7 +18,7 @@ function finish(omen: HTMLElement, x: number, y: number, t: number, hit: number,
 }
 const FLASK = '<svg viewBox="-24 -40 48 60"><path d="M-6-34H6V-14Q20-8 18 6 14 18 0 18-14 18-18 6-20-8-6-14Z" fill="#e6f2dc" stroke="#2a1c22" stroke-width="3"/><path d="M-16-1Q-8-5 0-1T16-1Q19 14 0 15-19 14-16-1Z" fill="#3fd6a4"/><path d="M-9-35H9" stroke="#2a1c22" stroke-width="5"/><circle cx="-6" cy="5" r="2.500" fill="#fff"/><circle cx="5" cy="8" r="1.800" fill="#fff"/></svg>';
 type Pick = (s: string) => HTMLElement[];
-type Play = (all: Pick, at: ReturnType<typeof T>, hit: number, room: { side: number; top: number; hand: number }) => void;
+type Play = (all: Pick, at: ReturnType<typeof T>, hit: number, room: { side: number; top: number; hand: number; open: number }) => void;
 interface Scene { hit: number; art: () => string; play: Play }
 const many = (tag: string, cls: string, n: number) => `<${tag} class="${cls}"></${tag}>`.repeat(n);
 const actor = (cls = '') => `<span class="hero actor ${cls}${$('me').classList.contains('left') ? ' left' : ''}">${figure}</span>`;
@@ -83,16 +84,40 @@ const spin: Scene = {
   },
 };
 
-// 三つの元素を呼び出し、頭上で一つに合成して、足もとに落とす
+// 火の鳥が広い側から飛んできて、頭上をぐるりと一周し、反対側へ飛び去る。奥を飛ぶ間は小さく、自分や元素の後ろに回る
+type Air = [x: number, y: number, z: number];
+function visit(all: Pick, at: ReturnType<typeof T>, from: number, to: number, side: number, top: number, s: number) {
+  const N = 90, EMBERS = 34, R = Math.max(48, Math.min(92, side - 34)), high = -Math.max(72, Math.min(132, top - 52)), loop = Array.from({ length: 10 }, (_, k): Air => { const a = (.72 - k * .25) * Math.PI; return [Math.cos(a) * R, high + Math.sin(a) * R * .3, Math.sin(a)]; });
+  const ps: Air[] = [[-3.6 * R, high - 34, .5], [-2.1 * R, high + 6, .8], ...loop, [1.7 * R, high - 22, .6], [4.2 * R, high - 120, .4]], m = ps.length - 1;
+  const pace = (u: number) => (u < .2 ? u / .2 * 2 : u < .74 ? 2 + (u - .2) / .54 * 9 : 11 + (u - .74) / .26 * 2) / m;   // 来る、回る、去るを、同じくらいの速さにする
+  const way = (v: number): Air => {                        // 点を通るなめらかな曲線
+    const u = pace(v);
+    const i = Math.min(m - 1, Math.floor(u * m)), t = u * m - i, g = (k: number) => ps[Math.max(0, Math.min(m, k))], [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)];
+    const f = (q: 0 | 1 | 2) => .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3);
+    return [f(0) * s, f(1), f(2)];
+  };
+  const bird = all('.bird')[0], path = Array.from({ length: N + 1 }, (_, k) => {
+    const u = k / N, p = way(u), a = way(Math.max(0, u - .01)), b = way(Math.min(1, u + .01)), vx = b[0] - a[0], vz = (b[2] - a[2]) * R, face = vx / Math.hypot(vx, vz), dir = face < 0 ? -1 : 1;
+    return { p, turn: Math.atan2(b[1] - a[1], Math.hypot(vx, vz)) * 50 * dir, wide: dir * Math.max(.3, Math.abs(face)), size: .74 + p[2] * .2 };
+  });
+  act(bird, path.map(({ p, turn, wide, size }, k) => ({ transform: at(p[0], p[1], ` rotate(${turn}deg) scale(${size * wide},${size})`), opacity: k && k < N ? 1 : 0 })), to - from, { delay: from, easing: 'linear' });
+  act(bird, path.map(({ p }) => ({ zIndex: p[2] > 0 ? 7 : 2, easing: 'steps(1)' })), to - from, { delay: from, easing: 'linear' });
+  all('.em').forEach((e, k) => {                           // 通ったあとに火の粉がこぼれる
+    const u = (k + 1) / (EMBERS + 1), [x, y] = way(u), dx = k * 7 % 17 - 8;
+    act(e, [{ transform: at(x + dx, y + k * 5 % 13 - 6, ' scale(1.1)'), opacity: 1 }, { transform: at(x + dx * 2.2, y + 52, ' scale(.1)'), opacity: 0 }], 760, { delay: from + (to - from) * u + 40, easing: 'ease-out', fill: 'forwards' });
+  });
+}
+
+// 三つの元素を呼び出すと、火の鳥が祝福しに来る。飛び去ったら、頭上で一つに合成して足もとに落とす
 const GHOSTS = 5;
 const fuse: Scene = {
-  hit: 3000,
-  art: () => many('div', 'shock', 3) + actor() + [0, 1, 2].map(k => Array.from({ length: GHOSTS }, (_, g) => `<div class="gem" data-k="${k}" data-g="${g}">${g ? '' : sprite(L.el(k, k + 1))}</div>`).join('')).join('') + '<div class="orb"></div><div class="star"></div>' + many('i', 'shard', 26),
-  play(all, at, hit, { side, top, hand }) {
-    const UP = 560, JOIN = 1740, FALL = 2080, M = 64, t = (ms: number) => ms / hit, wide = Math.min(1, (side - 22) / 94), peak = -Math.min(110, top - 34);
-    act(all('.actor')[0], poses(at, [{ y: 5, at: 0 }, { y: 5, at: t(140), k: ' scale(1.14,.82)', ease: 'ease-out' }, { y: -14, at: t(320), k: ' scale(.94,1.1)', ease: 'ease-in' }, { y: 5, at: t(470), k: ' scale(1.08,.9)' }, { y: 5, at: t(620) }, { y: 5, at: t(1050), k: ' rotate(-4deg)' }, { y: 5, at: t(1450), k: ' rotate(4deg)' }, { y: 5, at: t(1640), k: ' scale(1.1,.88)', ease: 'ease-out' }, { y: -8, at: t(1800), k: ' scale(.94,1.1)' }, { y: 5, at: t(1950) }, { y: 6, at: t(FALL), k: ' scale(1.2,.76)', ease: 'ease-out' }, { y: 5, at: t(FALL + 140) }, ...SINK(t(2260))]), hit);
+  hit: 3900,
+  art: () => many('div', 'shock', 3) + actor() + [0, 1, 2].map(k => Array.from({ length: GHOSTS }, (_, g) => `<div class="gem" data-k="${k}" data-g="${g}">${g ? '' : sprite(L.el(k, k + 1))}</div>`).join('')).join('') + '<div class="orb"></div><div class="star"></div>' + many('i', 'shard', 26) + many('i', 'em', 34) + `<svg class="bird" viewBox="-130 -130 260 260">${flyer()}</svg>`,
+  play(all, at, hit, { side, top, hand, open }) {
+    const UP = 560, JOIN = 2640, FALL = 2980, M = 80, t = (ms: number) => ms / hit, wide = Math.min(1, (side - 22) / 94), peak = -Math.min(110, top - 34);
+    act(all('.actor')[0], poses(at, [{ y: 5, at: 0 }, { y: 5, at: t(140), k: ' scale(1.14,.82)', ease: 'ease-out' }, { y: -14, at: t(320), k: ' scale(.94,1.1)', ease: 'ease-in' }, { y: 5, at: t(470), k: ' scale(1.08,.9)' }, { y: 5, at: t(620) }, { y: 5, at: t(980), k: ' rotate(-6deg)' }, { y: 5, at: t(1180), k: ' scale(1.08,.9)', ease: 'ease-out' }, { y: -12, at: t(1330), k: ' scale(.96,1.06)', ease: 'ease-in' }, { y: 5, at: t(1480) }, { y: 5, at: t(1800), k: ' rotate(7deg)' }, { y: 5, at: t(2150), k: ' rotate(-4deg)' }, { y: 5, at: t(2540), k: ' scale(1.1,.88)', ease: 'ease-out' }, { y: -8, at: t(2700), k: ' scale(.94,1.1)' }, { y: 5, at: t(2850) }, { y: 6, at: t(FALL), k: ' scale(1.2,.76)', ease: 'ease-out' }, { y: 5, at: t(FALL + 140) }, ...SINK(t(3160))]), hit);
     // 自分のまわりを回りながら昇り、速くなって一点に集まる
-    const place = (k: number, u: number) => { const a = k * 2 * Math.PI / 3 + 5.4 * Math.PI * u ** 1.7, q = u < .72 ? 1 : 1 - ((u - .72) / .28) ** 1.6, w = (72 + 22 * Math.sin(u * Math.PI)) * q; return [Math.cos(a) * w * wide, -34 + (peak + 34) * u ** 1.25 + Math.sin(a) * w * .4, Math.sin(a), 1.08 + Math.sin(a) * .26 * q] as const; };
+    const place = (k: number, u: number) => { const a = k * 2 * Math.PI / 3 + 7.6 * Math.PI * u ** 1.5, q = u < .8 ? 1 : 1 - ((u - .8) / .2) ** 1.6, w = (72 + 22 * Math.sin(u * Math.PI)) * q; return [Math.cos(a) * w * wide, -30 + (peak + 30) * u ** 3 + Math.sin(a) * w * .4, Math.sin(a), 1.08 + Math.sin(a) * .26 * q] as const; };
     all('.gem').forEach(e => {
       const k = +e.dataset.k!, g = +e.dataset.g!, len = JOIN - 200, a = (UP - 200) / len, dim = g ? .55 - g * .09 : 1, path = Array.from({ length: M + 1 }, (_, m) => ({ p: place(k, m / M), offset: (a + (1 - a) * m / M) * .999 })), delay = 200 + g * 32, [x0, y0] = place(k, 0);
       e.style.setProperty('--c', COLOR[k]);
@@ -102,17 +127,18 @@ const fuse: Scene = {
     act(all('.orb')[0], [{ transform: at(0, peak, ' scale(.1)'), opacity: 0 }, { transform: at(0, peak, ' scale(1.9)'), opacity: 1, offset: .3 }, { transform: at(0, peak, ' scale(1.1)'), opacity: 1, offset: .55, easing: 'ease-in' }, { transform: at(0, 0, ' scale(1.3)'), opacity: 1, offset: .82 }, { transform: at(0, 4, ' scale(3)'), opacity: 0 }], 600, { delay: JOIN - 130, easing: 'linear' });
     act(all('.star')[0], [{ transform: at(0, peak, ' scale(0)'), opacity: 1 }, { transform: at(0, peak, ' scale(2) rotate(50deg)'), opacity: 1, offset: .38 }, { transform: at(0, peak, ' scale(1) rotate(80deg)'), opacity: 1, offset: .64, easing: 'ease-in' }, { transform: at(0, 0, ' scale(1.1) rotate(130deg)'), opacity: 1, offset: .97 }, { transform: at(0, 0, ' scale(0)'), opacity: 0 }], FALL - JOIN + 140, { delay: JOIN - 130, easing: 'linear' });
     all('.shard').forEach((e, k) => { const a = k * 2.4, d = 60 + k * 31 % 90; e.style.setProperty('--c', COLOR[k % 3]); act(e, [{ transform: at(0, peak), opacity: 1 }, { transform: at(Math.cos(a) * d, peak + Math.sin(a) * d, ' scale(.2)'), opacity: 0 }], 640, { delay: JOIN - 20, easing: OUT, fill: 'forwards' }); });
+    visit(all, at, 700, 2620, side, top, open);
     shock(all, at, FALL);
   },
 };
 
 // n 問目の場面を始める。返り値は、円に入りきるまでの時間
-const SCENES: [Scene, land: number][] = [[fuse, 2110], [gather, 1720], [spin, 1940]];
+const SCENES: [Scene, land: number][] = [[fuse, 3010], [gather, 1720], [spin, 1940]];
 export function rite(omen: HTMLElement, n: number, x: number, y: number) {
   const [{ hit, art, play }, land] = SCENES[n % 3], side = Math.min(x, innerWidth - x);
   omen.querySelector('#rite')!.insertAdjacentHTML('beforeend', art());
   act($('me').firstElementChild!, [{ opacity: 0 }, { opacity: 0 }], hit + 400);   // 地図の自分は隠し、場面の中の自分を動かす
-  play(s => [...omen.querySelectorAll<HTMLElement>('#rite ' + s)], T(x, y), hit, { side, top: y, hand: $('me').classList.contains('left') ? -17 : 17 });
+  play(s => [...omen.querySelectorAll<HTMLElement>('#rite ' + s)], T(x, y), hit, { side, top: y, hand: $('me').classList.contains('left') ? -17 : 17, open: x < innerWidth / 2 ? -1 : 1 });
   finish(omen, x, y, land, hit, Math.max(.75, Math.min(1.3, side / 92)));
   return hit;
 }

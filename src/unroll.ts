@@ -37,7 +37,8 @@ function leaves(): { e: SVGSVGElement; bottom: number; ground: boolean }[] {
   return out;
 }
 
-export async function unroll(live: () => boolean) {
+// bare なら巻物を出さない。タイトルから来たときは、煙が巻物の代わりになる
+export async function unroll(live: () => boolean, bare = false) {
   if (hurried()) return;
   const road = $('road'), H = innerHeight, omen = $('omen');
   const seen = (s: string) => [...road.querySelectorAll<HTMLElement>(s)].map(e => ({ e, b: e.getBoundingClientRect() })).filter(({ b }) => b.bottom > -20 && b.top < H + 20);
@@ -47,8 +48,8 @@ export async function unroll(live: () => boolean) {
   const late = (y: number, from: number, span: number) => from + (1 - Math.max(0, Math.min(1, y / H))) * span;
 
   // 1. 巻物が中央から上下に開く
-  omen.innerHTML = '<div class="roll up"></div><div class="roll down"></div>';
-  [...omen.children].forEach((e, k) => act(e, { transform: ['none', `translateY(${k ? '' : '-'}${H / 2 + 60}px)`] }, 1000, { delay: 120, easing: 'cubic-bezier(.6,0,.2,1)' }));
+  if (!bare) omen.innerHTML = '<div class="roll up"></div><div class="roll down"></div>';
+  omen.querySelectorAll('.roll').forEach((e, k) => act(e, { transform: ['none', `translateY(${k ? '' : '-'}${H / 2 + 60}px)`] }, 1000, { delay: 120, easing: 'cubic-bezier(.6,0,.2,1)' }));
 
   // 2. 地面ははじめから描いてあり、景色が根元を軸に起き上がる
   for (const { e, bottom, ground } of sheets) {

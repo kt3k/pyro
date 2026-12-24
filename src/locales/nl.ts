@@ -16,6 +16,7 @@ export const words: Words = {
   reset: "Opnieuw",
   giveUp: "Opgeven",
   toMap: "Terug naar de kaart",
+  start: "Starten",
   skip: "Tik om over te slaan",
   rules: "Regels voor versmelten",
   r1: "Zelfde vorm: optellen",

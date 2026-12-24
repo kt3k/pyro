@@ -16,6 +16,7 @@ export const words: Words = {
   reset: "Ricomincia",
   giveUp: "Arrenditi",
   toMap: "Torna alla mappa",
+  start: "Inizia",
   skip: "Tocca per saltare",
   rules: "Regole di fusione",
   r1: "Stessa forma: si sommano",

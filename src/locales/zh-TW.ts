@@ -15,6 +15,7 @@ export const words: Words = {
   reset: "重新開始",
   giveUp: "放棄",
   toMap: "返回地圖",
+  start: "開始",
   skip: "點一下跳過",
   rules: "合成規則",
   r1: "形狀相同：數字相加",

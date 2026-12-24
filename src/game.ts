@@ -16,7 +16,8 @@ export interface Game {
   count: number;        // 手数
   won: boolean;
   stuck: boolean;
-  retry: number;        // 「最初から」で続けてやり直した回数
+  retry: boolean;       // 「最初から」でやり直したか
+  tries: number;        // これまでに、やり直したり諦めたりした回数
   done: boolean;        // この問題を一度でも解いたか
 }
 export const game = new Signal<Game | null>(null);
@@ -28,7 +29,9 @@ export const asking = new Signal(false);                         // 「諦める
 // クリアの知らせ。opens は次の問題が新しく開くか
 export const cleared = new Signal<{ no: number; goal: number; opens: boolean } | null>(null);
 
-let uid = 0, run = 0, retry = 0;
+let uid = 0, run = 0, retry = false;
+const tries = new Map<number, number>();                   // 問題ごとの、やり直しと諦めの回数。解いたら忘れる
+const again = () => tries.set(S.n, (tries.get(S.n) ?? 0) + 1);
 export const values = (b: Board) => b.map(p => p ? p.v : 0);
 
 // 1手進めた盤面を作る
@@ -40,11 +43,11 @@ function step(ps: Board, i: number, j: number, w: number): Board {
 
 function show(stage: L.Stage, board: Board) {
   const cells = values(board), won = L.isClear(cells, stage.goal);
-  if (won) { markDone(S.n); prepare(S.n + 1); }
+  if (won) { tries.delete(S.n); markDone(S.n); prepare(S.n + 1); }
   save();
   asking.update(false);
   const stuck = !won && !L.moves(cells, stage.w).length;
-  game.update({ run, no: S.n, stage, board, count: S.moves.length, won, stuck, retry, done: isDone(S.n) });
+  game.update({ run, no: S.n, stage, board, count: S.moves.length, won, stuck, retry, tries: tries.get(S.n) ?? (used(S.n) ? 1 : 0), done: isDone(S.n) });
   if (won) tell(say('cleared', { n: S.moves.length }));
   else if (stuck) tell(say('stuck'));
 }
@@ -59,13 +62,14 @@ export function load(keep = false) {
     if (!L.play(values(board), i, j, w)) { S.moves = []; board = start(); break; }
     board = step(board, i, j, w);
   }
-  run++; retry = keep ? 0 : retry + 1;
+  run++; retry = !keep;
+  if (!keep) again();
   tell(stage.tip ? say(stage.tip) : '');
   show(stage, board);
 }
 
 // 諦める。次に来たときは最初から始まる
-export const forfeit = () => { S.moves = []; save(); };
+export const forfeit = () => { again(); S.moves = []; save(); };
 
 // i を j に合成する。できることは呼ぶ側が L.merge などで確かめておく
 export function merge(i: number, j: number) {

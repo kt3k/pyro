@@ -6,6 +6,7 @@ import { look, node, road } from './road.ts';
 import { begin, screen, showing, stopShow } from './act.ts';
 import { assemble, depart } from './enter.ts';
 import { celebrate } from './show.ts';
+import { blast, clear, front } from './title.ts';
 import { unroll } from './unroll.ts';
 
 let quietUntil = 0;                                        // 地図のタップを無視する期限
@@ -17,6 +18,7 @@ export function show() {
   const back = screen.get() === 'play', play = location.hash === '#play';
   screen.update(play ? 'play' : 'map');
   if (play) {
+    front.update(false);
     if (isDone(S.n)) S.moves = [];                         // 解き終えた盤面には戻らない
     load(true);
     if (grand) assemble();
@@ -32,6 +34,18 @@ export function show() {
 async function build() {
   const live = begin();
   await unroll(live);
+  if (!live()) return;
+  stopShow();
+  quietUntil = Math.max(quietUntil, performance.now() + 400);
+}
+// タイトルから地図へ。大釜が爆発し、煙が晴れると地図が組み上がる
+export async function launch() {
+  const live = begin();
+  await blast();
+  if (!live()) return;
+  front.update(false);
+  clear();
+  await unroll(live, true);
   if (!live()) return;
   stopShow();
   quietUntil = Math.max(quietUntil, performance.now() + 400);

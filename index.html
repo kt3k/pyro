@@ -261,6 +261,37 @@ button:disabled{color:#85808a;cursor:default}
 #title .mote{left:50%;width:9px;height:9px;margin:-5px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 10px 4px #ff8a3c}
 #title b{text-shadow:0 0 14px #16151b,0 0 14px #16151b,0 0 6px #16151b}
 #title span{margin-top:142px;font-size:18px;color:var(--ink)}
+#front{position:fixed;inset:0;z-index:12;overflow:hidden;background:#1f1a26;touch-action:none;direction:ltr}
+#front .stage{--u:min(100vw / 390,100dvh / 700);position:absolute;left:50%;top:50%;width:calc(390*var(--u));height:calc(700*var(--u));translate:-50% -50%}
+#front .stage>*{position:absolute}
+#front svg{display:block;overflow:visible;stroke-linecap:round;stroke-linejoin:round}
+#front .full{left:0;top:0;width:100%;height:100%}
+#front h1{margin:0;flex:none;filter:drop-shadow(0 0 16px #ffb84a55)}
+#front h1 text{font:400 132px "Pirata One","Grenze Gotisch",serif;fill:url(#gilt);stroke:#120c14;stroke-width:9px;paint-order:stroke}
+#front .glow{border-radius:50%;background:radial-gradient(var(--c,#5fe0bd),#0000 68%);opacity:.5;animation:brew 2.6s ease-in-out infinite alternate}
+@keyframes brew{to{opacity:.72;scale:1.06}}
+#front .steam{border-radius:50%;background:radial-gradient(#8ff0d066,#8ff0d000 70%);animation:steam 5s linear infinite;opacity:0}
+@keyframes steam{0%{transform:translate(0,0) scale(.3);opacity:0}20%{opacity:1}100%{transform:translate(20%,-260%) scale(1.5);opacity:0}}
+#front .lick{transform-origin:50% 100%;animation:burn .32s ease-in-out infinite alternate}
+@keyframes burn{from{transform:skewX(-6deg) scaleY(.86)}to{transform:skewX(6deg) scaleY(1.12)}}
+#front .boil{border-radius:50%;background:#c8ffe9cc;animation:boil 1.7s ease-out infinite;opacity:0}
+@keyframes boil{0%{transform:scale(.1);opacity:0}25%{opacity:.9}80%{transform:scale(1);opacity:.8}100%{transform:scale(1.35);opacity:0}}
+#front .gem{border-radius:50%;background:radial-gradient(#17151d 40%,color-mix(in srgb,var(--c) 45%,#17151d) 66%,#0000 70%);box-shadow:0 0 24px color-mix(in srgb,var(--c) 70%,#0000)}
+#front .gem svg{width:100%;height:100%}
+#front .bob{animation:bob 2.8s ease-in-out infinite alternate}
+@keyframes bob{from{translate:0 -9%;rotate:-5deg}to{translate:0 11%;rotate:6deg}}
+#front .hero{transform-origin:50% 96%}
+#front .ghost{opacity:0;pointer-events:none}
+#front .rays{border-radius:50%;background:repeating-conic-gradient(#ffdf8a00 0 6deg,#fff0b8cc 10deg,#ffdf8a00 14deg 19deg);-webkit-mask:radial-gradient(#000 20%,#0000 70%);mask:radial-gradient(#000 20%,#0000 70%)}
+#front .beam{clip-path:polygon(0 0,100% 0,72% 100%,28% 100%);transform-origin:50% 100%;background:linear-gradient(#ffd36b00,#ffe39acc 40%,#fffdf0)}
+#front .shock{border-radius:50%;border:9px solid var(--c);box-shadow:0 0 20px var(--c)}
+#front .bit{border-radius:3px;background:var(--c);clip-path:polygon(50% 0,100% 70%,30% 100%,0 40%)}
+#front .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 65%,#fff,#ffe9a8 45%,#ffb84a)}
+#start{left:25%;bottom:.8%;width:50%;min-height:42px;height:calc(54*var(--u));padding:0;font-size:calc(21*var(--u));letter-spacing:.08em;background:#e2bb62;color:#1b1408;border:2px solid #fff0b8;border-radius:12px;box-shadow:0 0 0 0 #ffe39a88,0 6px 16px #000a;animation:call 1.8s ease-out infinite}
+@keyframes call{70%,100%{box-shadow:0 0 0 14px #ffe39a00,0 6px 16px #000a}}
+#start:lang(ar),#start:lang(hi){letter-spacing:0}
+#omen .haze{inset:0;background:#e9dcc8}
+#omen .smoke{display:block;overflow:visible}
 #omen{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:14}
 #omen>*{position:absolute;left:0;top:0}
 #omen .dim{inset:0;background:radial-gradient(circle at var(--x) var(--y),#120f1800 60px,#120f18c0 260px)}
@@ -287,6 +318,10 @@ button:disabled{color:#85808a;cursor:default}
 #rite .star{width:90px;height:90px;margin:-45px;background:#fffdf0;clip-path:polygon(50% 0,56% 40%,85% 15%,62% 45%,100% 50%,62% 56%,85% 85%,56% 61%,50% 100%,44% 61%,15% 85%,38% 56%,0 50%,38% 45%,15% 15%,44% 40%)}
 #rite .flask,#rite .shard,#rite .star,#rite .beam{z-index:8}
 #rite .orb{z-index:4}
+#rite .bird{width:300px;height:300px;margin:-150px;overflow:visible;stroke-linecap:round;stroke-linejoin:round}
+.flap{animation:flap .2s ease-in-out infinite alternate;transform-origin:2px -3px}
+@keyframes flap{from{transform:rotate(-6deg) scaleY(1.08)}to{transform:rotate(14deg) scaleY(-.5)}}
+#rite .em{z-index:2;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 10px 4px #ff8a3c}
 #rite .puff{width:18px;height:18px;margin:-9px;border-radius:50%;background:#ead9b0}
 #rite .actor{z-index:5;width:58px;height:73px;margin:-70px 0 0 -29px;transform-origin:50% 96%}
 #rite .actor.left svg{scale:-1 1}
@@ -333,6 +368,7 @@ p{margin:0}
   </section>
   </section>
 </main>
+<section id="front" class="js-front"></section>
 <div id="omen" aria-hidden="true"></div>
 <div id="iris" hidden></div><div id="title" aria-hidden="true"></div>
 <div id="veil" class="js-veil" hidden><span data-t="skip"></span></div>

@@ -15,6 +15,7 @@ export const words: Words = {
   reset: "最初から",
   giveUp: "諦める",
   toMap: "地図に戻る",
+  start: "はじめる",
   skip: "タップでとばす",
   rules: "合成のルール",
   r1: "同じ形は足し算",

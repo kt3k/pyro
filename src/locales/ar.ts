@@ -15,6 +15,7 @@ export const words: Words = {
   reset: "من البداية",
   giveUp: "استسلام",
   toMap: "العودة إلى الخريطة",
+  start: "ابدأ",
   skip: "المس للتخطي",
   rules: "قواعد الدمج",
   r1: "الشكل نفسه: جمع",

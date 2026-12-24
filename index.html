@@ -150,6 +150,7 @@ button:disabled{color:#85808a;cursor:default}
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 @keyframes lamp{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
 #lang{font:inherit;font-size:14px;color:inherit;background:#120f18aa;border:1px solid var(--gold);border-radius:14px;padding:3px 10px;margin-inline-start:10px;max-width:112px;appearance:none;-webkit-appearance:none;text-align:center}
+@media(max-width:374px){#count{font-size:13px}#top #story{margin-inline-start:6px;width:32px}#top #lang{margin-inline-start:6px;max-width:80px;padding:3px 6px;font-size:13px}}
 #lang option{background:#16151b;color:#dcc894}
 #circle,#road,#atlas{direction:ltr}
 :lang(ko){word-break:keep-all}
@@ -250,6 +251,25 @@ button:disabled{color:#85808a;cursor:default}
 #banner{position:absolute;left:-16px;right:-16px;top:76%;padding:6px 0 8px;text-align:center;font-size:34px;line-height:1.2;font-weight:800;color:var(--lit);background:linear-gradient(90deg,#16151b00,#16151bf2 22% 78%,#16151b00);opacity:0}
 #banner{overflow-wrap:break-word;padding-inline:20px!important}
 #banner.small{font-size:24px}
+#story{min-height:0;width:36px;height:32px;padding:4px;margin-inline-start:10px;flex:none;background:#120f18aa;border:1px solid var(--gold);border-radius:14px}
+#story svg{display:block;width:100%;height:100%}
+#tale{position:fixed;inset:0;z-index:22;overflow:hidden;touch-action:none;background:radial-gradient(#3a2a22,#120d10 75%);display:grid;grid-template:minmax(0,1fr) auto/minmax(0,440px);justify-content:center;padding:max(12px,env(safe-area-inset-top)) 14px max(8px,env(safe-area-inset-bottom));cursor:pointer}
+#tale[hidden]{display:none}
+#tale:focus{outline:none}
+body:has(#tale:not([hidden])) #front{visibility:hidden;transition:visibility 0s .5s}
+#sheets{position:relative}
+.sheet{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px;background:radial-gradient(#f0e2bd 55%,#d3ba85);border-radius:4px 10px 10px 4px;box-shadow:0 0 0 2px #1a1420,0 10px 30px #000a;color:#2a1c14;transform-origin:0 50%;backface-visibility:hidden}
+.plate{flex:1;min-height:0;border:2px solid #1a1420;outline:1.5px solid #8a6a3a;outline-offset:3px;overflow:hidden;direction:ltr}
+.plate>svg{display:block;width:100%;height:100%;stroke-linecap:round;stroke-linejoin:round}
+.sheet p{margin:0;min-height:7.600em;padding:14px 6px 0;font-size:18px;line-height:1.600;display:grid;place-content:center;text-align:center;text-wrap:balance;word-break:auto-phrase}
+#shut{position:absolute;z-index:2;inset-inline-end:max(20px,calc(50% - 214px));top:max(18px,calc(env(safe-area-inset-top) + 6px));width:44px;font-size:18px;color:#f0e2bd;text-shadow:0 0 4px #000,0 0 8px #000}
+#turn{display:flex;align-items:center;justify-content:center;gap:18px;color:#d9c08a}
+#turn button{width:72px;font-size:30px;line-height:1}
+#turn #prev:disabled{opacity:.25}
+#leaf{min-width:64px;text-align:center;font-size:15px;direction:ltr}
+[dir=rtl] .sheet{transform-origin:100% 50%}
+[dir=rtl] #turn button{transform:scaleX(-1)}
+@media(orientation:landscape) and (max-height:560px){#tale{grid-template-columns:minmax(0,860px)}.sheet{flex-direction:row}.sheet p{flex:1;min-height:0;padding:0 20px}#shut{inset-inline-end:max(20px,calc(50% - 424px));color:#5a4028;text-shadow:none}}
 #veil{position:fixed;inset:0;z-index:20;touch-action:none}
 #veil span{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);white-space:nowrap;padding:4px 16px;border-radius:20px;background:#16151be6;font-size:14px;color:#c5b88f}
 #map.busy #foot{visibility:hidden}
@@ -349,7 +369,7 @@ p{margin:0}
 <svg id="slab" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="shade" r=".75"><stop offset=".45" stop-opacity="0"/><stop offset="1" stop-opacity=".45"/></radialGradient></defs><g fill="none" stroke="#1c1a20" stroke-width="3"><path d="M0 150H400M0 560H400M130 0V150M290 0V150M60 150V560M350 150V560M190 560V800M330 560V800"/><path d="M130 60l-24 22 6 20-18 14M350 430l-16 14 4 22-12 10M190 650l22 16-4 18" stroke-width="1.5"/></g><path fill="url(#shade)" d="M0 0h400v800H0Z"/></svg>
 <main class="js-screens">
   <section id="map">
-    <header id="top"><h1>Pyro</h1><span id="count" class="js-count"></span><select id="lang" class="js-language" aria-label="Language"></select></header>
+    <header id="top"><h1>Pyro</h1><span id="count" class="js-count"></span><button id="story" class="js-story"></button><select id="lang" class="js-language" aria-label="Language"></select></header>
     <div id="debug" class="js-debug" hidden></div>
     <div id="road" class="js-road"></div>
     <div id="foot"><button id="resume" class="js-resume"></button></div>
@@ -372,6 +392,7 @@ p{margin:0}
 <section id="front" class="js-front"></section>
 <div id="omen" aria-hidden="true"></div>
 <div id="iris" hidden></div><div id="title" aria-hidden="true"></div>
+<section id="tale" class="js-tale" role="dialog" aria-modal="true" data-label="story" tabindex="-1" hidden></section>
 <div id="veil" class="js-veil" hidden><span data-t="skip"></span></div>
 <script type="module" src="/src/main.ts"></script>
 </body>

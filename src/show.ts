@@ -7,7 +7,9 @@ import { game, type cleared } from './game.ts';
 import { cheer, travel } from './hero.ts';
 import { say } from './i18n.ts';
 import * as L from './logic.ts';
+import { after } from './plot.ts';
 import { look, node, road, shape } from './road.ts';
+import { tell } from './tale.ts';
 import { unroll } from './unroll.ts';
 
 export interface Next {
@@ -21,6 +23,8 @@ export async function celebrate({ no: n, goal, opens }: NonNullable<ReturnType<t
   await sceneClear(goal);
   if (!live()) return;
   if (!opens) return rest(n);                              // 解き直しのときは地図で止まる
+  await tell(after(n));                                    // 世界の終わりには、物語が一頁進む
+  if (!live()) return;
   scene();
   await sceneRoad(n, goal, live);
   if (!live()) return;

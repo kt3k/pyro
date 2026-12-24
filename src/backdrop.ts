@@ -72,16 +72,23 @@ const wreck = scratch('M-28 14Q0 21 28 12', 6) + scratch('M-28 14Q0 21 28 12', 3
 const orb = cut(oval(0, 0, 15), '#4a4866') + flat('M4-14Q15-10 15 0 14 12 3 15 11 2 4-14Z', DIM, .45) + scratch('M-9-3L-2 1-5 8M-2 1L5-5 4-11', 1.300) + scratch('M-23 8Q0 17 23-8', 4) + scratch('M-23 8Q0 17 23-8', 2, '#7d7690');
 const stone = () => flat(puff(0, 0, rnd(6, 11), rnd(4, 7), 6), '#0003');
 const BLUE = () => crystals('#4a6580', '#3a4d66'), VIOLET = () => crystals('#5d4d78', '#493d60'), GREEN = () => crystals('#476b60', '#37534d'), RED = () => crystals('#74434a', '#58353d');
+// ピロより前に火の鳥を追った、見習いたちの名残
+const cap = cut('M-19-14Q-11-19-9-20-8-34 4-42 13-45 17-38 10-39 10-33 12-26 13-19 20-17 23-13 2-9-19-14Z', '#5c3a36') + scratch('M-9-21Q2-17 13-21', 2.6, '#6d6045') + cut('M-8-22Q-20-26-21-40-11-38-7-30Z', '#6b5a4c', 1.200);
+const capped = skull + put(1, 0, 1, cap);
+const grasp = put(-1, -14, 1, cut('M0 0Q-9-10-4-27 7-14 2 0Z', '#7a5a42', 1.200) + scratch('M0 2L-2-21', 1), false, 24) + hand;
+const lamp = cut('M-8 12V-6L0-14 8-6V12Z', IRON) + flat('M-4 9V-4H4V9Z', PIT) + scratch('M0-14V-19M-10 12H10M0-4V9', 1.800, RUST);
+export const BONES = { skull, ribs, crossed, cap, capped, grasp };
 type Thing = [art: () => string, size: number];
 // odd は骨など不気味なもの、plain は石や金物。shore は海の砂浜の側
 interface Deep { tone: [string, string]; odd: Thing[]; plain: Thing[]; shore?: Thing[] }
+const low = (art: string, y: number, k: number) => put(0, y, k, art);   // 背の高いものは、地面から出ないように沈める
 const DEEPS: Deep[] = [
-  { tone: ['#183f52', '#0a1a28'], odd: [[() => wreck, 1.150], [() => crossed, .95], [() => beast, .95]], plain: [[() => anchor, 1], [GREEN, .95], [() => urn, .95]], shore: [[() => skull, 1], [() => ribs, .95], [() => urn, .95], [() => hand, 1], [() => chain, .9]] },
-  { tone: ['#2b2a1f', '#12100e'], odd: [[() => skull, 1], [() => hand, 1.050], [() => ribs, 1], [() => jawless, .95], [() => beast, .95]], plain: [[() => stele, .95], [GREEN, .95], [() => vein('#6f7a55'), .95], [() => sword, .95]] },
-  { tone: ['#3a2b1c', '#19120e'], odd: [[() => hand, 1.050], [() => coffin, 1], [() => skull, 1], [() => crossed, .95], [() => ribs, 1]], plain: [[() => urn, 1], [() => sword, 1], [() => helm, 1], [() => vein('#8a6a3a'), .95]] },
-  { tone: ['#382f2a', '#171214'], odd: [[() => coffin, 1.050], [() => skull, 1], [() => crossed, 1], [() => hand, 1.050], [() => helm, 1]], plain: [[() => chain, .95], [() => urn, .95], [() => stele, 1], [RED, .95]] },
-  { tone: ['#2e272f', '#121016'], odd: [[() => beast, 1.100], [() => ribs, 1.050], [() => skull, 1], [() => helm, 1]], plain: [[BLUE, 1], [VIOLET, 1], [RED, .95], [() => vein('#8a7440'), 1]] },
-  { tone: ['#232750', '#0e0d22'], odd: [[() => idol, 1], [() => skull, .95], [() => hand, 1.050], [() => ribs, 1]], plain: [[() => orb, 1], [VIOLET, 1], [BLUE, 1], [() => stele, .95]] },
+  { tone: ['#183f52', '#0a1a28'], odd: [[() => low(cap, 16, .9), 1], [() => wreck, 1.150], [() => crossed, .95], [() => beast, .95]], plain: [[() => anchor, 1], [GREEN, .95], [() => urn, .95]], shore: [[() => skull, 1], [() => ribs, .95], [() => urn, .95], [() => hand, 1], [() => chain, .9]] },
+  { tone: ['#2b2a1f', '#12100e'], odd: [[() => low(grasp, 9, .84), 1.050], [() => low(capped, 11, .8), .95], [() => skull, 1], [() => hand, 1.050], [() => ribs, 1], [() => jawless, .95], [() => beast, .95]], plain: [[() => stele, .95], [GREEN, .95], [() => vein('#6f7a55'), .95], [() => sword, .95]] },
+  { tone: ['#3a2b1c', '#19120e'], odd: [[() => low(capped, 11, .8), .95], [() => lamp, 1], [() => hand, 1.050], [() => coffin, 1], [() => skull, 1], [() => crossed, .95], [() => ribs, 1]], plain: [[() => urn, 1], [() => sword, 1], [() => helm, 1], [() => vein('#8a6a3a'), .95]] },
+  { tone: ['#382f2a', '#171214'], odd: [[() => low(capped, 11, .8), .95], [() => lamp, 1], [() => coffin, 1.050], [() => skull, 1], [() => crossed, 1], [() => hand, 1.050], [() => helm, 1]], plain: [[() => chain, .95], [() => urn, .95], [() => stele, 1], [RED, .95]] },
+  { tone: ['#2e272f', '#121016'], odd: [[() => low(capped, 11, .8), .95], [() => low(grasp, 9, .84), 1], [() => beast, 1.100], [() => ribs, 1.050], [() => skull, 1], [() => helm, 1]], plain: [[BLUE, 1], [VIOLET, 1], [RED, .95], [() => vein('#8a7440'), 1]] },
+  { tone: ['#232750', '#0e0d22'], odd: [[() => low(capped, 11, .8), .95], [() => low(grasp, 9, .84), 1], [() => lamp, 1], [() => idol, 1], [() => skull, .95], [() => hand, 1.050], [() => ribs, 1]], plain: [[() => orb, 1], [VIOLET, 1], [BLUE, 1], [() => stele, .95]] },
 ];
 function deep(world: number, near: string): string {
   const { tone, odd, plain, shore } = DEEPS[world], bags = [[...odd], [...plain]], beach = [...shore ?? []], first = Math.floor(rnd() * 2), slots = [38, 114, 196, 276, 352];

@@ -3,9 +3,11 @@ import { load } from './game.ts';
 import { S, frontier, isDone, isOpen, save } from './progress.ts';
 import { settle, whereabouts } from './hero.ts';
 import { look, node, road } from './road.ts';
-import { begin, screen, showing, stopShow } from './act.ts';
+import { begin, scene, screen, showing, stopShow } from './act.ts';
 import { assemble, depart } from './enter.ts';
 import { celebrate } from './show.ts';
+import { PROLOGUE } from './plot.ts';
+import { tell } from './tale.ts';
 import { blast, clear, front } from './title.ts';
 import { unroll } from './unroll.ts';
 
@@ -43,6 +45,11 @@ export async function launch() {
   const live = begin();
   await blast();
   if (!live()) return;
+  if (!S.told) {                                           // 物語の始まりは、最初の一度だけ
+    await tell(PROLOGUE);
+    if (!live()) return;
+    S.told = 1; save(); scene();
+  }
   front.update(false);
   clear();
   await unroll(live, true);

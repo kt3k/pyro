@@ -7,6 +7,7 @@ import { Diorama } from './cells/diorama.ts';
 import { Front } from './cells/front.ts';
 import { Goal, Message, Nav, Rules, Tools } from './cells/play.ts';
 import { Stuck } from './cells/stuck.ts';
+import { Story, Tale } from './cells/tale.ts';
 import { Screens, Veil } from './cells/screens.ts';
 import { DEFS } from './ink.ts';
 import { dress } from './i18n.ts';
@@ -37,6 +38,8 @@ register(Rules, 'js-rules');
 register(Stuck, 'js-stuck');
 register(Helper, 'js-helper');
 register(Language, 'js-language');
+register(Tale, 'js-tale');
+register(Story, 'js-story');
 register(Debug, 'js-debug');
 mount();                                                   // フォントなどの読み込みを待たずに始める
 show();

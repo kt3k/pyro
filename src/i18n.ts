@@ -5,8 +5,8 @@ type Text = 'stage' | 'count' | 'play' | 'more' | 'goal' | 'only' | 'none' | 'no
   | 'rules' | 'r1' | 'r2' | 'r3' | 'nothing' | 'how' | 'tip1' | 'tip2' | 'tip3' | 'tip4'
   | 'noPair' | 'over' | 'made' | 'gone' | 'cleared' | 'stuck' | 'dead'
   | 'offer' | 'helper' | 'h1' | 'h2' | 'h3' | 'left' | 'right' | 'up' | 'down'      // 錬金術師の言葉
-  | 'success' | 'vanished' | 'isDone' | 'isLocked' | 'label';
-export type Words = Record<Text, string> & { shapes: string[]; worlds: string[]; names: string[] };
+  | 'success' | 'vanished' | 'isDone' | 'isLocked' | 'label' | 'story' | 'close' | 'next' | 'prev';
+export type Words = Record<Text, string> & { shapes: string[]; worlds: string[]; names: string[]; tale: string[] };
 
 const LATIN = 'Alegreya:wght@500;800';
 export const LANGS: Record<string, { name: string; font: string; load: () => Promise<{ words: typeof ja }> }> = {
@@ -57,4 +57,5 @@ export function dress() {
   link.rel = 'stylesheet'; link.href = `https://fonts.googleapis.com/css2?family=${font}&display=swap`;
   document.head.append(link);
   for (const e of document.querySelectorAll<HTMLElement>('[data-t]')) e.textContent = say(e.dataset.t as Text);
+  for (const e of document.querySelectorAll<HTMLElement>('[data-label]')) e.setAttribute('aria-label', say(e.dataset.label as Text));
 }

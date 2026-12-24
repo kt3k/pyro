@@ -8,12 +8,13 @@ interface Save {
   done: Record<string, 1>;        // クリア済み。キーは「コース-番号」
   moves: Move[];
   used: Record<string, number>;   // まだ解いていない問題で、もらったヒントの数
+  told?: 1;                       // 物語の始まりを、もう見たか
 }
 const KEY = 'pyro-2';
 export const S: Save = { n: 1, done: {}, moves: [], used: {} };
 if (!DEBUG) try {
   const old = JSON.parse(localStorage.getItem(KEY) ?? 'null') || {};
-  Object.assign(S, { n: old.n || 1, done: old.done || {}, moves: old.n && old.moves || [], used: old.used || {} });
+  Object.assign(S, { n: old.n || 1, done: old.done || {}, moves: old.n && old.moves || [], used: old.used || {}, told: old.told });
 } catch {}
 export const save = () => { if (!DEBUG) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 

@@ -1,10 +1,11 @@
-// 錬金術師。手が止まったときや、やり直したときに現れ、灯を1つ使うごとに詳しいヒントをくれる
+// 錬金術師。手が止まったときや、やり直しが続いたときに現れ、灯を1つ使うごとに詳しいヒントをくれる
 import type { Context } from '@kt3k/cell';
 import { showing, screen } from '../act.ts';
 import { HINTS, game, hint, hinted, lights } from '../game.ts';
 import { say } from '../i18n.ts';
 
-const IDLE = 12000, SOON = 1200;                           // 手が止まってから、またはやり直してから現れるまで
+// 手が止まってから現れるまで。考えている間は邪魔をせず、やり直しが重なるほど早く来る
+const WAIT = [45000, 25000, 25000, 8000];
 const INK = '#120f18', RIM = '#cdb98a';
 const line = (d: string, w = 1.6, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
 const fill = (d: string, c: string, w = 1.6) => `<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="${w}"/>`;
@@ -39,7 +40,7 @@ export function Helper({ el, on, query, subscribe }: Context) {
     const g = game.get();
     clearTimeout(timer);
     if (!g || g.won || g.stuck || showing.get()) return come(false);   // 手詰まりのときは、陣の中央にやり直しのボタンが出る
-    if (!here) call(g.retry && !g.count ? SOON : IDLE);
+    if (!here) call(WAIT[Math.min(g.retry, WAIT.length - 1)]);
   };
   subscribe(game, g => {
     if (g && g.run !== seen) { seen = g.run; here = false; }

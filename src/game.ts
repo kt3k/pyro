@@ -16,7 +16,7 @@ export interface Game {
   count: number;        // 手数
   won: boolean;
   stuck: boolean;
-  retry: boolean;       // 「最初から」でやり直したか
+  retry: number;        // 「最初から」で続けてやり直した回数
   done: boolean;        // この問題を一度でも解いたか
 }
 export const game = new Signal<Game | null>(null);
@@ -28,7 +28,7 @@ export const asking = new Signal(false);                         // 「諦める
 // クリアの知らせ。opens は次の問題が新しく開くか
 export const cleared = new Signal<{ no: number; goal: number; opens: boolean } | null>(null);
 
-let uid = 0, run = 0, retry = false;
+let uid = 0, run = 0, retry = 0;
 export const values = (b: Board) => b.map(p => p ? p.v : 0);
 
 // 1手進めた盤面を作る
@@ -59,7 +59,7 @@ export function load(keep = false) {
     if (!L.play(values(board), i, j, w)) { S.moves = []; board = start(); break; }
     board = step(board, i, j, w);
   }
-  run++; retry = !keep;
+  run++; retry = keep ? 0 : retry + 1;
   tell(stage.tip ? say(stage.tip) : '');
   show(stage, board);
 }

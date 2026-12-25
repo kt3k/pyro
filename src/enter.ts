@@ -1,5 +1,5 @@
 // 問題に入るまでの演出。地図で円が光に包まれ、錬成陣の画面が部品ごとに組み上がる
-import { act, begin, hurried, large, stopShow, wait } from './act.ts';
+import { act, begin, hurried, large, pace, stopShow, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { COLOR, label } from './elements.ts';
 import { game } from './game.ts';
@@ -11,6 +11,8 @@ import { look, node } from './road.ts';
 import { names } from './world.ts';
 
 const OUT = 'cubic-bezier(.2,.8,.3,1)', POP = 'cubic-bezier(.3,1.5,.5,1)';
+// 入場の速さ。火の鳥はゆったり、その後は手早く。押してから遊べるまで、合わせて約8秒
+const RITE = 1.35, CREST = 1.5, BUILD = 1.6;
 const EMBLEM = `<svg viewBox="-100 -100 200 200" aria-hidden="true">${['M0-95A95 95 0 1 1-.1-95Z', 'M0-84A84 84 0 1 1-.1-84Z', 'M0-84 72.7 42H-72.700Z', 'M0 84-72.7-42H72.700Z', 'M0-42A42 42 0 1 1-.1-42Z'].map(d => `<path pathLength="100" d="${d}"/>`).join('')}</svg>`;
 
 // 1. 押した円まで歩いていく
@@ -37,6 +39,7 @@ export async function ignite(n: number, live: () => boolean) {
   omen.innerHTML = '<div class="dim"></div><div class="rays"></div>' + `<div id="rite"><div class="floor">${EMBLEM}</div><div class="pillar"></div>${'<i class="spark"></i>'.repeat(20)}</div>`
     + '<i class="ring"></i>'.repeat(4) + '<i class="fire"></i>'.repeat(30) + '<div class="white"></div>';
   const all = (s: string) => [...omen.querySelectorAll(s)];
+  pace(RITE);
   const hit = rite(omen, n, x, y);
   act(all('.dim')[0], { opacity: [0, 1] }, 600);
   act(to, { transform: ['scale(1)', 'scale(.86)', 'scale(1.12)', 'scale(1)'] }, 420);
@@ -51,6 +54,7 @@ export async function ignite(n: number, live: () => boolean) {
 
   await wait(hit + 420);
   if (!live()) return;
+  pace(CREST);
   const iris = $('iris'), title = $('title'), pos = `translate(${x}px,${y}px)`;
   iris.hidden = false;
   title.innerHTML = `<i class="halo"></i>${'<i class="mote"></i>'.repeat(24)}${EMBLEM}<b>${say('stage', { n })}</b><span>${names[Math.floor((n - 1) / 10) % names.length]}</span>`;
@@ -74,6 +78,7 @@ export async function assemble() {
   const circle = $('circle'), fx = $('fx'), title = $('title'), iris = $('iris'), box = $('board'), side = circle.clientWidth, size = box.clientWidth / w;
   const c = goal ? COLOR[L.fam(goal)] : '#e9e2ff', mid = circle.getBoundingClientRect(), cx = mid.x + mid.width / 2, cy = mid.y + mid.height / 2;
   const live = begin();
+  pace(BUILD);
   fx.style.setProperty('--c', c);
   fx.innerHTML = '<i class="arm"></i><i class="arm"></i>' + '<div class="wave"></div>'.repeat(3) + `<div id="banner" class="small">${goal ? say('only', { x: label(goal) }) : say('none')}</div>`;
 

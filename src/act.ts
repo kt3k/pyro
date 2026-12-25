@@ -5,15 +5,18 @@ import { $ } from './dom.ts';
 export const screen = new Signal<'map' | 'play'>('map');
 export const showing = new Signal(false);                   // 演出の途中か
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let showId = 0, skipping = false, veilAt = 0;
+let showId = 0, skipping = false, veilAt = 0, tempo = 1;
+// これから始める動きと待ち時間の速さ。場面の時刻の割り振りはそのままに、全体を縮める。演出が替わると1に戻る
+export const pace = (rate: number) => { tempo = rate; };
 const running = new Set<Animation>(), waits = new Set<() => void>();
 export const wait = (ms: number) => skipping ? Promise.resolve() : new Promise<void>(done => {
   const end = () => { clearTimeout(t); waits.delete(end); done(); };
-  const t = setTimeout(end, calm ? Math.min(ms, 300) : ms);
+  const t = setTimeout(end, (calm ? Math.min(ms, 300) : ms) / tempo);
   waits.add(end);
 });
 export function act(e: Element, frames: Keyframe[] | PropertyIndexedKeyframes, duration: number, opt: KeyframeAnimationOptions = {}): Promise<unknown> {
   const a = e.animate(frames, { duration, fill: 'both', easing: 'ease-in-out', ...opt });
+  a.playbackRate = tempo;
   running.add(a);
   if (skipping || calm) a.finish();
   return a.finished.catch(() => {});
@@ -31,7 +34,7 @@ export function skip() {
   for (const end of [...waits]) end();
 }
 export function stopShow() {
-  showId++; skipping = false;
+  showId++; skipping = false; tempo = 1;
   for (const a of running) a.cancel();
   running.clear();
   for (const end of [...waits]) end();
@@ -49,6 +52,7 @@ export const scene = () => { skipping = false; veilAt = performance.now(); showi
 // 演出を始める。返り値は、まだその演出が続いているかを調べる関数
 export function begin() {
   const id = ++showId;
+  tempo = 1;
   scene();
   return () => id === showId;
 }

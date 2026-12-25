@@ -1,8 +1,9 @@
-// タイトルを開いたときの演出。何もない暗がりに石壁が浮かび、窓、梁、棚、道具が次々に収まって工房が組み上がり、
+// タイトルを開いたときの演出。スタジオのロゴのあと、何もない暗がりに石壁が浮かび、窓、梁、棚、道具が次々に収まって工房が組み上がり、
 // 大釜が落ちてきて火が入り、元素と題字と自分がそろう。
 // 絵は title.ts が描いたものを、その場で部品に切り分けて使う。順番と大きさだけで見分けるので、絵を描き直しても動く
-import { act as move, begin, calm, stopShow, wait } from './act.ts';
+import { act as move, begin, calm, scene, stopShow, wait } from './act.ts';
 import { $ } from './dom.ts';
+import { studio } from './studio.ts';
 
 const W = 390, H = 700, RIM = 485;                         // 絵の幅と高さ、釜の口の高さ
 const OUT = 'cubic-bezier(.2,.8,.3,1)', POP = 'cubic-bezier(.3,1.5,.5,1)', FALL = 'cubic-bezier(.5,0,.9,.6)';
@@ -46,13 +47,18 @@ export async function rise() {
   if (!stage || !room || calm) return;
   const live = begin(), k = stage.clientWidth / W, at = (x: number, y: number, more = '') => `translate(${x * k}px,${y * k}px)${more}`;
   const all = (s: string) => [...stage.querySelectorAll<HTMLElement>(s)];
-  const start = stage.querySelector<HTMLButtonElement>('#start')!, picker = $('front').querySelector('.lang');
+  const start = stage.querySelector<HTMLButtonElement>('#start')!, picker = $('front').querySelector('.lang'), hint = $('veil').firstElementChild!;
   const act = (e: Element, frames: Keyframe[] | PropertyIndexedKeyframes, ms: number, opt: KeyframeAnimationOptions = {}) => move(e, frames, ms, { ...opt, delay: HOLD + (opt.delay as number ?? 0) });
   start.disabled = true;
+  move(hint, { opacity: [0, 0] }, 1);                      // ロゴの間は、案内も出さない。押せば工房の場面へ進む
+  const night = await studio($('front'));
+  if (!live()) return;
+  scene();
   // 湯気や泡は CSS で動き続けている。上から隠すだけでは消えない端末があるので、出番まで動き自体を止めておく
   const hazy = all('.glow,.vapor'), bubbly = all('.steam,.boil');
   for (const e of [...hazy, ...bubbly]) e.style.animation = 'none';
-  act($('veil').firstElementChild!, { opacity: [0, 1] }, 300, { delay: 500 });
+  act(night, { opacity: [1, 0] }, 250, { delay: -HOLD });
+  act(hint, { opacity: [0, 1] }, 300, { delay: 500 });
 
   const pieces = sort(room);
   room.insertAdjacentHTML('afterend', pieces.map(({ art, l, t, r, b }) =>
@@ -110,7 +116,7 @@ export async function rise() {
   for (const e of hazy) e.style.animation = '';
   if (!live()) return;
   stopShow();
-  for (const e of els) e.remove();
+  for (const e of [...els, night]) e.remove();
   room.style.opacity = pan.style.transformOrigin = '';
   start.disabled = false;
   start.focus({ preventScroll: true });

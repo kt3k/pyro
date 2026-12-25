@@ -298,6 +298,8 @@ body:has(#tale:not([hidden])) #front{visibility:hidden;transition:visibility 0s 
 #title b{text-shadow:0 0 14px #16151b,0 0 14px #16151b,0 0 6px #16151b}
 #title span{margin-top:142px;font-size:18px;color:var(--ink)}
 #front{position:fixed;inset:0;z-index:12;overflow:hidden;background:#1f1a26;touch-action:none;direction:ltr}
+#studio{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:#000}
+#studio svg{width:min(64vw,54vh,340px)}
 #front .stage{--u:min(100vw / 390,100dvh / 700);position:absolute;left:50%;top:50%;width:calc(390*var(--u));height:calc(700*var(--u));translate:-50% -50%}
 #front .stage>*{position:absolute}
 #front svg{display:block;overflow:visible;stroke-linecap:round;stroke-linejoin:round}

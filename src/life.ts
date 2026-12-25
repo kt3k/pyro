@@ -9,7 +9,7 @@ const HIND = (x: number) => tube([[x, -32], [x + 4, -20], [x - 2, -13], [x, -1.5
 const FORE = (x: number) => tube([[x, -26], [x + .6, -14], [x - .4, -2], [x + 1.4, 0]], [4, 1.8, 1.2, 1.9], 12);
 const LIFT = (x: number) => tube([[x, -26], [x + 7, -18], [x + 5, -9]], [4, 1.9, 1.5], 10);
 const hooves = ink('M-20 0h3.5M13 0h3.5M-11-.4h3.5', 2.2);
-const quad = (f: string, far: string, front: string[]) => shadow(25) + fuse([HIND(-12), LIFT(16)], far, 1.8) + fuse([TORSO, HIND(-20), FORE(13), ...front], f, 2.2) + flat(TORSO, 'url(#chiaroscuro)') + hooves
+const quad = (f: string, far: string, front: string[]) => shadow(25) + fuse([HIND(-12), LIFT(16)], far, 1.8) + fuse([TORSO, HIND(-20), FORE(13), ...front], f, 2.2) + hooves
   + flat(oval(-17, -37, 1.5) + oval(-11, -35, 1.1) + oval(-5, -36, 1.4) + oval(-14, -32, 1), '#ffe7ad', .7)
   + tex('M-24-31Q-20-25-14-28-2-25 7-21 15-19 20-28 10-25 0-30-12-32-24-31Z', 'hatch', 1);
 const HEAD = 'M8-41Q20-42 25-51 29-55 33-52L43-44Q45-40 41-39L32-40Q26-32 20-24Z';

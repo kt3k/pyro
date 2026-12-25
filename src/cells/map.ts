@@ -10,7 +10,7 @@ import { showing } from '../act.ts';
 import { prepare } from '../stages.ts';
 import * as World from '../world.ts';
 
-const LOCK = '<svg class="lock" viewBox="0 0 20 24" aria-hidden="true"><path class="bow" d="M5 12V7a5 5 0 0 1 10 0v5"/><rect x="1" y="11" width="18" height="12" rx="3" fill="url(#leaf-gold)"/><path class="hole" d="M8 20L9 17A2.4 2.4 0 1 1 11 17L12 20Z"/></svg>';
+const LOCK = '<svg class="lock" viewBox="0 0 20 24" aria-hidden="true"><path class="bow" d="M5 12V7a5 5 0 0 1 10 0v5"/><rect x="1" y="11" width="18" height="12" rx="3"/><path class="hole" d="M8 20L9 17A2.4 2.4 0 1 1 11 17L12 20Z"/></svg>';
 
 export function Road({ el, on, onUnmount, subscribe }: Context) {
   let W = 0;                                               // 描いたときの幅

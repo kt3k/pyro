@@ -1,7 +1,7 @@
 // 地図の景色。10問で1つの世界になり、下から順に登っていく。ゲームのルールとは関係しない。
 // 絵は 400×960 の座標で描く。道は PATH の位置を通るので、大きなものは道の反対側に置く。
 import { words } from './i18n.ts';
-import { C, INK, curve, flare, flat, glow, ink, oval, path, pick, puff, put, range, reseed, rnd, seg, stack, tex, type P } from './ink.ts';
+import { C, INK, curve, flat, glow, ink, oval, path, pick, puff, put, range, reseed, rnd, seg, stack, tex, type P } from './ink.ts';
 import * as L from './life.ts';
 import * as O from './lore.ts';
 import * as A from './scenery.ts';
@@ -46,19 +46,15 @@ const calm = (blocks: number[][]) => (x: number, y: number) => blocks.some(([bx,
 // ---- 1. 海獣の海 ----
 // 海図の等深線と波の白い縁。小さい波は既存の波線の間に散らす
 const breakers = (x: number, y: number, size: number) => put(x, y, size,
-  path('M-47 6C-28 6-28-18-9-16Q4-13-2-4Q-6-1-8-6Q-4-11-11-9Q-17-6-13 0C3 12 5-14 24-9Q36-4 27 2Q20 2 23-4Q16-1 21 6Q29 11 45 6Q25 16-2 8Q-14 14-24 9Z', '#1e7888', 1)
-  + ink('M-45 6C-28 6-28-18-9-16Q4-13-2-4Q-6-1-8-6M-4 3C6 3 6-14 24-9Q36-4 27 2M-36 10Q-23 13-17 8M20 7Q26 11 43 6', 2.2, '#bfe6c9')
-  + ink('M-31 5L-19-5M-25 6L-17-1M1 6L13-2M8 7L16 1', 1.2, '#87c5b8')
-  + flat(oval(-22, -19, 2) + oval(-17, -24, 1.2) + oval(15, -14, 1.6), '#ffefc1'));
+  path('M-47 6C-28 6-28-18-9-16Q4-13-2-4Q-6-1-8-6Q-4-11-11-9Q-17-6-13 0C3 12 5-14 24-9Q36-4 27 2Q20 2 23-4Q16-1 21 6Q29 11 45 6Q25 16-2 8Q-14 14-24 9Z', '#41686a', 1)
+  + ink('M-45 6C-28 6-28-18-9-16Q4-13-2-4Q-6-1-8-6M-4 3C6 3 6-14 24-9Q36-4 27 2M-36 10Q-23 13-17 8M20 7Q26 11 43 6', 2.2, C.cream)
+  + ink('M-31 5L-19-5M-25 6L-17-1M1 6L13-2M8 7L16 1', 1.2, C.bone, .65)
+  + flat(oval(-22, -19, 2) + oval(-17, -24, 1.2) + oval(15, -14, 1.6), C.cream));
 const tide = () => {
   const contour = 'M-20 221Q163 174 168 265T275 341Q439 291 440 501Q388 617 287 566T124 615C93 649 8 578-33 638Z';
-  return flat(contour, '#5de6cd', .1) + ink(contour, 1.4, '#c0ecd2', .34)
-    + ink('M-23 235Q153 192 155 269T275 355Q424 306 430 496Q388 600 290 553T114 602C90 632 8 562-26 625', .8, '#baffef', .5)
-    + [[37, 383, .68], [323, 520, .62], [108, 631, .76], [274, 763, .65], [51, 860, .65], [211, 859, .48], [184, 240, .55]].map(([x, y, s]) => breakers(x, y, s)).join('')
-    + range(46, k => {
-      const x = (19 + k * 157) % 400, y = 124 + k * 263 % 780;
-      return Math.abs(x - roadX(y)) > 44 ? flare(x, y, 2 + (k % 4), '#b3f7da') : '';
-    }).join('');
+  return ink(contour, 1, C.cream, .3)
+    + ink('M-23 235Q153 192 155 269T275 355Q424 306 430 496Q388 600 290 553T114 602C90 632 8 562-26 625', .8, C.cream, .24)
+    + [[37, 383, .68], [323, 510, .52], [125, 632, .58], [274, 763, .65], [184, 240, .55]].map(([x, y, s]) => breakers(x, y, s)).join('');
 };
 
 const sea = () => {
@@ -77,15 +73,15 @@ const sea = () => {
 
 // ---- 2. 狩りの森 ----
 const forest = () => {
-  const glade = (w: number, h: number) => path(curve(range(12, (k): P => { const t = k / 6 * Math.PI, r = rnd(.72, 1.12); return [Math.cos(t) * w * r, Math.sin(t) * h * r]; }), true), '#d6c17a', 0) + A.grass(26, -w * .8, w * .8, -h * .6, h * .7) + A.flowers(9, -w * .8, w * .8, -h * .5, h * .7);
+  const glade = (w: number, h: number) => path(curve(range(12, (k): P => { const t = k / 6 * Math.PI, r = rnd(.72, 1.12); return [Math.cos(t) * w * r, Math.sin(t) * h * r]; }), true), '#c4b27c', 0) + A.grass(26, -w * .8, w * .8, -h * .6, h * .7) + A.flowers(9, -w * .8, w * .8, -h * .5, h * .7);
   const verge = (x: number, y: number, w: number, h: number): Item[] => range(16, k => { const t = k / 16 * Math.PI * 2 + rnd(-.15, .15); return [x + Math.cos(t) * w, y + Math.sin(t) * h, rnd(.6, .9), rnd() < .5 ? A.fern : A.bush(pick(['#566a40', C.green, C.olive]))] as Item; }).filter(([a, b]) => Math.abs(a - roadX(b)) > 34);
   const camp = path('M-26 0-4-38 4-38 26 0Z', C.red, 1.6) + tex('M4 0V-38L26 0Z', 'hatch') + path('M-9 0 0-34 9 0Z', C.woodDark, 1) + ink('M-13 0-3-36M13 0 3-36', .8, C.gold) + A.flag(0, -37, C.blue);
   const fire = glow(26, 1, 0, -6) + ink('M-8 0 8-4M-8-4 8 0', 3.4) + ink('M-8 0 8-4M-8-4 8 0', 1.8, C.wood) + path('M-6-3Q-9-12-3-12-2-20 2-23 3-15 7-13 9-7 5-3Z', C.red, 1) + path('M-3-3Q-3-10 1-14 5-8 3-3Z', C.gold, .7);
   const blocks = [[104, 790, 104, 78], [300, 482, 112, 112], [70, 156, 84, 78], [352, 656, 52, 52], [345, 100, 60, 66], [284, 262, 34, 34], [370, 180, 40, 40]];
   // 道と空き地から離れた木ほど暗く、細部を省く
   const tree = (y: number, x: number) => {
-    const deep = Math.abs(x - roadX(y)) > 95, f = deep ? ['#245445', '#517049', '#33614e'] : [C.green, C.green, C.olive, y < 420 ? '#9c7638' : '#6f8450'], r = rnd();
-    return r < .34 ? A.pine(deep ? '#203e3b' : C.greenDark, rnd(54, 68)) : r < .42 ? A.bush(pick(f)) : A.oak(pick(f));
+    const deep = Math.abs(x - roadX(y)) > 95, f = deep ? ['#41553a', '#4a5f3d', '#3a4d36'] : [C.green, C.green, C.olive, y < 420 ? '#9c7638' : '#6f8450'], r = rnd();
+    return r < .34 ? A.pine(deep ? '#31442d' : C.greenDark, rnd(54, 68)) : r < .42 ? A.bush(pick(f)) : A.oak(pick(f));
   };
   return paper(C.greenDark) + rim('#a3975a') + put(104, 768, 1, glade(108, 68)) + put(302, 470, 1, glade(116, 88)) + put(72, 146, 1, glade(84, 62)) + put(352, 640, 1, glade(52, 30)) + A.grass(150, 0, 400, 0, 960)
     + stack([...scatter(37, 25, -4, 955, 36, blocks, tree), ...verge(104, 768, 104, 66), ...verge(302, 470, 112, 86), ...verge(72, 146, 80, 60), ...verge(352, 640, 50, 30), ...[304, 322, 341, 360, 379, 396].map((x, k): Item => [x, 122 + k % 2 * 14, 1.15, A.pine('#26372a', 74)]), [384, 196, 1, A.deadOak], [268, 258, 1, A.scorched], [300, 274, .8, A.scorched],
@@ -95,7 +91,7 @@ const forest = () => {
 
 // ---- 3. 麦の村 ----
 const fields = () => {
-  const crops = [C.ochre, C.olive, '#ebb552', C.green, '#bc743a', '#ebcd74'];
+  const crops = [C.ochre, C.olive, '#c9a455', C.green, '#a98645', '#b59a52'];
   let land = '';
   for (let y = -14, k = 0; y < 990; y += 58, k++) {
     if (k === 3) land += A.hill(226, 440, 128, 78, 260, '#465a3a');   // 火の鳥の背景になる暗い丘
@@ -166,10 +162,10 @@ const peaks = () => {
   const mine = path('M-20 0V-18Q-18-32 0-32T20-18V0Z', '#22160f', 1.8) + ink('M-20 0V-20M20 0V-20M-24-22H24', 4) + ink('M-20 0V-20M20 0V-20M-24-22H24', 2.2, C.wood) + ink('M-14 6 14 6M-18 10 18 10M-10 2-22 14M10 2 22 14', 1.2) + path('M-9-2-7-12H7L9-2Z', C.stoneDark, 1) + range(5, k => path(oval(-5 + k * 2.6, -13, 2.4), C.gold, .6)).join('') + path(oval(-5, -1, 2.4) + oval(5, -1, 2.4), C.woodDark, .8);
   const far = (x0: number, x1: number, y: number, h: number, near: number): Item => [0, y, 1, A.ridge(x0, x1, h, near, y < 600)];
   const bigPeak = (() => { const d = seg([[-66, 6], [-50, -26], [-40, -42], [-30, -72], [-14, -92], [-4, -116], [8, -100], [22, -84], [28, -58], [44, -36], [52, -16], [64, 6]], false, 1), dark = seg([[-4, -116], [2, -92], [-4, -70], [8, -46], [2, -24], [16, -8], [46, -14], [44, -36], [28, -58], [22, -84], [8, -100]], true, .6);
-    return `<path d="${d}Z" fill="url(#rock-near)"/>` + flat(dark, '#453456', .45) + tex(dark, 'hatch') + tex(dark, 'cross', .4) + [[[-20, -60], [-8, -44], [-14, -30], [-2, -14], [-22, -20], [-28, -40]], [[-40, -34], [-30, -20], [-34, -8], [-24, 2], [-44, -2], [-48, -18]], [[26, -40], [40, -26], [48, -6], [30, -4], [24, -22]]].map(p => { const f = seg(p as P[], true, 1); return flat(f, '#453456', .4) + tex(f, 'hatch') + ink(f, .6); }).join('') + ink(d, 1.3) + ink('M-4-116l6 24-6 22 12 24-6 22', .9) + ink('M-14-88l-4 14 3 8M-24-72l-3 16 5 10M-10-66l-3 20 5 12M-36-42l-4 12 4 10M-24-38l-2 16 4 8M-44-24l-3 10M14-90l3 12M24-60l4 12', .7) + path('M-4-116L6-101 2-94-1-88-6-96-10-90-14-92Z', C.cream, .8); })();
+    return `<path d="${d}Z" fill="url(#rock-near)"/>` + flat(dark, '#4c4034', .45) + tex(dark, 'hatch') + tex(dark, 'cross', .4) + [[[-20, -60], [-8, -44], [-14, -30], [-2, -14], [-22, -20], [-28, -40]], [[-40, -34], [-30, -20], [-34, -8], [-24, 2], [-44, -2], [-48, -18]], [[26, -40], [40, -26], [48, -6], [30, -4], [24, -22]]].map(p => { const f = seg(p as P[], true, 1); return flat(f, '#4c4034', .4) + tex(f, 'hatch') + ink(f, .6); }).join('') + ink(d, 1.3) + ink('M-4-116l6 24-6 22 12 24-6 22', .9) + ink('M-14-88l-4 14 3 8M-24-72l-3 16 5 10M-10-66l-3 20 5 12M-36-42l-4 12 4 10M-24-38l-2 16 4 8M-44-24l-3 10M14-90l3 12M24-60l4 12', .7) + path('M-4-116L6-101 2-94-1-88-6-96-10-90-14-92Z', C.cream, .8); })();
   // 頂に炉のある山。ここで道は地上を離れる
   const summit = (() => { const d = seg([[-96, 14], [-70, -34], [-52, -58], [-44, -92], [-26, -128], [-20, -156], [20, -156], [30, -122], [46, -98], [54, -58], [78, -30], [98, 14]], false, 1), dark = seg([[6, -156], [20, -156], [30, -122], [46, -98], [54, -58], [70, -36], [30, -20], [18, -60], [22, -96], [8, -126]], true, 1);
-    return `<path d="${d}Z" fill="url(#rock-near)"/>` + flat(dark, '#453456', .45) + tex(dark, 'cross') + ink(d, 2) + ink('M-40-86l-6 16 4 12M-22-124l-6 20 5 14M-10-140l-4 22 6 18-5 20M-52-40l-6 14M-30-60l-5 18 6 14', 1) + ink(curve([[-34, 8], [30, -6], [44, -22], [-36, -40], [-30, -58], [30, -74], [22, -90], [-18, -104], [-10, -122], [12, -134], [4, -154]], false, 0), 5) + ink(curve([[-34, 8], [30, -6], [44, -22], [-36, -40], [-30, -58], [30, -74], [22, -90], [-18, -104], [-10, -122], [12, -134], [4, -154]], false, 0), 3, C.cream) + put(0, -154, 1, O.athanor) + path('M-22-156-14-150-8-153M12-153 18-149 24-156', C.cream, 1); })();
+    return `<path d="${d}Z" fill="url(#rock-near)"/>` + flat(dark, '#4c4034', .45) + tex(dark, 'cross') + ink(d, 2) + ink('M-40-86l-6 16 4 12M-22-124l-6 20 5 14M-10-140l-4 22 6 18-5 20M-52-40l-6 14M-30-60l-5 18 6 14', 1) + ink(curve([[-34, 8], [30, -6], [44, -22], [-36, -40], [-30, -58], [30, -74], [22, -90], [-18, -104], [-10, -122], [12, -134], [4, -154]], false, 0), 5) + ink(curve([[-34, 8], [30, -6], [44, -22], [-36, -40], [-30, -58], [30, -74], [22, -90], [-18, -104], [-10, -122], [12, -134], [4, -154]], false, 0), 3, C.cream) + put(0, -154, 1, O.athanor) + path('M-22-156-14-150-8-153M12-153 18-149 24-156', C.cream, 1); })();
   const blocks = [[100, 790, 122, 130], [300, 540, 90, 70], [88, 190, 96, 110], [345, 250, 66, 80], [52, 570, 66, 90], [204, 300, 50, 50], [168, 440, 56, 60], [344, 632, 66, 46], [370, 800, 46, 60], [346, 100, 62, 76]];
   return paper(C.redDark) + stack([[0, 470, 1, put(0, -470, 1, A.stream([[166, 482], [124, 506], [92, 512], [62, 530], [50, 556], [48, 590]]))], [0, 545, 1, put(0, -545, 1, A.rails([[298, 540], [304, 566], [330, 590], [372, 598], [420, 594]]))], far(-30, 440, 132, 62, .2), far(-30, 440, 204, 74, .3), far(-30, 440, 352, 72, .45), far(-30, 190, 440, 78, .6), far(190, 440, 452, 90, .6), far(-30, 440, 640, 84, .75), far(200, 440, 740, 88, .9), far(214, 440, 850, 96, 1), far(-30, 440, 948, 74, 1),
     ...scatter(44, 34, 100, 955, 40, blocks, () => rnd() < .62 ? A.pine(C.greenDark, rnd(34, 58)) : A.rock(rnd(14, 28), rnd(10, 20)), .7, .95).filter(([, y]) => rnd() < .56 && ![132, 204, 352, 446, 552, 640, 740, 850, 948].some(r => y > r - 52 && y < r + 3)),
@@ -197,12 +193,12 @@ const comet = path('M0-7Q-50-22-120-46-70-8-4 8Q-50 6-90 2-50 14 0 9Z', C.goldLi
 // alive: ゆっくり動くもの [横, 縦, 倍率, 絵, 動き]
 type Alive = [x: number, y: number, scale: number, art: string, how: string];
 export const PLACES: { name: string; sky: string[]; art: () => string; alive: () => Alive[] }[] = [
-  { name: words.worlds[0], sky: ['#1b2748', '#195476', '#258089', '#95c1a0'], art: sea, alive: () => [[92, 782, 1.25, put(0, 40, 1, A.ship() + put(-44, -40, .95, L.traveller) + put(0, 12, 1.7, A.splash)), 'bob slow'], [340, 88, .56, O.bird[0](), 'bob']] },
-  { name: words.worlds[1], sky: ['#8f9160', '#829755', '#56845d', '#a3975a'], art: forest, alive: () => [[190, 640, .7, A.birds(3), 'drift'], [346, 82, .6, O.bird[1](), '']] },
+  { name: words.worlds[0], sky: ['#1b2748', '#37626a', '#5f8c86', '#5f8c86'], art: sea, alive: () => [[92, 782, 1.25, put(0, 40, 1, A.ship() + put(-44, -40, .95, L.traveller) + put(0, 12, 1.7, A.splash)), 'bob slow'], [340, 88, .56, O.bird[0](), 'bob']] },
+  { name: words.worlds[1], sky: ['#8f9160', '#7d8150', '#8d8a52', '#a3975a'], art: forest, alive: () => [[190, 640, .7, A.birds(3), 'drift'], [346, 82, .6, O.bird[1](), '']] },
   { name: words.worlds[2], sky: ['#a3975a', '#c0a860', '#cdb16c'], art: fields, alive: () => [[250, 399, 1.45, A.millSails, 'spin'], [344, 82, .62, O.bird[2](), 'bob']] },
   { name: words.worlds[3], sky: ['#cdb16c', '#cbae78', '#b99a72'], art: town, alive: () => [[84, 82, .92, O.bell, 'swing'], [84, 145, .8, clockFace, ''], [352, 97, .66, O.bird[3](), '']] },
-  { name: words.worlds[4], sky: ['#b99a72', '#a67479', '#4a4a68'], art: peaks, alive: () => [[196, 112, .8, A.birds(3), 'drift slow'], [344, 88, .7, put(0, 0, 1, O.bird[4](), false, 8), 'bob']] },
-  { name: words.worlds[5], sky: ['#4a4a68', '#312962', '#1b2748'], art: heaven, alive: () => [[290, 424, 1.42, A.rays(28, 34, 70), 'spin slow'], [290, 424, 1.42, A.sunFace + put(0, -25, .78, O.sigil(5)), ''], [112, 652, .6, comet, 'drift slow'], [46, 528, .62, A.wind(), 'drift slow'], [331, 38, .85, put(0, 0, 1, O.egg, false, 24), 'bob slow']] },
+  { name: words.worlds[4], sky: ['#b99a72', '#9a7f6a', '#4a4a68'], art: peaks, alive: () => [[196, 112, .8, A.birds(3), 'drift slow'], [344, 88, .7, put(0, 0, 1, O.bird[4](), false, 8), 'bob']] },
+  { name: words.worlds[5], sky: ['#4a4a68', '#28365f', '#1b2748'], art: heaven, alive: () => [[290, 424, 1.42, A.rays(28, 34, 70), 'spin slow'], [290, 424, 1.42, A.sunFace + put(0, -25, .78, O.sigil(5)), ''], [112, 652, .6, comet, 'drift slow'], [46, 528, .62, A.wind(), 'drift slow'], [331, 38, .85, put(0, 0, 1, O.egg, false, 24), 'bob slow']] },
 ];
 
 // 火の鳥が落とした羽根。[横, 縦, 傾き]
@@ -210,28 +206,13 @@ const TRAIL = [[[252, 214, 40], [190, 300, -30], [70, 622, 80]], [[276, 520, -20
 const moving = (x: number, y: number, s: number, art: string, how: string, late = 0) => `<svg class="alive ${how}" viewBox="-130 -130 260 260" style="left:${x / 4}%;top:${y + UP}px;width:${260 * s}px;height:${260 * s}px;margin:${-130 * s}px;animation-delay:${-late}s">${art}</svg>`;
 const cache: string[] = [];
 const layer = (cls: string, top: number, height: number, style: string, inner = '') => `<div class="${cls}" style="top:${top}px;height:${height}px;${style}">${inner}</div>`;
-// 明かりや霧は世界の配置を変えないよう、地形の乱数から切り離す
-function atmosphere(n: number) {
-  reseed(923 + n);
-  const lights = (count: number, c: string, r: number) => range(count, () => {
-    const x = rnd(6, 394), y = rnd(30, HEIGHT - 30);
-    return Math.abs(x - roadX(y)) < 44 ? '' : glow(r, .68, x, y) + flare(x, y, rnd(1.2, 4), c);
-  }).join('');
-  if (n === 1) return lights(55, '#fff692', 13) + glow(53, .7, 92, 156);
-  if (n === 2) return lights(34, '#fff9bb', 8);
-  if (n === 3) return flat('M0 0H400V430H0Z', 'url(#town-dusk)') + lights(32, '#ffe399', 11);
-  if (n === 4) return flat(range(160, () => oval(rnd(0, 400), rnd(10, 606), rnd(.5, 2))).join(''), '#fcfcff', .72);
-  if (n === 5) return lights(50, '#ffedb0', 16);
-  return '';
-}
 // k 番目の世界の絵。top は地図の上端からの位置
 export function place(k: number, top: number): string {
   const n = k % PLACES.length, { art, alive } = PLACES[n];
   if (!cache[n]) {
     reseed(n * 101 + 7);
-    const trail = (TRAIL[n] ?? []).map(([x, y, turn]) => put(x, y, 1, O.fallen(turn))).join('');
-    const landscape = art(), movingArt = alive();
-    cache[n] = `<svg viewBox="0 ${-UP} 400 ${UP + HEIGHT + DOWN}" preserveAspectRatio="none">${landscape}${atmosphere(n)}${trail}</svg>` + movingArt.map((a, i) => moving(...a, i * 1.7)).join('');
+    const trail = (TRAIL[n] ?? []).map(([x, y, turn]) => put(x, y, 1.2, O.fallen(turn))).join('');
+    cache[n] = `<svg viewBox="0 ${-UP} 400 ${UP + HEIGHT + DOWN}" preserveAspectRatio="none">${art()}${trail}</svg>` + alive().map((a, i) => moving(...a, i * 1.7)).join('');
   }
   // 天から落ちた卵が海に浮かぶ。周を重ねるごとに孵っていく
   const lap = Math.floor(k / PLACES.length), extra = n ? '' : lap < 2 ? moving(358, 806, .8, lap ? O.cracked : O.egg, 'bob slow') : moving(150, 700, .9, O.chick, 'bob');

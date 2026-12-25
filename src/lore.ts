@@ -59,7 +59,7 @@ export const fallen = (turn: number) => {
   const a = turn * Math.PI / 180, x = -Math.sin(a) * 11, y = Math.cos(a) * 11;   // 羽根のまん中を原点に
   return glow(18, 1) + feather(x, y, turn, 22, 6, FIRE[2]) + feather(x, y, turn + 5, 13, 4, FIRE[4]);
 };
-const shell = glow(40) + path('M0-15Q11-12 11 2 10 13 0 13-10 13-11 2-11-12 0-15Z', 'url(#leaf-gold)', 1.5) + flat(oval(-4, -9, 1.6, 3), '#fffce0') + tex('M2-14Q11-11 11 2 10 13 0 13 8 4 2-14Z', 'hatch') + path(oval(0, 6, 2.6), '#185873', .8) + ink('M-10-1l5 4 5-4 5 4 5-4M-8-7l4 3 4-3 4 3 4-3', 1.1, FIRE[0]);
+const shell = glow(32, .7) + path('M0-15Q11-12 11 2 10 13 0 13-10 13-11 2-11-12 0-15Z', C.gold, 1.5) + flat(oval(-4, -9, 1.6, 3), '#fffce0') + tex('M2-14Q11-11 11 2 10 13 0 13 8 4 2-14Z', 'hatch') + path(oval(0, 6, 2.6), '#185873', .8) + ink('M-10-1l5 4 5-4 5 4 5-4M-8-7l4 3 4-3 4 3 4-3', 1.1, FIRE[0]);
 export const egg = shell;
 // 2周目はひびが入り、3周目からは雛になっている
 export const cracked = shell + ink('M-9-5l6 5-3 5 7 4M3-14l-3 6 6 4M9-3l-5 3', 1.6) + path('M-1-15L-6-9 1-7 4-13Z', '#fff3c4', 1);
@@ -88,11 +88,11 @@ export const athanor = path(seg([[-16, 0], [-14, -26], [14, -26], [16, 0]]), C.s
   + ink(curve([[0, -53], [-8, -64], [8, -74], [-6, -86], [10, -98]]), 5, INK, .5) + ink(curve([[0, -53], [-8, -64], [8, -74], [-6, -86], [10, -98]]), 3, C.cream, .9);
 export const bell = ink('M0 0V5', 3) + path('M-4 5Q-7 8-8 18-9 24-13 27H13Q9 24 8 18 7 8 4 5 0 3-4 5Z', C.gold, 1.6) + tex('M2 4Q7 8 8 18 9 24 13 27H4Q6 14 2 4Z', 'hatch') + ink('M-10 23H10M-7 13H7', .9) + path(oval(0, 29, 3), C.woodDark, 1);
 // 羽ばたける火の鳥。奥の翼、体、手前の翼の順に重ねる
-const side = (d: number, n = 1) => range(8, k => feather(-7 + k * 2.4, -3, -72 + k * 14 + d, (54 - Math.abs(k - 2) * 3) * n, 9, FIRE[k % 2 ? 1 : 2])).join('') + range(6, k => feather(-3 + k * 2.6, -2, -62 + k * 16 + d, 30 * n, 7, FIRE[3])).join('');
+const side = (d: number, n = 1) => range(8, k => feather(-7 + k * 2.4, -3, -70 + k * 11 + d, (61 - Math.abs(k - 4) * 3) * n, 9, FIRE[k % 2 ? 1 : 2])).join('') + range(6, k => feather(-3 + k * 2.6, -2, -64 + k * 13 + d, 31 * n, 7, FIRE[3])).join('');
 const edge = (a: string) => `<g stroke="${C.cream}" stroke-width="5">${a.replace(/<path[^>]*url\([^>]*>/g, '').replace(/ stroke="[^"]*" stroke-width="[^"]*"/g, '')}</g>`;
 export const flyer = () => {
   const tail = plumes([[[-14, 2], [-36, 10], [-56, 4], [-78, 14]], [[-14, 0], [-38, -2], [-58, -10], [-82, -4]], [[-14, 4], [-32, 18], [-52, 20], [-66, 32]]]);
   const trunk = path(tube([[-16, 2], [-2, 1], [12, -4], [20, -13], [25, -17]], [2, 9, 8, 4.5, 4], 24), FIRE[2], 1.6) + tex(tube([[-12, 3], [0, 3], [12, -2]], [2, 6, 5], 14), 'scale', .8) + headRight(28, -19);
-  const far = side(5, .92), near = side(-18);
+  const far = side(14, 1.12), near = side(-6);
   return glow(84, .8) + `<g class="flap far">${edge(far)}${far}</g>` + edge(tail + trunk) + tail + trunk + `<g class="flap">${edge(near)}${near}</g>`;
 };

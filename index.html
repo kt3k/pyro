@@ -53,8 +53,9 @@ button:disabled{color:#85808a;cursor:default}
 #omen .down::before{top:-15px}#omen .down::after{top:-11px}
 #road>svg{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round}
 #road>svg path{stroke:#2e1f14;stroke-width:17}
-#road>svg #trail{stroke:#f2d095;stroke-width:13}
-#road>svg #lit,#road>svg #step{stroke:#f39a31;stroke-width:8}
+#road>svg #trail{stroke:#d9c08a;stroke-width:13}
+#road>svg #tracks{stroke:#855736;stroke-dasharray:3 6;stroke-width:1.6}
+#road>svg #lit,#road>svg #step{stroke:#f0b93a;stroke-width:8}
 .lock{position:absolute;left:50%;bottom:-9px;width:18px;height:22px;margin-left:-9px;overflow:visible;fill:#c9b98f;stroke:#1a1420;stroke-width:1.5}
 .lock .bow{fill:none;stroke:#c9b98f;stroke-width:3;transform-origin:15px 11px}
 .lock .hole{fill:var(--dark);stroke:none}
@@ -78,12 +79,11 @@ button:disabled{color:#85808a;cursor:default}
 @keyframes me-trot{to{transform:translateY(-3px) rotate(2deg)}}
 .flash{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;border:4px solid var(--lit);pointer-events:none;opacity:0}
 /* 地図の耳と道標 */
-#road::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#14092152,transparent 12% 88%,#14092152);box-shadow:inset 2px 0 #2d1721,inset -2px 0 #2d1721,inset 4px 0 #ebbc75,inset -4px 0 #ebbc75,inset 6px 0 #37192c,inset -6px 0 #37192c}
-#road>svg #tracks{stroke:#855736;stroke-dasharray:3 6;stroke-width:1.6}
+#road::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#432b1938,transparent 9% 91%,#432b1938);box-shadow:inset 2px 0 #493524,inset -2px 0 #493524,inset 4px 0 #c6ac78,inset -4px 0 #c6ac78,inset 5px 0 #493524,inset -5px 0 #493524}
 .node{position:absolute;width:62px;height:62px;margin:-31px;border-radius:50%;font:700 28px/1 "Grenze Gotisch",serif;padding:0 0 3px;box-shadow:0 3px 0 #251626,0 4px 6px #130f25aa,inset 0 0 0 2px #271829;background:radial-gradient(at 48% 28%,#393248,#131325 70%);border:2px solid #deb173;color:#ffebc5}
 .node::before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid #daa05f;opacity:.65}
 .node:disabled{color:#ded0bc}
-.node.clear{border-color:var(--lit);color:var(--lit);background:radial-gradient(at 45% 15%,#a95c38,#5b1f27 74%)}
+.node.clear{border-color:#c9aa72;color:var(--lit);background:#483520}
 .node.now{width:78px;height:78px;margin:-39px;font-size:36px;border:3px solid var(--lit);color:#1b1408;background:radial-gradient(at 42% 28%,#fff6ae,#f8be4e 61%,#aa551c);box-shadow:0 3px #531d1d,inset 0 0 0 2px #89401e,0 0 22px 7px #ffcc6477}
 .node:not(.now)::after{content:"";position:absolute;width:7px;height:7px;left:50%;top:3px;background:#ffd37d;border:1px solid #321322;transform:translateX(-50%) rotate(45deg)}
 /* 自分が乗っている円は、番号を足もとに寄せる */
@@ -265,11 +265,14 @@ button:disabled{color:#85808a;cursor:default}
 body:has(#tale:not([hidden])) #front{visibility:hidden;transition:visibility 0s .5s}
 #sheets{position:relative;grid-area:1/1}
 .sheet{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px;background:linear-gradient(90deg,#6c381722,#fffbdf33 2%,transparent 6%),radial-gradient(#ffefc6 50%,#e0c18b);border:2px solid #c79862;border-radius:4px 10px 10px 4px;box-shadow:inset 0 0 0 4px #ecd1a0,inset 0 0 0 5px #a17341,0 2px #ad8754,0 5px #ffe2aa,0 7px #68272a,0 10px 30px #000a;color:#2a1c14;transform-origin:0 50%;backface-visibility:hidden}
-/* 絵を切らず、上下の余白だけに飾り罫を入れる */
-.plate{flex:1;min-height:0;direction:ltr;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
+/* 言語欄と閉じるボタンの下に原画全体を収め、上下に余白があるときだけ飾り罫を入れる */
+.plate{flex:1;min-height:0;margin-top:32px;direction:ltr;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
 .plate>svg{display:block;stroke-linecap:round;stroke-linejoin:round}
 .plate>svg:nth-child(2){flex:none;width:min(100%,85.714cqh);height:min(100%,116.667cqw);outline:1px solid #592e25;outline-offset:2px;box-shadow:0 2px 5px #7c452d77}
-.plate>svg:first-child,.plate>svg:last-child{width:62%;height:clamp(0px,calc((100cqh - 116.667cqw - 32px)/2),36px)}
+.plate>svg:first-child,.plate>svg:last-child{display:none}
+@container (min-width:290px) and (max-aspect-ratio:3/4){
+  .plate>svg:first-child,.plate>svg:last-child{display:block;width:62%;height:min(32px,calc((100cqh - 116.667cqw - 16px)/2))}
+}
 .plate>svg:last-child{transform:scaleY(-1)}
 .sheet p{margin:0;min-height:7.600em;padding:14px 6px 0;font-size:18px;line-height:1.600;display:grid;place-content:center;text-align:center;text-wrap:balance;word-break:auto-phrase}
 #front .lang,#tale .lang{position:absolute;z-index:2;margin:0;min-height:36px;cursor:pointer;background:#120f18d9;color:#dcc894}
@@ -358,8 +361,10 @@ body:has(#tale:not([hidden])) #front{visibility:hidden;transition:visibility 0s 
 #rite .flask,#rite .shard,#rite .star,#rite .beam{z-index:8}
 #rite .orb{z-index:4}
 #rite .bird{width:300px;height:300px;margin:-150px;overflow:visible;stroke-linecap:round;stroke-linejoin:round}
-.flap{animation:flap .2s ease-in-out infinite alternate;transform-origin:2px -3px}
-@keyframes flap{from{transform:rotate(-6deg) scaleY(1.08)}to{transform:rotate(14deg) scaleY(-.5)}}
+.flap{animation:flap .3s ease-in-out infinite alternate;transform-origin:2px -3px}
+#tale .flap{animation:soar 1.1s ease-in-out infinite alternate}
+@keyframes flap{from{transform:rotate(5deg) scaleY(1.08)}to{transform:rotate(-9deg) scaleY(.45)}}
+@keyframes soar{from{transform:rotate(4deg) scaleY(1.04)}to{transform:rotate(-4deg) scaleY(.9)}}
 #rite .em{z-index:2;width:30px;height:30px;margin:-15px;background:radial-gradient(closest-side,#ffe9a8 32%,#ff8a3cb0 40%,#ff8a3c00)}
 #rite .puff{width:18px;height:18px;margin:-9px;border-radius:50%;background:#ead9b0}
 #rite .actor{z-index:5;width:58px;height:73px;margin:-70px 0 0 -29px;transform-origin:50% 96%}

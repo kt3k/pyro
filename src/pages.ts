@@ -25,7 +25,7 @@ const sway = (art: string, how = 'bob') => `<g class="${how}">${art}</g>`;
 const road = (pts: P[], w: number) => ink(curve(pts), w + 5, '#1a1420') + ink(curve(pts), w, '#c7a873');
 const sea = (y: number, f: string) => flat(`M0 ${y}H${W}V${H}H0Z`, f) + ink(range(26, () => { const x = rnd(0, W), t = rnd(y + 8, H); return `M${x} ${t}q6-5 12 0t12 0`; }).join(''), 1.3, '#cfe6dc', .4);
 
-// 見開きの飾り罫。紙の余白が狭ければ上下の飾りだけが縮む
+// 見開きの飾り罫。余白が狭いときは上下とも省く
 const leaves = 'M7 0Q26 15 51 0T86 0Q94 9 80 10Q68 7 78 2M40 4Q49-9 57-9M33 6Q37 13 48 12M90 0H119';
 export const flourish = `<svg viewBox="-130 -19 260 38" aria-hidden="true">${[-1, 1].map(s => put(0, 0, 1,
   ink(leaves, 1.4, '#884121') + flat('M18 4Q14-7 30 0Q28 5 18 4M35 4Q27-8 40-13Q42-4 35 4M54-6Q60-17 71-12Q66-6 54-6M55 8Q62 0 68 10Q60 13 55 8M96 0L103-5 110 0 103 5Z', '#bc852f')
@@ -75,7 +75,7 @@ const PAGES: (() => string)[] = [
   () => sky('#0f1c22', '#1f3a34', '#40583a') + grove(248) + range(8, k => put(10 + k * 50, 262 + k % 3 * 8, 1.900, A.pine())).join('') + night(.45, '#0c1a1c') + put(40, 330, 1.900, A.deadOak) + put(262, 272, 1.150, F.traveller) + flat('M0 300Q120 276 240 296T360 288V420H0Z', '#2f3524') + flat('M0 352Q140 326 360 350V420H0Z', '#1d1a14')
     + sparks(48, 64, 262) + dust(360, C.stoneDark) + put(32, 386, 2, A.fern) + put(324, 379, 1.7, A.fern) + A.grass(40, 0, W, 306, 344, '#6a7a48', .7) + glow(110, .7, 168, 290) + put(172, 356, 4, BONES.grasp) + put(58, 396, 1.500, BONES.crossed) + put(318, 398, 1.300, BONES.skull, true, 12) + pyro(302, 356, 128, true),
   // 6 村人の話
-  () => sky('#2a2450', '#7a4d62', '#d08a54') + glow(150, .9, 140, 180) + flat(oval(140, 180, 53), C.goldLight) + sparks(24, 0, 126) + put(266, 78, .9, O.flyer(), true, 8) + put(66, 250, 1.500, A.millBody) + put(66, 160, 1.500, A.millSails) + flat('M0 246Q120 222 240 244T360 234V420H0Z', '#8a6a34') + put(300, 268, 1.700, A.house({ thatch: true })) + flat('M0 288Q150 268 360 286V420H0Z', '#b8923f')
+  () => sky('#2a2450', '#7a4d62', '#d08a54') + glow(150, .9, 140, 180) + flat(oval(140, 180, 53), C.goldLight) + sparks(24, 0, 126) + put(266, 86, .9, O.flyer(), true, 8) + put(66, 250, 1.500, A.millBody) + put(66, 160, 1.500, A.millSails) + flat('M0 246Q120 222 240 244T360 234V420H0Z', '#8a6a34') + put(300, 268, 1.700, A.house({ thatch: true })) + flat('M0 288Q150 268 360 286V420H0Z', '#b8923f')
     + tex('M0 288Q150 268 360 286V420H0Z', 'hatch', .5) + A.grass(85, 0, W, 300, 416, C.goldLight) + put(30, 330, 2, A.sheaf) + put(330, 326, 2, A.hay) + put(74, 392, 3.700, F.reaper(C.blueDark)) + put(136, 400, 3.900, F.folk()) + put(196, 380, 3.300, F.monk) + pyro(286, 402, 152, true) + put(322, 252, .9, F.traveller, true),
   // 7 鐘の塔の本
   () => sky('#1c1722', '#2f2732', '#17121c') + tex(ALL, 'brick', .8) + flat('M118 150V74Q118 18 180 8 242 18 242 74V150Z', '#1c2350') + ink('M118 150V74Q118 18 180 8 242 18 242 74V150Z', 7, '#4a4250') + sparks(30, 0, 150) + put(180, 6, 3.500, O.bell) + glow(130, .8, 40, 226) + glow(120, .7, 326, 232)
@@ -105,7 +105,7 @@ const PAGES: (() => string)[] = [
   // 14 めぐる旅
   () => sky('#131636', '#2f3468', '#584a78') + stars(70, H) + sparks(40, 0, 410) + ink(oval(180, 214, 158), 1.6, C.goldLight, .65) + ink(oval(180, 214, 128), 24, '#1a1420') + ink(oval(180, 214, 128), 17, '#c7a873') + ink(oval(180, 214, 128), 2, '#f0b93a', .9) + glow(120, .8, 180, 214)
     + ([[180, 366, .5, A.ship()], [64, 306, 1.200, A.pine()], [62, 166, 2, A.sheaf], [298, 166, .4, A.cathedral()], [298, 306, .8, A.peak(44, 62, C.stone, true)]] as const).map(([x, y, s, a]) => flat(oval(x, y - 14, 34), '#2a2450') + ink(oval(x, y - 14, 34), 3, '#d9c08a') + put(x, y, s, a)).join('')
-    + put(180, 88, 1.350, O.flyer()) + put(222, 376, 1.200, O.egg, false, 12) + pyro(180, 264, 112),
+    + put(180, 110, 1.26, O.flyer()) + put(222, 376, 1.200, O.egg, false, 12) + pyro(180, 264, 112),
 ];
 const cache: string[] = [];
 export function page(n: number): string {

@@ -57,15 +57,10 @@ export async function unroll(live: () => boolean, bare = false) {
   }
 
   // 3. 道が下から伸び、番号と名札が順に置かれる
-  for (const path of road.querySelectorAll<SVGPathElement>(':scope>svg path')) {
-    const all = path.getTotalLength(), top = road.getBoundingClientRect().top, at = (y: number) => {      // 画面の高さ y を通る所までの道のり
-      let a = 0, b = all;
-      for (let k = 0; k < 18; k++) { const m = (a + b) / 2; if (path.getPointAtLength(m).y + top > y) a = m; else b = m; }
-      return a;
-    };
-    const from = at(H + 30), to = at(-30);
-    act(path, { strokeDasharray: [`${from} ${all}`, `${to} ${all}`] }, 1250, { delay: 1050 });
-  }
+  // 道は常に上へ進む。点線の間隔を保ったまま、縁と道と点線を同じ高さまで見せる
+  const route = road.querySelector<SVGSVGElement>(':scope>svg')!, top = route.getBoundingClientRect().top;
+  const reveal = (y: number) => `inset(${Math.max(0, y - top)}px 0 0)`;
+  act(route, { clipPath: [reveal(H + 30), reveal(-30)] }, 1250, { delay: 1050, fill: 'backwards' });
   for (const { e, b } of nodes) act(e, [{ transform: 'translateY(-46px) scale(.2) rotate(-120deg)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }], 480, { delay: late(b.bottom, 1150, 1150), easing: POP });
   for (const { e, b } of names) act(e, { transform: ['translateX(-240px)', 'none'] }, 520, { delay: late(b.top, 1300, 1000), easing: POP });
   // いつも動いている船や風車は transform を使っているので、scale で重ねる

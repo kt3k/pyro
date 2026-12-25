@@ -1,11 +1,11 @@
 // 絵地図を描く筆。中世の写本や木版画に寄せて、揺れたインクの線、かけ網、くすんだ顔料で描く
 export type P = [x: number, y: number];
 
-export const INK = '#291a20';
+export const INK = '#2e1f14';
 export const C = {
-  paper: '#dcc592', cream: '#ffe5b2', stone: '#b8a988', stoneDark: '#8c7d62', wood: '#7b5533', woodDark: '#543720',
-  red: '#b03e2a', redDark: '#74291d', blue: '#316682', blueDark: '#26405a', green: '#51774b', greenDark: '#294f41',
-  olive: '#8b8a4b', ochre: '#bf8f3d', gold: '#efb23b', goldLight: '#ffdf87', flesh: '#dcb48a', bone: '#e6d7b0',
+  paper: '#dcc592', cream: '#eadbb2', stone: '#b8a988', stoneDark: '#8c7d62', wood: '#7b5533', woodDark: '#543720',
+  red: '#a03f2b', redDark: '#74291d', blue: '#3d5f7c', blueDark: '#26405a', green: '#61764a', greenDark: '#3d5238',
+  olive: '#8b8a4b', ochre: '#bf8f3d', gold: '#dfae45', goldLight: '#f6dc8c', flesh: '#dcb48a', bone: '#e6d7b0',
 };
 
 // 毎回同じ絵になるように、乱数は世界ごとに種から始める
@@ -100,7 +100,6 @@ const pigments = [
   '<radialGradient id="plate-shade" r=".7"><stop offset=".46" stop-color="#0e061d" stop-opacity="0"/><stop offset="1" stop-color="#0e061d" stop-opacity=".65"/></radialGradient>',
   '<radialGradient id="iron" cx=".34" cy=".25" r=".82"><stop stop-color="#56688a"/><stop offset=".44" stop-color="#303553"/><stop offset=".76" stop-color="#151127"/><stop offset=".89" stop-color="#522639"/><stop offset="1" stop-color="#de6026"/></radialGradient>',
   '<radialGradient id="workshop-shade" gradientUnits="userSpaceOnUse" cx="195" cy="310" r="470"><stop offset=".34" stop-color="#0a0418" stop-opacity="0"/><stop offset=".8" stop-color="#09041a" stop-opacity=".32"/><stop offset="1" stop-color="#09041a" stop-opacity=".77"/></radialGradient>',
-  wash('town-dusk', ['#43154480', '#55203b24', '#cb684400']),
   wash('midnight', ['#314561', '#191a32', '#0d1124']),
 ].join('');
 
@@ -112,7 +111,7 @@ export const DEFS = (() => {
   const fade = (id: string, c: string) => `<linearGradient id="rock-${id}" x2="0" y2="1"><stop stop-color="${c}"/><stop offset=".62" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`;
   return `<svg width="0" height="0"><defs>${pigments}${[
     '<radialGradient id="glow"><stop stop-color="#ffe9a8" stop-opacity=".85"/><stop offset=".45" stop-color="#f3b94e" stop-opacity=".4"/><stop offset="1" stop-color="#f3b94e" stop-opacity="0"/></radialGradient>',
-    fade('near', '#c5a192'), fade('mid', '#aa8490'), fade('far', '#827698'),
+    fade('near', '#a8987c'), fade('mid', '#a08a84'), fade('far', '#8b7f94'),
     pat('hatch', 24, 24, rows(8, k => `M${k * 3} ${q(rnd(0, 3))}V${q(rnd(9, 13))}M${k * 3 + .4} ${q(rnd(13, 15))}V${q(rnd(20, 24))}`), .6, 'patternTransform="rotate(38)"'),
     pat('cross', 20, 20, rows(7, k => `M${q(k * 2.9)} 0V${q(rnd(15, 20))}M${q(rnd(0, 4))} ${q(k * 2.9)}H20`), .55, 'patternTransform="rotate(38)"'),
     pat('tile', 12, 9, 'M0 .4H12M0 4.9H12M0 .4q.4 4 3 4.3 2.6-.3 3-4.3q.4 4 3 4.3 2.6-.3 3-4.3M-3 4.9q.4 4 3 4.1 2.6-.1 3-4.1q.4 4 3 4.1 2.6-.1 3-4.1q.4 4 3 4.1 2.6-.1 3-4.1', .5),

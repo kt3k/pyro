@@ -5,14 +5,12 @@ import { DEBUG } from './debug.ts';
 import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
 import { figure } from './hero.ts';
-import { say } from './i18n.ts';
+import { came, picker, say } from './i18n.ts';
 import { DEFS, flat, glow, ink, oval, puff, put, range, reseed, rnd, seg, tex, type P } from './ink.ts';
 import * as L from './logic.ts';
 
-// 開いたときに一度だけ出す。言語を替えて読み直したときは出さない
-export const front = new Signal(!DEBUG && !(() => {
-  try { const back = sessionStorage.getItem('pyro-in'); sessionStorage.removeItem('pyro-in'); return back; } catch { return null; }
-})());
+// 開いたときに一度だけ出す。言語を替えて読み直したときは出さない。タイトルで替えたときは、またタイトルへ
+export const front = new Signal(!DEBUG && (!came || came === 'title'));
 
 // 絵は横390、縦700の台の上に置く。台は画面に収まる大きさに伸び縮みする
 const W = 390, H = 700, RIM = 490, OUT = 'cubic-bezier(.2,.8,.3,1)';
@@ -97,7 +95,7 @@ ${range(9, k => `<div class="lick" style="${spot(95 + k * 25, 630, 44, 88)};anim
 <div class="ghost rays" style="${spot(195, RIM, 1100)}"></div>${range(3, k => `<div class="ghost shock" style="${spot(195, RIM, 200)};--c:${COLOR[k]}"></div>`).join('')}
 ${GEMS.map(([k, n, x, y, s]) => gem(k, n, x, y, s, 'jewel')).join('')}${range(BITS, k => `<i class="ghost bit" style="${spot(195, RIM, 13, 17)};--c:${[...COLOR, '#fff3c4'][k % 4]}"></i>`).join('')}
 ${range(FLUNG, k => gem(k % 3, k * 4 % 9 + 1, 195, RIM, 62, 'ghost flung')).join('')}<span class="hero" style="${spot(46, 646, 82, 103)}" aria-hidden="true">${figure}</span>
-<button id="start">${say('start')}</button></div><div class="ghost flash"></div>`;
+<button id="start">${say('start')}</button></div><div class="ghost flash"></div>${picker()}`;
 }
 
 // 動かない絵は、画面に入る分だけを一度画像に焼いて、描き直しの手間を省く。焼けるまでと、画面の大きさが変わったときは元の絵を見せる

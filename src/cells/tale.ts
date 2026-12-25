@@ -1,7 +1,7 @@
 // 物語の本。紙をめくりながら読む。演出の途中にも、地図の本のボタンからも開く
 import type { Context } from '@kt3k/cell';
 import { calm, showing } from '../act.ts';
-import { say, words } from '../i18n.ts';
+import { picker, say, setLang, words } from '../i18n.ts';
 import { page } from '../pages.ts';
 import { read } from '../plot.ts';
 import { frontier } from '../progress.ts';
@@ -52,7 +52,7 @@ export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
       return;
     }
     at = book.at; since = performance.now(); from = book.cue ? null : document.activeElement;
-    el.innerHTML = `<button id="shut" aria-label="${say('close')}">✕</button><div id="sheets" aria-live="polite">${sheet(book.pages[at])}</div>
+    el.innerHTML = `<button id="shut" aria-label="${say('close')}">✕</button>${picker()}<div id="sheets" aria-live="polite">${sheet(book.pages[at])}</div>
 <div id="turn"><button id="prev" aria-label="${say('prev')}">‹</button><span id="leaf"></span><button id="next" aria-label="${say('next')}">›</button></div>`;
     now = query('#sheets')!.firstElementChild;
     paint();
@@ -61,12 +61,13 @@ export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
   });
   subscribe(showing, v => { if (!v && open.get()?.cue) close(); });   // 途中で「戻る」が押されたら、本も閉じる
   on('click', e => {
-    if (performance.now() - since < 350) return;           // 開く前の勢いで押したぶんは無視
+    if (performance.now() - since < 350 || (e.target as Element).closest('.lang')) return;           // 開く前の勢いで押したぶんは無視
     const button = (e.target as Element).closest('button')?.id;
     if (button === 'shut') close(); else turn(button === 'prev' ? -1 : 1);
   });
+  on('change', '.lang', e => setLang((e.target as HTMLSelectElement).value, `${open.get()!.pages}:${at}`));   // 読み直した後は、同じ頁から
   const key = (e: KeyboardEvent) => {
-    if (!open.get()) return;
+    if (!open.get() || e.key !== 'Escape' && (e.target as Element).closest?.('.lang')) return;   // 言語の欄では、矢印は選択に使う
     if (e.key === 'Escape') close();
     else if ((e.key === 'Enter' || e.key === ' ') && !(e.target as Element).closest?.('#tale button')) turn(1);
     else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') turn((e.key === 'ArrowRight') !== RTL ? 1 : -1);

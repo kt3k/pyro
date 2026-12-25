@@ -2,7 +2,7 @@
 import type { Context } from '@kt3k/cell';
 import { DEBUG } from '../debug.ts';
 import { hero, whereabouts } from '../hero.ts';
-import { LANGS, lang, say, setLang } from '../i18n.ts';
+import { choices, say, setLang } from '../i18n.ts';
 import { pick } from '../nav.ts';
 import { frontier, isDone } from '../progress.ts';
 import { road, shape } from '../road.ts';
@@ -50,5 +50,5 @@ export function Resume({ el, on, subscribe }: Context) {
 
 export function Language({ el, on }: Context) {
   on('change', () => setLang((el as HTMLSelectElement).value));
-  return Object.entries(LANGS).map(([code, { name }]) => `<option value="${code}" lang="${code}"${code === lang ? ' selected' : ''}>${name}</option>`).join('');
+  return choices();
 }

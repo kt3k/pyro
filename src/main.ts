@@ -10,8 +10,10 @@ import { Stuck } from './cells/stuck.ts';
 import { Story, Tale } from './cells/tale.ts';
 import { Screens, Veil } from './cells/screens.ts';
 import { DEFS } from './ink.ts';
-import { dress } from './i18n.ts';
+import { came, dress } from './i18n.ts';
 import { show } from './nav.ts';
+import { S, save } from './progress.ts';
+import { tell } from './tale.ts';
 
 // 画面の拡大縮小を止める。iPhone の Safari は viewport の指定だけでは止まらない
 for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
@@ -43,3 +45,9 @@ register(Story, 'js-story');
 register(Debug, 'js-debug');
 mount();                                                   // フォントなどの読み込みを待たずに始める
 show();
+// 本を読んでいる途中で言語を替えたときは、その頁を開き直す。始まりの頁なら、もう見たことにする
+const spot = came?.match(/^([\d,]+):(\d+)$/);
+if (spot) {
+  S.told = 1; save();
+  tell(spot[1].split(',').map(Number), { cue: false, at: +spot[2] });
+}

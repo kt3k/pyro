@@ -44,11 +44,19 @@ export const lang = saved && LANGS[saved] ? saved : choose(navigator.languages ?
 export const words: Words = (await LANGS[lang].load()).words;
 export const say = (key: Text, vars: Record<string, string | number> = {}) => words[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
 
-export function setLang(to: string) {
+// 言語を替えると読み直すので、元の場所を1回だけ覚えておく。'map'、'title'、または読んでいた本の「頁の番号の並び:何枚目か」
+const BACK = 'pyro-in';
+export const came: string | null = (() => {
+  try { const back = sessionStorage.getItem(BACK); sessionStorage.removeItem(BACK); return back; } catch { return null; }
+})();
+export function setLang(to: string, back = 'map') {
   try { localStorage.setItem(KEY, to); } catch {}
-  try { sessionStorage.setItem('pyro-in', '1'); } catch {}   // 読み直した後は、タイトルを出さずに地図へ
+  try { sessionStorage.setItem(BACK, back); } catch {}
   location.reload();
 }
+// 言語を選ぶ欄の中身
+export const choices = () => Object.entries(LANGS).map(([code, { name }]) => `<option value="${code}" lang="${code}"${code === lang ? ' selected' : ''}>${name}</option>`).join('');
+export const picker = () => `<select class="lang" aria-label="Language">${choices()}</select>`;
 // ページ全体を言語に合わせる。HTML の data-t の所に文を入れる
 export function dress() {
   const root = document.documentElement, { font } = LANGS[lang], link = document.createElement('link');

@@ -1,14 +1,15 @@
-// タイトルを開いたときの演出。暗い石壁に、窓、梁、棚、道具が次々に収まって工房が組み上がり、
+// タイトルを開いたときの演出。何もない暗がりに石壁が浮かび、窓、梁、棚、道具が次々に収まって工房が組み上がり、
 // 大釜が落ちてきて火が入り、元素と題字と自分がそろう。
 // 絵は title.ts が描いたものを、その場で部品に切り分けて使う。順番と大きさだけで見分けるので、絵を描き直しても動く
-import { act, begin, calm, stopShow, wait } from './act.ts';
+import { act as move, begin, calm, stopShow, wait } from './act.ts';
 import { $ } from './dom.ts';
 
 const W = 390, H = 700, RIM = 485;                         // 絵の幅と高さ、釜の口の高さ
 const OUT = 'cubic-bezier(.2,.8,.3,1)', POP = 'cubic-bezier(.3,1.5,.5,1)', FALL = 'cubic-bezier(.5,0,.9,.6)';
+const HOLD = 300;                                          // 何も出さずにおく時間。下の時刻は、どれもこの後から数える
 const LAND = 1800, WORD = 2380, READY = 3250;              // 釜が着地する時、題字が落ち始める時、ボタンが出る時
 
-type Kind = 'ground' | 'window' | 'beam' | 'hang' | 'board' | 'ware' | 'prop' | 'late';
+type Kind = 'ground' | 'window' | 'beam' | 'hang' | 'board' | 'ware' | 'ring' | 'prop' | 'late';
 interface Piece { kind: Kind; row: number; art: string[]; l: number; t: number; r: number; b: number }
 
 // 工房の絵を、重なる順のまま部品に分ける。画面の外のものは捨てる
@@ -22,7 +23,7 @@ function sort(room: SVGSVGElement): Piece[] {
     const wide = r - l > 1000, plank = wide && b - t < 60;
     let kind: Kind;
     if (wide && !plank) { kind = 'ground'; if (part === 'shelf') part = 'floor'; }
-    else if (part === 'floor') { props ||= e.tagName === 'g'; kind = !props ? 'ground' : e.tagName === 'g' ? 'prop' : 'late'; }
+    else if (part === 'floor') { props ||= e.tagName === 'g'; kind = !props ? wide ? 'ground' : 'ring' : e.tagName === 'g' ? 'prop' : 'late'; }
     else if (plank) {
       part = part === 'wall' || part === 'ceiling' && t < 60 ? 'ceiling' : 'shelf';
       kind = part === 'ceiling' ? 'beam' : 'board';
@@ -46,7 +47,12 @@ export async function rise() {
   const live = begin(), k = stage.clientWidth / W, at = (x: number, y: number, more = '') => `translate(${x * k}px,${y * k}px)${more}`;
   const all = (s: string) => [...stage.querySelectorAll<HTMLElement>(s)];
   const start = stage.querySelector<HTMLButtonElement>('#start')!, picker = $('front').querySelector('.lang');
+  const act = (e: Element, frames: Keyframe[] | PropertyIndexedKeyframes, ms: number, opt: KeyframeAnimationOptions = {}) => move(e, frames, ms, { ...opt, delay: HOLD + (opt.delay as number ?? 0) });
   start.disabled = true;
+  // 湯気や泡は CSS で動き続けている。上から隠すだけでは消えない端末があるので、出番まで動き自体を止めておく
+  const hazy = all('.glow,.vapor'), bubbly = all('.steam,.boil');
+  for (const e of [...hazy, ...bubbly]) e.style.animation = 'none';
+  act($('veil').firstElementChild!, { opacity: [0, 1] }, 300, { delay: 500 });
 
   const pieces = sort(room);
   room.insertAdjacentHTML('afterend', pieces.map(({ art, l, t, r, b }) =>
@@ -57,12 +63,13 @@ export async function rise() {
   pieces.forEach(({ kind, row, l, r }, i) => {
     const e = els[i], n = count[kind + row] = (count[kind + row] ?? -1) + 1, from = (l + r) / 2 < W / 2 - 20 || (l + r) / 2 < W / 2 + 20 && row % 2 ? -1 : 1, shelf = 520 + row * 120;
     const origin = (o: string) => { e.style.transformOrigin = o; };
-    if (kind === 'ground') act(e, { opacity: [0, 1] }, 380);
-    else if (kind === 'window') { origin('50% 100%'); act(e, [{ transform: 'scale(.5,0)', opacity: 1 }, { transform: 'scale(1.03,1.07)', offset: .6 }, { transform: 'scale(.99,.98)', offset: .8 }, { transform: 'none', opacity: 1 }], 650, { delay: 160 }); }
+    if (kind === 'ground') act(e, { opacity: [0, 1] }, 450);
+    else if (kind === 'window') { origin('50% 100%'); act(e, [{ transform: 'scale(.5,0)', opacity: 1 }, { transform: 'scale(1.03,1.07)', offset: .6 }, { transform: 'scale(.99,.98)', offset: .8 }, { transform: 'none', opacity: 1 }], 650, { delay: 200 }); }
     else if (kind === 'beam') act(e, [{ transform: at(0, -160) }, { transform: 'none' }], 420, { delay: 320, easing: POP });
     else if (kind === 'hang') { origin('50% 0'); const d = n % 2 ? 1 : -1; act(e, [{ transform: at(0, -240) }, { transform: `rotate(${13 * d}deg)`, offset: .4 }, { transform: `rotate(${-8 * d}deg)`, offset: .6 }, { transform: `rotate(${4 * d}deg)`, offset: .8 }, { transform: 'none' }], 1100, { delay: 480 + n % 6 * 70 }); }
     else if (kind === 'board') act(e, [{ transform: `translateX(${from * 104}%)` }, { transform: 'none' }], 440, { delay: shelf, easing: OUT });
     else if (kind === 'ware') { origin('50% 100%'); act(e, [{ transform: at(0, -26, ' scale(.2)'), opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'scale(1.06,.9)', offset: .65 }, { transform: 'none', opacity: 1 }], 380, { delay: shelf + 300 + n * 55, easing: 'ease-out' }); }
+    else if (kind === 'ring') act(e, [{ transform: 'scale(.1) rotate(-20deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 480, { delay: 1000, easing: OUT });   // 釜が落ちてくる所に、陣が広がる
     else if (kind === 'prop') { origin('50% 100%'); act(e, [{ transform: 'scale(.3,0)' }, { transform: 'none' }], 340, { delay: 1180 + n * 45, easing: POP }); }
     else act(e, { opacity: [0, 1] }, 300, { delay: LAND + 100 });
   });
@@ -79,8 +86,8 @@ export async function rise() {
   });
   act(all('.brew')[0], { opacity: [0, 1] }, 420, { delay: LAND + 180 });
   all('.lick').forEach((e, n) => act(e, { opacity: [0, 1] }, 160, { delay: LAND + 90 + Math.abs(n - 4) * 45 }));
-  for (const e of all('.glow,.vapor')) act(e, [{ opacity: 0 }, { opacity: +getComputedStyle(e).opacity }], 500, { delay: LAND + 200 });
-  for (const e of all('.steam,.boil')) act(e, { opacity: [0, 0] }, LAND + 600);
+  for (const e of hazy) act(e, [{ opacity: 0 }, { opacity: +getComputedStyle(e).opacity }], 500, { delay: LAND + 200 });
+  wait(HOLD + LAND + 600).then(() => { for (const e of bubbly) e.style.animation = ''; });
 
   // 釜の中から三つの元素が飛び出して、宙に浮く
   all('.jewel').forEach((e, n) => {
@@ -99,7 +106,8 @@ export async function rise() {
 
   act(start, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], 360, { delay: READY });
   if (picker) act(picker, { opacity: [0, 1] }, 300, { delay: READY });
-  await wait(READY + 380);
+  await wait(HOLD + READY + 380);
+  for (const e of hazy) e.style.animation = '';
   if (!live()) return;
   stopShow();
   for (const e of els) e.remove();

@@ -7,7 +7,29 @@ import { showing } from '../act.ts';
 
 // 外周の輪。done の弧が、クリアまでの進み具合だけ光る
 const A = 8, H = A * Math.sqrt(3);                        // 陣の中を埋める六芒星の網目
-const RING = `<defs><pattern id="stars" width="${2 * A}" height="${2 * H}" patternUnits="userSpaceOnUse" patternTransform="translate(${-1.5 * A} ${-H / 2})"><path d="M0 0H${2 * A}M0 ${H}H${2 * A}M0 ${2 * H}H${2 * A}M0 0L${2 * A} ${2 * H}M${A} 0L${-A} ${2 * H}M${3 * A} 0L${A} ${2 * H}" stroke-width=".7" opacity=".42"/></pattern></defs><circle r="91" fill="url(#stars)" stroke="none"/><circle r="91"/><circle r="98"/>${Array.from({ length: 48 }, (_, i) => `<path d="M0 -91V${i % 4 ? -94 : -98}" transform="rotate(${i * 7.5})"/>`).join('')}<circle id="done" r="98" pathLength="100" stroke-dasharray="101 100" transform="rotate(-90)"/>`;
+// 目盛りを12区画に分け、四方に方位針を置く。登場演出は外周の刻みを順に点灯する
+const ticks = Array.from({ length: 48 }, (_, i) => {
+  const major = i % 4 === 0, cardinal = i % 12 === 0;
+  const d = cardinal ? 'M0-99L3.1-94 0-83-3.1-94Z' : major ? 'M0-98L2.2-94 0-90-2.2-94Z' : 'M0-96.5V-93';
+  return `<g transform="rotate(${i * 7.5})" stroke-width=".7">
+    <path d="${d}" fill="${major ? 'url(#leaf-gold)' : 'none'}"/>
+    ${major ? '<circle cy="-94" r="1.2" fill="#501e33" stroke="none"/><path d="M-7-89Q-3-89 0-84Q3-89 7-89" fill="none"/>' : ''}
+  </g>`;
+}).join('');
+const RING = `<defs>
+  <pattern id="stars" width="${2 * A}" height="${2 * H}" patternUnits="userSpaceOnUse" patternTransform="translate(${-1.5 * A} ${-H / 2})">
+    <path d="M0 0H${2 * A}M0 ${H}H${2 * A}M0 ${2 * H}H${2 * A}M0 0L${2 * A} ${2 * H}M${A} 0L${-A} ${2 * H}M${3 * A} 0L${A} ${2 * H}" stroke-width=".55" opacity=".22"/>
+  </pattern>
+</defs>
+<g>
+  <circle r="94.5" stroke="#181223" stroke-width="7"/>
+  <circle r="89" fill="url(#stars)" stroke-width=".5"/>
+  <path d="M0-83L72 41.5H-72ZM0 83L72-41.5H-72Z" opacity=".32" stroke-width=".65"/>
+  <circle r="70" stroke-dasharray="1 3" opacity=".6"/>
+  <circle r="42" stroke-width=".6" opacity=".55"/>
+</g>
+<circle r="91" stroke="url(#leaf-gold)"/><circle r="98" stroke="url(#leaf-gold)" stroke-width="1.6"/>
+${ticks}<circle id="done" r="98" pathLength="100" stroke-dasharray="101 100" transform="rotate(-90)"/>`;
 
 const ARROWS: Record<string, [number, number] | undefined> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const tileAt = (e: Event) => (e.target as Element).closest<HTMLElement>('.tile:not(.gone)');

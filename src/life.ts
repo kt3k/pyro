@@ -1,5 +1,5 @@
 // 絵地図に住む人と生き物。どれも足もとの中央が原点で、右を向く
-import { C, INK, curve, fuse, glow, ink, oval, path, pick, put, range, seg, spine, side, tex, tube, type P } from './ink.ts';
+import { C, INK, curve, flat, fuse, glow, ink, oval, path, pick, put, range, seg, spine, side, tex, tube, type P } from './ink.ts';
 import { shadow } from './scenery.ts';
 
 // ---- 四つ足 ----
@@ -10,6 +10,7 @@ const FORE = (x: number) => tube([[x, -26], [x + .6, -14], [x - .4, -2], [x + 1.
 const LIFT = (x: number) => tube([[x, -26], [x + 7, -18], [x + 5, -9]], [4, 1.9, 1.5], 10);
 const hooves = ink('M-20 0h3.5M13 0h3.5M-11-.4h3.5', 2.2);
 const quad = (f: string, far: string, front: string[]) => shadow(25) + fuse([HIND(-12), LIFT(16)], far, 1.8) + fuse([TORSO, HIND(-20), FORE(13), ...front], f, 2.2) + hooves
+  + flat(oval(-17, -37, 1.5) + oval(-11, -35, 1.1) + oval(-5, -36, 1.4) + oval(-14, -32, 1), '#ffe7ad', .7)
   + tex('M-24-31Q-20-25-14-28-2-25 7-21 15-19 20-28 10-25 0-30-12-32-24-31Z', 'hatch', 1);
 const HEAD = 'M8-41Q20-42 25-51 29-55 33-52L43-44Q45-40 41-39L32-40Q26-32 20-24Z';
 const antlers = 'M27-52Q18-60 15-72M20-60q-8 0-12-6M16-67q-6-2-8-7M31-53Q36-62 45-68M36-60q8 0 11-4M40-65q1-5 0-9';
@@ -30,8 +31,9 @@ interface Who { tunic?: string; hood?: string; gown?: boolean; back?: P; fore?: 
 const arm = (h: P, f: string) => { const d = `M0-15.500Q${h[0] * .5 + 1} ${(h[1] - 15) / 2 + 2} ${h[0]} ${h[1]}`; return ink(d, 4.2) + ink(d, 2.6, f) + path(oval(h[0], h[1], 1.5), C.flesh, .6); };
 export function person({ tunic = C.red, hood = C.cream, gown = false, back = [-5, -9], fore = [6, -10], kit = '' }: Who = {}): string {
   return shadow(8) + arm(back, tunic) + (gown ? '' : ink('M-2-7L-3 0h2.500M2-7L3.500 0H6', 3.2) + ink('M-2-7L-3-.500M2-7L3.500-.500', 1.6, C.bone))
-    + path(gown ? 'M-3.600-17Q-6-8-7 0H7Q6-8 3.600-17Z' : 'M-3.600-17Q-5-10-6-5.500H6Q5-10 3.600-17Z', tunic, 1.1) + tex(gown ? 'M1-17Q3-8 3 0H7Q6-8 3.600-17Z' : 'M1-17Q3-10 3-5.500H6Q5-10 3.600-17Z', 'hatch') + ink('M-4.600-10.500H4.600', 1)
-    + path('M-4.500-16Q-5-26 .5-26.500 5.500-26 4.500-16 0-13.500-4.500-16Z', hood, 1.1) + path(oval(1.4, -20.500, 2.7, 3.1), C.flesh, .8) + ink('M2.400-21h.6M2-18.800h1.500', .8) + arm(fore, tunic) + kit;
+    + path(gown ? 'M-3.600-17Q-6-8-7 0H7Q6-8 3.600-17Z' : 'M-3.600-17Q-5-10-6-5.500H6Q5-10 3.600-17Z', tunic, 1.1) + tex(gown ? 'M1-17Q3-8 3 0H7Q6-8 3.600-17Z' : 'M1-17Q3-10 3-5.500H6Q5-10 3.600-17Z', 'hatch') + ink('M-4.600-10.500H4.600', 1.3) + path(oval(1, -10.5, 1.1), C.gold, .5)
+    + ink(gown ? 'M-5-2H5M-2-5V-8' : 'M-4-7H4', .65, C.goldLight)
+    + path('M-4.500-16Q-5-26 .5-26.500 5.500-26 4.500-16 0-13.500-4.500-16Z', hood, 1.1) + ink('M-3-19Q-4-25 1-25', .86, C.goldLight, .75) + path(oval(1.4, -20.500, 2.7, 3.1), C.flesh, .8) + ink('M2.400-21h.6M2-18.800h1.500', .8) + arm(fore, tunic) + kit;
 }
 const lantern = (x: number, y: number) => glow(16, 1, x, y + 5) + path(`M${x - 2.500} ${y + 2}h5v6h-5Z`, C.goldLight, .9) + ink(`M${x} ${y}v2`, 1);
 // この地図の旅人。青い頭巾に灯りを持ち、どの世界にも1人だけいる
@@ -54,8 +56,9 @@ export const cart = shadow(26) + path('M-22-14Q-26-32-8-36 10-39 20-30 26-22 20-
 // ---- 海のもの ----
 export function mermaid(): string {
   const t: P[] = [[0, -24], [2, -10], [-6, 2], [-20, 4], [-28, -8]];
-  return path('M-28-6Q-42-8-44-20-34-20-29-14-26-24-16-26-18-12-26-5Z', C.olive, 1.2) + ink('M-29-9L-38-16M-27-9L-21-21', .8) + fuse([tube(t, [6, 7.500, 7, 5, 2.400], 24)], C.green, 2.2, 'scale')
+  return path('M-28-6Q-42-8-44-20-34-20-29-14-26-24-16-26-18-12-26-5Z', C.olive, 1.2) + ink('M-29-9L-38-16M-27-9L-21-21', .8) + fuse([tube(t, [6, 7.500, 7, 5, 2.400], 24)], '#26ae9a', 2.2, 'scale') + ink('M-25-4Q-18 10-6 3T1-18', 1.4, '#f7e39a')
     + ink('M5-34Q14-33 16-46', 4) + ink('M5-34Q14-33 16-46', 2.4, C.flesh) + path('M-2-43Q-2-38-6-37-10-35-9-30-6-26-7-20 0-15 7-20 5-26 7-30 9-35 6-37 2-38 2-43Z', C.flesh, 1.3) + ink('M-7-35Q-13-29-7-23L-2-24', 4) + ink('M-7-35Q-13-29-7-23L-2-24', 2.4, C.flesh)
+    + path('M-9-33Q-2-31 6-33L6-22Q-2-18-7-22Z', C.blue, 1) + ink('M-7-29L-1-26 6-29M-7-22L6-23', 1.1, C.goldLight)
     + path('M-6-42Q-10-55 1-56 10-55 7-43 4-45 5-49-2-51-3-45-4-38-8-32-8-25-13-22-14-32-6-42Z', C.ochre, 1.3) + path(oval(1, -46, 4, 5), C.flesh, .9) + ink('M0-46.500h.8M3-46.500h.8M1-43.500h2M-10-26Q-8-36-5-42M-7-30Q-5-38-4-44', .9) + path('M-5-51Q0-58 7-51Q1-54-5-51Z', C.gold, .8)
     + path(oval(17, -52, 5, 6), C.gold, 1.1) + path(oval(17, -52, 3.2, 4.200), C.cream, .7);
 }

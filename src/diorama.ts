@@ -1,7 +1,7 @@
 // 問題の画面に添える、小さな舞台。いる世界の景色と住人が、問題ごとに少しずつ違う顔ぶれで並ぶ
 import { backdrop } from './backdrop.ts';
 import { figure } from './hero.ts';
-import { C, INK, flat, ink, pick, put, reseed, rnd } from './ink.ts';
+import { C, INK, flat, ink, oval, pick, range, tex, put, reseed, rnd } from './ink.ts';
 import * as L from './life.ts';
 import * as O from './lore.ts';
 import * as A from './scenery.ts';
@@ -31,9 +31,13 @@ export function diorama(no: number): { ground: string; sky: string; back: string
   const [s1, s2] = draw(sky, 2), water = !world;
   const hill = `M-60 110V${62 + shift() / 2}Q60 ${50 + shift()} 160 68T450 ${60 + shift() / 2}V110Z`, near = water ? 'M-60 110V84Q90 74 172 88 200 93 214 110Z' : `M-60 110V84Q110 ${78 + shift() / 3} 240 86T450 84V110Z`;
   const waves = water ? ink('M150 82q8-6 16 0t16 0M250 76q8-6 16 0t16 0M330 88q8-6 16 0t16 0M206 96q8-6 16 0t16 0M290 98q8-6 16 0t16 0', 1.4, C.bone, .5) : '';
-  const floor = `<svg class="stage" viewBox="0 0 390 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${flat(hill, ground[0])}`
+  const flecks = flat(range(64, k => oval(k * 71 % 390, 85 + k * 13 % 16, 1 + k % 3, .7)).join(''), C.bone, .35);
+  const trim = [A.splash, A.fern, A.sheaf, ink('M-16 0H0M3 0H17M-9-4H9', 2, C.stone), A.crystal(C.blue), A.star(7)][world];
+  const floor = `<svg class="stage" viewBox="0 0 390 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${flat(hill, ground[0])}${ink(hill, 1.5, C.goldLight, .5)}${tex(hill, 'grain', .65)}`
     + bit(b1, 34 + shift(), 62) + bit(b2, 98 + shift(), 66) + bit(b3, 366 + shift(), 70, rnd() < .5)
-    + waves + flat(near, water ? '#a08a58' : ground[1]) + people.map((p, k) => bit(p, spots[k] + shift(), water ? 88 : 90, rnd() < .5)).join('')
+    + waves + flat(near, water ? '#a08a58' : ground[1]) + ink(near, 1.3, '#fff3c4', .6) + flecks
+    + [124, 206, 371].map(x => put(x, 96, world === 4 ? .36 : .56, trim)).join('') + flat(oval(178, 96, 21, 3), '#100b19', .47)
+    + people.map((p, k) => bit(p, spots[k] + shift(), water ? 88 : 90, rnd() < .5)).join('')
     + `</svg><span class="hero">${figure}${TRUCE}</span>`;
   return { ground: floor, sky: `<svg class="sky l" viewBox="-32 -26 64 52" aria-hidden="true">${bit(s1, 0, 0)}</svg><svg class="sky r" viewBox="-32 -26 64 52" aria-hidden="true">${bit(s2, 0, 0, true)}</svg>`, back: backdrop(no, world, ground[1]) };
 }

@@ -1,20 +1,44 @@
 // 地図を貫く物語の絵。旅人は火の鳥を追って海から天へ登り、鳥は天で燃えて卵になり、また海へ落ちる
 import { C, INK, curve, flat, glow, ink, oval, path, put, range, rnd, seg, tex, tube, type P } from './ink.ts';
 
-const FIRE = ['#8c2f1f', '#b8452b', '#d9752f', '#eda73c', '#f6dc8c'];
-const feather = (x: number, y: number, turn: number, len: number, w: number, f: string) => put(x, y, 1, path(`M0 0Q${w} ${-len * .5} ${w * .3} ${-len}Q${-w} ${-len * .6} 0 0Z`, f, .9) + ink(`M0 0Q${w * .3} ${-len * .5} ${w * .25} ${-len * .85}`, .6), false, turn);
-const plume = (p: P[], f: string) => path(tube(p, [2.500, 2, 1.500, 1], 22), f, 1) + put(p[p.length - 1][0], p[p.length - 1][1], 1, path(oval(0, 0, 5, 6), FIRE[3], 1) + path(oval(0, 0, 2.600, 3.200), C.blue, .7));
+const FIRE = ['#8b1d33', '#d83724', '#ff701d', '#ffb831', '#fff09a'];
+// 羽先には切り込みを入れ、片側だけ明るくする
+const feather = (x: number, y: number, turn: number, len: number, w: number, f: string) => {
+  const tip = w * .65;
+  const d = `M0 0Q${w} ${-len * .27} ${w * .72} ${-len * .54}L${w * .38} ${-len * .49}Q${w} ${-len * .7} ${tip} ${-len}Q${-w * .4} ${-len * .74} ${-w * .52} ${-len * .42}L${-w * .2} ${-len * .5}Q${-w * .7} ${-len * .22} 0 0Z`;
+  return put(x, y, 1, path(d, f, .95)
+    + flat(d, 'url(#feather)', .55)
+    + flat(`M0-2Q${-w * .5} ${-len * .43} ${tip * .84} ${-len * .91}Q0 ${-len * .43} 0-2Z`, FIRE[4], .92), false, turn);
+};
+const plume = (p: P[], f: string) => {
+  const [x, y] = p[p.length - 1], [a, b] = p[p.length - 2];
+  return path(tube(p, [3, 2.6, 1.8, 2], 22), f, 1)
+    + ink('M' + p.map(point => point.join(' ')).join('L'), .85, FIRE[4], .78)
+    + put(x, y, 1, path('M0 6Q-10 1-5-7L-4-4Q0-8 0-14Q10-1 4 4Z', 'url(#feather)', 1)
+      + path(oval(0, -1, 3.2, 4), '#224768', .7) + flat(oval(-.7, -1, 1.6, 2.5), '#66efcf'), false, Math.atan2(x - a, b - y) * 180 / Math.PI);
+};
 export function firebird(): string {
-  const wing = (s: number) => range(8, k => feather(s * (5 + k * 3.600), -6 - k * 2.200, s * (118 - k * 14), 34 + k * 2.500 - (k > 5 ? (k - 5) * 4 : 0), 7, FIRE[k % 2 ? 1 : 2])).join('') + range(6, k => feather(s * (4 + k * 4), -7 - k * 2.600, s * (100 - k * 13), 19, 6, FIRE[3])).join('') + ink(`M${s * 3}-7Q${s * 18}-22 ${s * 34}-22`, 3.4) + ink(`M${s * 3}-7Q${s * 18}-22 ${s * 34}-22`, 1.8, FIRE[4]);
+  const wing = range(9, k => feather(6 + k * 3.6, -5 - k * 2.3, 122 - k * 12, 31 + k * 2.3, 10, FIRE[k % 2 ? 1 : 2])).join('')
+    + path('M2-9Q17-28 40-26Q32-12 22-7Q10 2 1 1Z', FIRE[1], 1.2)
+    + range(7, k => feather(4 + k * 3.7, -4 - k * 2, 116 - k * 13, 23, 7.5, FIRE[3])).join('')
+    + ink('M5-6Q14-26 34-25', 3.6) + ink('M5-6Q14-26 34-25', 2, FIRE[4]);
   return glow(84, .9)
     + plume([[-2, 14], [-14, 34], [-10, 56], [-28, 74]], FIRE[1]) + plume([[2, 14], [12, 36], [6, 58], [20, 80]], FIRE[1]) + plume([[0, 14], [2, 40], [-10, 66], [-4, 96]], FIRE[2])
-    + wing(-1) + wing(1) + path('M0 20Q-10 6-7-8-5-20 0-24 6-20 7-8 10 6 0 20Z', FIRE[2], 1.6) + tex('M0 18Q-9 6-6-8 6-8 6-8 9 6 0 18Z', 'scale', .8)
-    + path('M-5-20Q-7-32 2-34 8-33 7-28L15-31 7-23Q5-18 0-16Z', FIRE[3], 1.4) + ink('M2-28h1.500', 1.8) + ink('M0-34Q-4-42-9-42M2-34Q1-43-2-47M4-34Q6-41 5-46', 1.5, FIRE[1])
+    + put(0, 0, 1, wing, true) + wing
+    + path('M0 23C-11 6-14-4-6-19L0-28Q3-20 9-11Q14 2 0 23Z', 'url(#feather)', 1.6)
+    + tex('M0 18Q-9 6-6-8H6Q9 6 0 18Z', 'scale', .74)
+    + path('M-8-15L0-21 8-15 7-6 0 1-8-7Z', FIRE[3], 1.1) + path('M-4-10L0-15 4-10 0-4Z', '#246778', 1)
+    + put(1, -28, 1.06, headRight(0, 0), false, -14)
     + range(6, () => { const x = rnd(-44, 44), y = rnd(34, 96); return path(`M${x} ${y}q3 4 0 8q-3-4 0-8Z`, FIRE[4], .6); }).join('');
 }
 // 背景に紛れないよう、輪郭を明るく縁取る
 const rim = (art: string) => `<g stroke="${C.cream}" stroke-width="5">${art.replace(/<path[^>]*url\([^>]*>/g, '').replace(/ stroke="[^"]*" stroke-width="[^"]*"/g, '')}</g>` + art;
-const headRight = (x: number, y: number, f = FIRE[3]) => put(x, y, 1, path('M-6 4Q-8-7 1-9 7-8 7-3L15-1 6 3Q4 8-1 9Z', f, 1.4) + ink('M1-3h1.600', 1.9) + ink('M-1-9Q-5-17-11-16M1-9Q0-18-4-21M3-9Q5-16 3-21', 1.6, FIRE[1]));
+const headRight = (x: number, y: number) => put(x, y, 1,
+  path('M-5-4Q-12-4-18-12Q-9-7-4-9Q-11-13-12-21Q-4-14 1-13L-1-22Q5-17 4-7', 'url(#feather)', 1)
+  + path('M-7 6Q-9-8 1-10Q8-9 8-3L15 0 6 4Q3 10-2 9', FIRE[3], 1.3)
+  + path('M7-4Q15-4 16 2L13 1 6 3Z', FIRE[4], 1)
+  + flat('M-6-5Q0-2 6-5Q5 4 0 2Z', FIRE[0]) + path(oval(2, -2, 1.9), INK, .7)
+  + flat(oval(2.6, -2.6, .76), '#fff') + ink('M-3 3L0 6 4 4', 1.4, FIRE[4]));
 const plumes = (list: P[][]) => list.map((p, k) => plume(p, FIRE[k % 2 + 1])).join('');
 // 低く滑るように飛ぶ
 const glide = () => plumes([[[-14, 2], [-36, 10], [-56, 4], [-78, 14]], [[-14, 0], [-38, -2], [-58, -10], [-82, -4]], [[-14, 4], [-32, 18], [-52, 20], [-66, 32]]]) + range(7, k => feather(-6 + k * 2.4, -4, -64 + k * 13, 46 - Math.abs(k - 2) * 3, 7, FIRE[k % 2 ? 1 : 2])).join('')
@@ -35,7 +59,7 @@ export const fallen = (turn: number) => {
   const a = turn * Math.PI / 180, x = -Math.sin(a) * 11, y = Math.cos(a) * 11;   // 羽根のまん中を原点に
   return glow(18, 1) + feather(x, y, turn, 22, 6, FIRE[2]) + feather(x, y, turn + 5, 13, 4, FIRE[4]);
 };
-const shell = glow(40) + path('M0-15Q11-12 11 2 10 13 0 13-10 13-11 2-11-12 0-15Z', FIRE[3], 1.5) + tex('M2-14Q11-11 11 2 10 13 0 13 8 4 2-14Z', 'hatch') + ink('M-10-1l5 4 5-4 5 4 5-4M-8-7l4 3 4-3 4 3 4-3', 1.1, FIRE[0]);
+const shell = glow(32, .7) + path('M0-15Q11-12 11 2 10 13 0 13-10 13-11 2-11-12 0-15Z', C.gold, 1.5) + flat(oval(-4, -9, 1.6, 3), '#fffce0') + tex('M2-14Q11-11 11 2 10 13 0 13 8 4 2-14Z', 'hatch') + path(oval(0, 6, 2.6), '#185873', .8) + ink('M-10-1l5 4 5-4 5 4 5-4M-8-7l4 3 4-3 4 3 4-3', 1.1, FIRE[0]);
 export const egg = shell;
 // 2周目はひびが入り、3周目からは雛になっている
 export const cracked = shell + ink('M-9-5l6 5-3 5 7 4M3-14l-3 6 6 4M9-3l-5 3', 1.6) + path('M-1-15L-6-9 1-7 4-13Z', '#fff3c4', 1);
@@ -64,11 +88,11 @@ export const athanor = path(seg([[-16, 0], [-14, -26], [14, -26], [16, 0]]), C.s
   + ink(curve([[0, -53], [-8, -64], [8, -74], [-6, -86], [10, -98]]), 5, INK, .5) + ink(curve([[0, -53], [-8, -64], [8, -74], [-6, -86], [10, -98]]), 3, C.cream, .9);
 export const bell = ink('M0 0V5', 3) + path('M-4 5Q-7 8-8 18-9 24-13 27H13Q9 24 8 18 7 8 4 5 0 3-4 5Z', C.gold, 1.6) + tex('M2 4Q7 8 8 18 9 24 13 27H4Q6 14 2 4Z', 'hatch') + ink('M-10 23H10M-7 13H7', .9) + path(oval(0, 29, 3), C.woodDark, 1);
 // 羽ばたける火の鳥。奥の翼、体、手前の翼の順に重ねる
-const side = (d: number, n = 1) => range(8, k => feather(-7 + k * 2.4, -3, -72 + k * 14 + d, (54 - Math.abs(k - 2) * 3) * n, 9, FIRE[k % 2 ? 1 : 2])).join('') + range(6, k => feather(-3 + k * 2.6, -2, -62 + k * 16 + d, 30 * n, 7, FIRE[3])).join('');
+const side = (d: number, n = 1) => range(8, k => feather(-7 + k * 2.4, -3, -70 + k * 11 + d, (61 - Math.abs(k - 4) * 3) * n, 9, FIRE[k % 2 ? 1 : 2])).join('') + range(6, k => feather(-3 + k * 2.6, -2, -64 + k * 13 + d, 31 * n, 7, FIRE[3])).join('');
 const edge = (a: string) => `<g stroke="${C.cream}" stroke-width="5">${a.replace(/<path[^>]*url\([^>]*>/g, '').replace(/ stroke="[^"]*" stroke-width="[^"]*"/g, '')}</g>`;
 export const flyer = () => {
   const tail = plumes([[[-14, 2], [-36, 10], [-56, 4], [-78, 14]], [[-14, 0], [-38, -2], [-58, -10], [-82, -4]], [[-14, 4], [-32, 18], [-52, 20], [-66, 32]]]);
   const trunk = path(tube([[-16, 2], [-2, 1], [12, -4], [20, -13], [25, -17]], [2, 9, 8, 4.5, 4], 24), FIRE[2], 1.6) + tex(tube([[-12, 3], [0, 3], [12, -2]], [2, 6, 5], 14), 'scale', .8) + headRight(28, -19);
-  const far = side(16, .92), near = side(0);
+  const far = side(14, 1.12), near = side(-6);
   return glow(84, .8) + `<g class="flap far">${edge(far)}${far}</g>` + edge(tail + trunk) + tail + trunk + `<g class="flap">${edge(near)}${near}</g>`;
 };

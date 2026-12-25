@@ -16,7 +16,7 @@ function finish(omen: HTMLElement, x: number, y: number, t: number, hit: number,
   act(all('.pillar')[0], [{ transform: at(0, 12, ' scale(.3,0)'), opacity: 0 }, { transform: at(0, 12, ' scale(1.3,1.2)'), opacity: 1 }], 420, { delay: t + 260, easing: OUT });
   all('.spark').forEach((e, k) => { const a = k * 2.4; act(e, [{ transform: at(Math.cos(a) * 90, Math.sin(a) * 36), opacity: 0 }, { opacity: 1, offset: .2 }, { transform: at(Math.cos(a + 1.4) * 34, -120 - k * 9), opacity: 0 }], 700, { delay: t + 100 + k * 30, easing: 'ease-in' }); });
 }
-const FLASK = '<svg viewBox="-24 -40 48 60"><path d="M-6-34H6V-14Q20-8 18 6 14 18 0 18-14 18-18 6-20-8-6-14Z" fill="#e6f2dc" stroke="#2a1c22" stroke-width="3"/><path d="M-16-1Q-8-5 0-1T16-1Q19 14 0 15-19 14-16-1Z" fill="#3fd6a4"/><path d="M-9-35H9" stroke="#2a1c22" stroke-width="5"/><circle cx="-6" cy="5" r="2.500" fill="#fff"/><circle cx="5" cy="8" r="1.800" fill="#fff"/></svg>';
+const FLASK = '<svg viewBox="-24 -40 48 60"><path d="M-6-34H6V-14Q20-8 18 6 14 18 0 18-14 18-18 6-20-8-6-14Z" fill="#e6f2dc" stroke="#2a1c22" stroke-width="3"/><path d="M-16-1Q-8-5 0-1T16-1Q19 14 0 15-19 14-16-1Z" fill="url(#glass)"/><path d="M-9-37H9V-30H-9Z" fill="url(#leaf-gold)" stroke="#2a1c22" stroke-width="2"/><path d="M-13 1Q-14-6-8-9" fill="none" stroke="#fff" stroke-width="2"/><circle cx="-6" cy="5" r="2.500" fill="#fff"/><circle cx="5" cy="8" r="1.800" fill="#fff"/></svg>';
 type Pick = (s: string) => HTMLElement[];
 type Play = (all: Pick, at: ReturnType<typeof T>, hit: number, room: { side: number; top: number; hand: number; open: number }) => void;
 interface Scene { hit: number; art: () => string; play: Play }

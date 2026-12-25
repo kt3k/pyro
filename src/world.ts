@@ -44,6 +44,19 @@ const waves = (y0: number, y1: number, gap: number, c: string, o: number, w = 1,
 const calm = (blocks: number[][]) => (x: number, y: number) => blocks.some(([bx, by, rx, ry]) => ((x - bx) / rx) ** 2 + ((y - by) / ry) ** 2 < 1);
 
 // ---- 1. 海獣の海 ----
+// 海図の等深線と波の白い縁。小さい波は既存の波線の間に散らす
+const breakers = (x: number, y: number, size: number) => put(x, y, size,
+  path('M-47 6C-28 6-28-18-9-16Q4-13-2-4Q-6-1-8-6Q-4-11-11-9Q-17-6-13 0C3 12 5-14 24-9Q36-4 27 2Q20 2 23-4Q16-1 21 6Q29 11 45 6Q25 16-2 8Q-14 14-24 9Z', '#41686a', 1)
+  + ink('M-45 6C-28 6-28-18-9-16Q4-13-2-4Q-6-1-8-6M-4 3C6 3 6-14 24-9Q36-4 27 2M-36 10Q-23 13-17 8M20 7Q26 11 43 6', 2.2, C.cream)
+  + ink('M-31 5L-19-5M-25 6L-17-1M1 6L13-2M8 7L16 1', 1.2, C.bone, .65)
+  + flat(oval(-22, -19, 2) + oval(-17, -24, 1.2) + oval(15, -14, 1.6), C.cream));
+const tide = () => {
+  const contour = 'M-20 221Q163 174 168 265T275 341Q439 291 440 501Q388 617 287 566T124 615C93 649 8 578-33 638Z';
+  return ink(contour, 1, C.cream, .3)
+    + ink('M-23 235Q153 192 155 269T275 355Q424 306 430 496Q388 600 290 553T114 602C90 632 8 562-26 625', .8, C.cream, .24)
+    + [[37, 383, .68], [323, 510, .52], [125, 632, .58], [274, 763, .65], [184, 240, .55]].map(([x, y, s]) => breakers(x, y, s)).join('');
+};
+
 const sea = () => {
   const isle = (w: number) => path(curve([[-w, 0], [-w * .8, -7], [-w * .2, -11], [w * .5, -8], [w, 0], [w * .3, 6], [-w * .5, 5]], true), C.paper, 1.2) + ink(curve([[-w * 1.1, 4], [-w * .4, 11], [w * .4, 11], [w * 1.1, 3]]) + curve([[-w * 1.15, 8], [0, 17], [w * 1.15, 7]]), .8, C.cream, .8);
   const harbour = isle(74) + stack([[-46, -4, .72, A.house({ roof: C.red })], [-14, -8, .7, A.house({ roof: C.ochre, thatch: true })], [50, -5, .8, A.lighthouse], [12, 1, .66, A.house({ roof: C.blue, d: 20 })], [-62, 0, .5, A.oak()], [34, 2, .6, L.folk()]]);
@@ -51,7 +64,7 @@ const sea = () => {
   const swells = [[200, 750], [354, 664], [232, 566], [30, 676]].map(([x, y]) => put(x, y, rnd(.6, .8), L.swell)).join('');
   // 沖は長いうねり、岸は静かな水面
   const deep = ink(range(14, k => { const y = 706 + k * 18; return `M${rnd(-40, 0).toFixed(0)} ${y}` + 'q14-9 28 0t28 0'.repeat(8); }).join(''), 1.1, INK, .34) + ink(range(26, () => `M${rnd(0, 380).toFixed(0)} ${rnd(74, 116).toFixed(0)}h${rnd(8, 26).toFixed(0)}`).join(''), .9, C.cream, .5);
-  return paper(C.blueDark) + waves(118, 700, 15, INK, .3, 1, calm([[92, 800, 100, 60], [290, 470, 120, 60], [318, 205, 90, 50], [50, 560, 60, 50], [334, 800, 60, 50], [316, 316, 62, 40]])) + deep + waves(110, 960, 30, C.cream, .4, .9, calm([[92, 800, 90, 50], [318, 205, 80, 40]])) + swells
+  return paper(C.blueDark) + waves(118, 700, 15, INK, .3, 1, calm([[92, 800, 100, 60], [290, 470, 120, 60], [318, 205, 90, 50], [50, 560, 60, 50], [334, 800, 60, 50], [316, 316, 62, 40]])) + deep + waves(110, 960, 30, C.cream, .4, .9, calm([[92, 800, 90, 50], [318, 205, 80, 40]])) + swells + tide()
     + `<path d="M0 60Q50 74 90 46T200 60 300 34 400 58V-4H0Z" fill="#8f9160" />` + ink('M0 60Q50 74 90 46T200 60 300 34 400 58', 1.4) + ink('M0 67Q50 81 92 53T200 67 300 41 400 65M0 74Q50 88 94 60T200 74 300 48 400 72', .9, C.cream, .8) + A.grass(60, 0, 400, -30, 44)
     + shoal(182, 662, 4, C.gold, true) + shoal(312, 616, 5, C.red, true) + shoal(20, 252, 5, C.bone, false) + put(358, 806, .84, O.ripples)
     + stack([...scatter(34, 20, -30, 50, 34, [], () => pick([A.oak(), A.pine(), A.bush()]), .5, .7), [92, 160, 1, harbour], [318, 208, .74, A.whale() + put(6, 6, 2.6, A.splash)], [276, 478, 1.08, A.serpent()], [52, 566, 1.05, L.mermaid()], [316, 318, 1.05, A.whirl], [338, 896, .55, A.compass(46)]])
@@ -198,7 +211,7 @@ export function place(k: number, top: number): string {
   const n = k % PLACES.length, { art, alive } = PLACES[n];
   if (!cache[n]) {
     reseed(n * 101 + 7);
-    const trail = (TRAIL[n] ?? []).map(([x, y, turn]) => put(x, y, 1, O.fallen(turn))).join('');
+    const trail = (TRAIL[n] ?? []).map(([x, y, turn]) => put(x, y, 1.2, O.fallen(turn))).join('');
     cache[n] = `<svg viewBox="0 ${-UP} 400 ${UP + HEIGHT + DOWN}" preserveAspectRatio="none">${art()}${trail}</svg>` + alive().map((a, i) => moving(...a, i * 1.7)).join('');
   }
   // 天から落ちた卵が海に浮かぶ。周を重ねるごとに孵っていく

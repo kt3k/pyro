@@ -4,7 +4,7 @@ import { calm, showing } from '../act.ts';
 import { picker, say, words } from '../i18n.ts';
 import { flourish, page } from '../pages.ts';
 import { read } from '../plot.ts';
-import { frontier } from '../progress.ts';
+import { S, frontier } from '../progress.ts';
 import { open, tell } from '../tale.ts';
 import { front } from '../title.ts';
 import { swap } from '../swap.ts';
@@ -105,6 +105,6 @@ export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
 // 地図の上の、本のボタン。見たことのある頁を、はじめから読み返せる
 export function Story({ el, on }: Context) {
   el.setAttribute('aria-label', say('story'));
-  on('click', () => { if (!showing.get()) tell(read(frontier() - 1), { cue: false }); });
+  on('click', () => { if (!showing.get()) tell(read(frontier() - 1, !!S.caught), { cue: false }); });
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2.500 4.500V19Q8 17.500 12 20.500 16 17.500 21.500 19V4.500Q16 3 12 6ZM12 6V20.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/><path d="M5.500 8.500Q8 8 9.500 9M5.500 12Q8 11.500 9.500 12.500M18.500 8.500Q16 8 14.500 9M18.500 12Q16 11.500 14.500 12.500" fill="none" stroke="currentColor" stroke-width="1.200"/></svg>';
 }

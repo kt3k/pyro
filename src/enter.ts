@@ -76,13 +76,13 @@ export async function ignite(n: number, live: () => boolean) {
 
 // 3. 陣の輪、線と穴、お題、元素、操作ボタンの順に組み上がる
 export async function assemble() {
-  const { stage, board } = game.get()!, { goal, w } = stage, h = stage.cells.length / w;
+  const { stage, board } = game.get()!, { goal, w, caught } = stage, h = stage.cells.length / w;
   const circle = $('circle'), fx = $('fx'), title = $('title'), iris = $('iris'), box = $('board'), side = circle.clientWidth, size = box.clientWidth / w;
   const c = goal ? COLOR[L.fam(goal)] : '#e9e2ff', mid = circle.getBoundingClientRect(), cx = mid.x + mid.width / 2, cy = mid.y + mid.height / 2;
   const live = begin();
   pace(BUILD);
   fx.style.setProperty('--c', c);
-  fx.innerHTML = '<i class="arm"></i><i class="arm"></i>' + '<div class="wave"></div>'.repeat(3) + `<div id="banner" class="small">${goal ? say('only', { x: label(goal) }) : say('none')}</div>`;
+  fx.innerHTML = '<i class="arm"></i><i class="arm"></i>' + '<div class="wave"></div>'.repeat(3) + `<div id="banner" class="small">${caught ? say('choose') : goal ? say('only', { x: label(goal) }) : say('none')}</div>`;
 
   // 紋章が陣の位置へ動いて、輪に変わる
   iris.hidden = false;
@@ -105,13 +105,14 @@ export async function assemble() {
 
   // 穴と線は中央から外へ
   const far = (i: number) => Math.hypot(i % w - (w - 1) / 2, Math.floor(i / w) - (h - 1) / 2);
+  box.querySelectorAll<HTMLElement>('.rock').forEach(e => act(e, { transform: [`${e.style.transform} translateY(-46px)`, e.style.transform], opacity: [0, 1] }, 420, { delay: 1300, easing: 'cubic-bezier(.5,0,.9,.6)' }));
   box.querySelectorAll<HTMLElement>('.well').forEach((e, i) => act(e, { transform: [`${e.style.transform} scale(0)`, `${e.style.transform} scale(1)`], opacity: [0, 1] }, 420, { delay: 1000 + far(i) * 170, easing: POP }));
   box.querySelectorAll<HTMLElement>('.way').forEach(e => act(e, { transform: [`${e.style.transform} scaleX(0)`, `${e.style.transform} scaleX(1)`], background: ['#fff2c4', '#ffe39a', '#a08b5e'] }, 450, { delay: 1200 + far(+e.dataset.w!.split('-')[0]) * 170 }));
 
   [...new Set(stage.cells.map((_, i) => far(i)))].sort((a, b) => a - b).forEach((r, k) => cue('peg', 1200 + r * 170, k + 2));
 
   // お題の印が中央に大きく現れてから、上の札へ収まる
-  const G = 1700, sign = $('goal').querySelector('svg');
+  const G = 1700, sign = caught ? null : $('goal').querySelector('svg');   // 結末が2つあるときは、左右の札が順に出る
   cue('goal', G + 220, goal);
   if (sign) {
     const r = sign.getBoundingClientRect(), to = `translate(${cx - r.x - r.width / 2}px,${cy - r.y - r.height / 2}px)`, K = 3.2, opt = { delay: G, easing: 'linear', fill: 'backwards' } as const;
@@ -120,10 +121,10 @@ export async function assemble() {
   }
   fx.querySelectorAll('.wave').forEach((e, k) => act(e, [{ transform: 'scale(.15)', opacity: 0 }, { opacity: .9, offset: .2 }, { transform: 'scale(1.2)', opacity: 0 }], 850, { delay: k < 2 ? G + 120 + k * 180 : 4250, easing: 'ease-out' }));
   act($('banner'), [{ opacity: 0, transform: 'scale(1.5)' }, { opacity: 1, transform: 'scale(1)', offset: .22 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(.9)' }], 1250, { delay: G + 180 });
-  act($('goal').querySelector('div')!, { opacity: [0, 1], transform: ['translateX(24px)', 'none'] }, 350, { delay: G + 1200, easing: OUT });
+  $('goal').querySelectorAll(':scope>div').forEach((e, k) => act(e, { opacity: [0, 1], transform: ['translateX(24px)', 'none'] }, 350, { delay: G + 1200 + k * 250, easing: OUT }));
 
   // 元素が下の段から順に落ちてきて、穴にはまる
-  const order = board.map((p, i) => p ? i : -1).filter(i => i >= 0).sort((a, b) => Math.floor(b / w) - Math.floor(a / w) || a % w - b % w), gap = Math.min(130, 1000 / order.length);
+  const order = board.map((p, i) => p && p.v !== L.ROCK ? i : -1).filter(i => i >= 0).sort((a, b) => Math.floor(b / w) - Math.floor(a / w) || a % w - b % w), gap = Math.min(130, 1000 / order.length);
   order.forEach((i, k) => {
     const e = box.querySelector<HTMLElement>(`.tile[data-i="${i}"]`)!, tx = i % w * size, ty = Math.floor(i / w) * size, at = (d: number, s = '') => `translate(${tx}px,${ty - d}px)${s}`, delay = G + 1250 + k * gap;
     act(e, [{ transform: at(side * .8), opacity: 0, easing: 'cubic-bezier(.5,0,.9,.6)' }, { opacity: 1, offset: .15 }, { transform: at(0, ' scale(1.12,.88)'), offset: .62, easing: 'ease-out' }, { transform: at(9), offset: .8, easing: 'ease-in' }, { transform: at(0), opacity: 1 }], 560, { delay });

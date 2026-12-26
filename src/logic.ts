@@ -1,17 +1,19 @@
 // 合成ルール・ステージ生成・ヒント探索。画面には依存しない。
-// マスの値: 0 = 空き、1〜27 = 族(0:丸 1:六角 2:八角) * 9 + 数字(1〜9)
-export type Course = 'basic' | 'easy' | 'normal' | 'hard';
+// マスの値: 0 = 空き、1〜27 = 族(0:丸 1:六角 2:八角) * 9 + 数字(1〜9)、28 = 岩
 export type Move = [from: number, to: number];
 export interface Stage {
   w: number;        // 横のマス数
   cells: number[];
   goal: number;     // 0 = 全部消す、それ以外 = その元素1つだけ残す
-  tip?: 'tip1' | 'tip2' | 'tip3' | 'tip4';     // 添える説明。文は locales にある
+  caught?: number;  // 天球の終わりだけにある、もう1つの結末。この元素を残すと、鳥をつかまえたことになる
+  tip?: 'tip1' | 'tip2' | 'tip3' | 'tip4' | 'tip5' | 'choose';     // 添える説明。文は locales にある
 }
 
 export const fam = (v: number) => Math.floor((v - 1) / 9);
 export const num = (v: number) => (v - 1) % 9 + 1;
 export const el = (f: number, n: number) => f * 9 + n;
+export const ROCK = 28;                                    // 動かず、落ちず、合成もできない
+export const count = (cells: number[]) => cells.reduce((n, v) => n + (v && v !== ROCK ? 1 : 0), 0);   // 残っている元素の数
 
 // 合成結果。0 = 対消滅、-1 = 合成できない（10以上）
 export function merge(a: number, b: number): number {
@@ -25,17 +27,21 @@ export function fallMap(cells: number[], w: number): number[] {
   const h = cells.length / w, from: number[] = Array(cells.length).fill(-1);
   for (let c = 0; c < w; c++) {
     let k = h - 1;
-    for (let r = h - 1; r >= 0; r--) if (cells[r * w + c]) from[k-- * w + c] = r * w + c;
+    for (let r = h - 1; r >= 0; r--) {
+      if (cells[r * w + c] === ROCK) k = r;                // 岩の上に積もる
+      if (cells[r * w + c]) from[k-- * w + c] = r * w + c;
+    }
   }
   return from;
 }
 
+const free = (v: number) => v > 0 && v !== ROCK;
 export const adjacent = (i: number, j: number, w: number) =>
   Math.abs(i % w - j % w) + Math.abs(Math.floor(i / w) - Math.floor(j / w)) === 1;
 
 // i を j に重ね、浮いた元素を落とす。できなければ null
 export function play(cells: number[], i: number, j: number, w: number): number[] | null {
-  if (!cells[i] || !cells[j] || !adjacent(i, j, w)) return null;
+  if (!free(cells[i]) || !free(cells[j]) || !adjacent(i, j, w)) return null;
   const r = merge(cells[i], cells[j]);
   if (r < 0) return null;
   const t = cells.slice();
@@ -47,34 +53,37 @@ export function moves(cells: number[], w: number): Move[] {
   const out: Move[] = [];
   for (let i = 0; i < cells.length; i++) for (const d of [-w, -1, 1, w]) {
     const j = i + d;
-    if (cells[i] && cells[j] && adjacent(i, j, w) && merge(cells[i], cells[j]) >= 0) out.push([i, j]);
+    if (free(cells[i]) && free(cells[j]) && adjacent(i, j, w) && merge(cells[i], cells[j]) >= 0) out.push([i, j]);
   }
   return out;
 }
 
 // goal: 0 = 全部消す、それ以外 = その元素1つだけ残す
 export function isClear(cells: number[], goal: number): boolean {
-  const left = cells.filter(Boolean);
-  return goal ? left.length === 1 && left[0] === goal : left.length === 0;
+  return goal ? count(cells) === 1 && cells.includes(goal) : count(cells) === 0;
 }
 
-// 全手順を調べ、各結末に「でたらめに触って」着く確率を返す
-export function outcomes(start: number[], w: number): Map<number, number> {
-  const n = start.filter(Boolean).length, fin = new Map<number, number>();
+// 結末ごとの易しさ。残り3個まででたらめに動かし、そこから先は読み切れる人が、その結末に着ける確率
+const SIGHT = 3;
+export function ease(start: number[], w: number): Map<number, number> {
+  const n = count(start), fin = new Map<number, number>(), seen = new Map<string, Set<number>>();
+  // この盤面から着ける結末
+  const ends = (s: number[]): Set<number> => {
+    const key = String.fromCharCode(...s), k = count(s);
+    if (k <= 1) return new Set([k ? s.find(free)! : 0]);
+    let out = seen.get(key);
+    if (!out) { out = new Set(moves(s, w).flatMap(([i, j]) => [...ends(play(s, i, j, w)!)])); seen.set(key, out); }
+    return out;
+  };
   const levels = Array.from({ length: n + 1 }, () => new Map<string, number>());
   levels[n].set(String.fromCharCode(...start), 1);
   for (let k = n; k >= 0; k--) {
     for (const [key, p] of levels[k]) {
       const s = Array.from(key, c => c.charCodeAt(0));
-      if (k <= 1) {
-        const g = Math.max(...s);
-        fin.set(g, (fin.get(g) || 0) + p);
-        continue;
-      }
+      if (k <= SIGHT) { for (const g of ends(s)) fin.set(g, (fin.get(g) || 0) + p); continue; }
       const ms = moves(s, w);
       for (const [i, j] of ms) {
-        const t = play(s, i, j, w)!, q = String.fromCharCode(...t);
-        const level = levels[t.filter(Boolean).length];
+        const t = play(s, i, j, w)!, q = String.fromCharCode(...t), level = levels[count(t)];
         level.set(q, (level.get(q) || 0) + p / ms.length);
       }
     }
@@ -115,55 +124,63 @@ const FIXED: Stage[] = [
   { w: 3, cells: [el(0, 1), el(0, 2), el(1, 3)], goal: 0, tip: 'tip3' },
   { w: 3, cells: [el(0, 3), el(0, 2), el(1, 1)], goal: el(2, 4), tip: 'tip4' },
 ];
-// [横, 縦, 素材数, 目標とする「でたらめに解ける確率」]
-type Recipe = [w: number, h: number, n: number, chance: number];
-const BASIC: Recipe[] = [[2, 2, 4, .2], [2, 2, 4, .1], [3, 2, 5, .06], [3, 2, 5, .03], [3, 2, 6, .015], [3, 2, 6, .006]];
-const ENDLESS: Partial<Record<Course, Recipe[]>> = {
-  easy: [[2, 2, 4, .1], [3, 2, 5, .06]],
-  normal: [[3, 2, 6, .012], [3, 3, 7, .008]],
-  hard: [[3, 3, 8, .003], [3, 3, 9, .002]],
-};
-export const COURSES: Course[] = ['basic', 'easy', 'normal', 'hard'];
-export const BASIC_COUNT = FIXED.length + BASIC.length;
 
-// 一本道の通し番号を、コースとその中の番号に直す
-const EASY_END = 30, NORMAL_END = 60;
-export function locate(n: number): { course: Course; no: number } {
-  if (n <= BASIC_COUNT) return { course: 'basic', no: n };
-  if (n <= EASY_END) return { course: 'easy', no: n - BASIC_COUNT };
-  if (n <= NORMAL_END) return { course: 'normal', no: n - EASY_END };
-  // その先は6問周期。難しい2問ごとに、easy と normal を交互に息抜きとして挟む
-  const k = n - NORMAL_END - 1, round = Math.floor(k / 6), r = k % 6;
-  if (r === 2) return { course: 'easy', no: EASY_END - BASIC_COUNT + 1 + round };
-  if (r === 5) return { course: 'normal', no: NORMAL_END - EASY_END + 1 + round };
+// 1周は、10問ずつの世界が6つ
+export const LEG = 10, LAP = LEG * 6;
+// n 問目の作り。易しさは周の終わりへ向けて下がり、世界の頭でひと息つき、終わりに山場が来る。2周目からは、難しめの範囲で同じ波を繰り返す
+interface Recipe { w: number; h: number; n: number; rocks: number; ease: number }
+const WAVE = [1.7, 1.1, 1, .9, .8, 1.5, 1, .85, .75, .6];
+export function recipe(n: number, rand: () => number): Recipe {
+  const at = (n - 1) % LAP, k = at % LEG, first = n <= LAP, t = at / (LAP - 1);
+  const mean = first ? .62 * (.075 / .62) ** t : .2 * (.07 / .2) ** t;
+  const size = first ? 4 + 3.6 * t : 6.2 + 1.8 * t;        // 元素の数。端数は、その割合で1つ多くする
+  const rocks = at < LEG && k % 2 && k > 4 || !first && at < LEG && k % 3 === 0 ? 1 : 0;   // 海には、ときどき岩がある
+  const count = Math.max(4, Math.min(9, Math.floor(size + rand()) - (WAVE[k] > 1.2 ? 1 : 0)));
+  const [w, h] = count + rocks <= 4 ? [2, 2] : count + rocks <= 6 ? [3, 2] : [3, 3];
+  return { w, h, n: count, rocks, ease: Math.min(.85, mean * WAVE[k]) };
+}
+
+// 保存に使う名前。前からの記録を引き継ぐため、問題の作りを変えても、この割り振りは変えない
+export function locate(n: number): { course: string; no: number } {
+  if (n <= 10) return { course: 'basic', no: n };
+  if (n <= 30) return { course: 'easy', no: n - 10 };
+  if (n <= 60) return { course: 'normal', no: n - 30 };
+  const k = n - 61, round = Math.floor(k / 6), r = k % 6;
+  if (r === 2) return { course: 'easy', no: 21 + round };
+  if (r === 5) return { course: 'normal', no: 31 + round };
   return { course: 'hard', no: round * 4 + (r < 2 ? r : r - 1) + 1 };
 }
 
-function board(rand: () => number, w: number, h: number, n: number): number[] {
-  const cells: number[] = Array(w * h).fill(0), height: number[] = Array(w).fill(0);
+function board(rand: () => number, { w, h, n, rocks }: Recipe): number[] {
+  const cells: number[] = Array(w * h).fill(0);
+  for (let k = 0; k < rocks; k++) cells[w + Math.floor(rand() * w * (h - 1))] = ROCK;
   for (let k = 0; k < n;) {
     const c = Math.floor(rand() * w);
-    if (height[c] === h) continue;
-    cells[(h - 1 - height[c]++) * w + c] = el(Math.floor(rand() * 3), 1 + Math.floor(rand() * 5));
+    let r = h - 1;
+    while (r >= 0 && cells[r * w + c]) r--;                // 岩の下も、岩の上も、下から詰める
+    if (r < 0) continue;
+    cells[r * w + c] = el(Math.floor(rand() * 3), 1 + Math.floor(rand() * 5));
     k++;
   }
   return cells;
 }
 
-// 同じ course と no からは必ず同じ問題ができ、必ず解ける。
-export function stage(course: Course, no: number): Stage {
-  if (course === 'basic' && no <= FIXED.length) return FIXED[no - 1];
-  const rand = rng(COURSES.indexOf(course) * 1000003 + no * 7919);
-  const list = ENDLESS[course];
-  const [w, h, n, p] = list ? list[Math.floor(rand() * list.length)] : BASIC[no - 1 - FIXED.length];
-  const wantVanish = rand() < .3;
-  let best: Stage & { gap: number } | null = null;
-  for (let t = 0; t < 40 && !(best && (best.gap < .3 || t >= 6)); t++) {
-    const cells = board(rand, w, h, n);
-    for (const [goal, chance] of outcomes(cells, w)) {
-      const gap = Math.abs(Math.log10(chance / p)) + (wantVanish === !goal ? 0 : .25);
-      if (!best || gap < best.gap) best = { w, cells, goal, gap };
-    }
+// 同じ番号からは必ず同じ問題ができ、必ず解ける
+export function stage(n: number): Stage {
+  if (n <= FIXED.length) return FIXED[n - 1];
+  const rand = rng(n * 7919 + 17), plan = recipe(n, rand), { w } = plan, last = n === LAP;
+  const vanish = last || rand() < .3;                      // 「全部消す」は、3問に1問ほど
+  const miss = (p: number) => Math.abs(Math.log10(p / plan.ease));
+  let best: Stage | null = null, gap = Infinity;
+  for (let t = 0; t < 400 && !(gap < .1 || best && t >= (vanish ? 40 : 16)); t++) {
+    const cells = board(rand, plan);
+    if (cells.some((v, i) => v === ROCK && !cells[i - w])) continue;   // 岩には必ず元素が載っていて、遊びに関わる
+    const ends = ease(cells, w);
+    if (last) {                                            // 鳥をつかまえるほうが、放すよりも易しい
+      const free = ends.get(0), [take, p] = [...ends].filter(([g]) => g).sort((a, b) => b[1] - a[1])[0] ?? [0, 0];
+      if (free && p > free * 1.3 && miss(free) < gap) { gap = miss(free); best = { w, cells, goal: 0, caught: take, tip: 'choose' }; }
+    } else for (const [goal, p] of ends) if (vanish === !goal && miss(p) < gap) { gap = miss(p); best = { w, cells, goal }; }
   }
+  if (n === 6) best!.tip = 'tip5';                         // 岩がはじめて出る問題
   return best!;
 }

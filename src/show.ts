@@ -7,7 +7,7 @@ import { game, type cleared } from './game.ts';
 import { cheer, travel } from './hero.ts';
 import { say } from './i18n.ts';
 import * as L from './logic.ts';
-import { after } from './plot.ts';
+import { CAUGHT, after } from './plot.ts';
 import { look, node, road, shape } from './road.ts';
 import { tell } from './tale.ts';
 import { unroll } from './unroll.ts';
@@ -16,14 +16,14 @@ export interface Next {
   enter(n: number): void;       // 次の問題を始める
   rest(n: number): void;        // 地図へ戻って止まる
 }
-export async function celebrate({ no: n, goal, opens }: NonNullable<ReturnType<typeof cleared.get>>, { enter, rest }: Next) {
+export async function celebrate({ no: n, goal, opens, caught }: NonNullable<ReturnType<typeof cleared.get>>, { enter, rest }: Next) {
   const live = begin();
   await wait(620);                                         // 最後の合成と落下が終わるまで
   if (!live()) return;
-  await sceneClear(goal);
+  await sceneClear(goal, caught ? 'caught' : n === L.LAP ? 'freed' : goal ? 'success' : 'vanished');
   if (!live()) return;
-  if (!opens) return rest(n);                              // 解き直しのときは地図で止まる
-  const pages = after(n);                                  // 世界の終わりには、物語が一頁進む
+  if (!opens && !caught) return rest(n);                   // 解き直しのときは地図で止まる
+  const pages = caught ? [CAUGHT] : after(n);                                  // 世界の終わりには、物語が一頁進む
   let night: HTMLElement | undefined;
   if (pages.length) {                                      // 画面を暗転させて本を開き、読み終えたら、その暗がりから地図へ
     night = dusk();
@@ -34,6 +34,7 @@ export async function celebrate({ no: n, goal, opens }: NonNullable<ReturnType<t
     await tell(pages);
     if (!live()) return;
   }
+  if (caught) return rest(n);                              // 同じ円の前に戻る。もう一度選べる
   scene();
   await sceneRoad(n, goal, live, night);
   if (!live()) return;
@@ -43,12 +44,12 @@ export async function celebrate({ no: n, goal, opens }: NonNullable<ReturnType<t
 }
 
 // 1. 残った印が陣の中央で輝く
-async function sceneClear(goal: number) {
+async function sceneClear(goal: number, word: 'caught' | 'freed' | 'success' | 'vanished') {
   const c = goal ? COLOR[L.fam(goal)] : '#e9e2ff', side = $('circle').clientWidth, fx = $('fx');
   const { w, cells } = game.get()!.stage, h = cells.length / w, size = $('board').clientWidth / w;
   fx.style.setProperty('--c', c);
-  fx.innerHTML = '<div class="wave"></div>'.repeat(3) + '<div class="spark"></div>'.repeat(22) + `<div id="banner">${say(goal ? 'success' : 'vanished')}</div>`;
-  for (const e of $('board').querySelectorAll('.well,.way')) act(e, { opacity: [1, .12] }, 500);
+  fx.innerHTML = '<div class="wave"></div>'.repeat(3) + '<div class="spark"></div>'.repeat(22) + `<div id="banner">${say(word)}</div>`;
+  for (const e of $('board').querySelectorAll('.well,.way,.rock')) act(e, { opacity: [1, .12] }, 500);
   const t = $('board').querySelector<HTMLElement>('.tile:not(.gone)');
   if (t) {
     t.style.zIndex = '5';

@@ -9,12 +9,15 @@ interface Save {
   moves: Move[];
   used: Record<string, number>;   // まだ解いていない問題で、もらったヒントの数
   told?: 1;                       // 物語の始まりを、もう見たか
+  caught?: 1;                     // 天球の終わりで、鳥をつかまえたことがあるか
+  made: number;                   // 問題の作りの版。変わると、解きかけの手順とヒントは捨てる
 }
-const KEY = 'pyro-2';
-export const S: Save = { n: 1, done: {}, moves: [], used: {} };
+const KEY = 'pyro-2', MADE = 2;
+export const S: Save = { n: 1, done: {}, moves: [], used: {}, made: MADE };
 if (!DEBUG) try {
   const old = JSON.parse(localStorage.getItem(KEY) ?? 'null') || {};
-  Object.assign(S, { n: old.n || 1, done: old.done || {}, moves: old.n && old.moves || [], used: old.used || {}, told: old.told });
+  const same = old.made === MADE;
+  Object.assign(S, { n: old.n || 1, done: old.done || {}, moves: same && old.moves || [], used: same && old.used || {}, told: old.told, caught: old.caught });
 } catch {}
 export const save = () => { if (!DEBUG) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 

@@ -27,7 +27,8 @@ export const spoken = new Signal(false);                          // message が
 const tell = (text: string, voice = false) => { spoken.update(voice); message.update(text); };
 export const asking = new Signal(false);                         // 「諦める」を押して、どうするかを選んでいるか
 // クリアの知らせ。opens は次の問題が新しく開くか
-export const cleared = new Signal<{ no: number; goal: number; opens: boolean } | null>(null);
+// caught は、天球の終わりで鳥をつかまえてしまったとき。解いたことにはならない
+export const cleared = new Signal<{ no: number; goal: number; opens: boolean; caught: boolean } | null>(null);
 
 let uid = 0, run = 0, retry = false;
 const tries = new Map<number, number>();                   // 問題ごとの、やり直しと諦めの回数。解いたら忘れる
@@ -42,13 +43,15 @@ function step(ps: Board, i: number, j: number, w: number): Board {
 }
 
 function show(stage: L.Stage, board: Board) {
-  const cells = values(board), won = L.isClear(cells, stage.goal);
-  if (won) { tries.delete(S.n); markDone(S.n); prepare(S.n + 1); }
+  const cells = values(board), steps = S.moves.length, caught = !!stage.caught && L.isClear(cells, stage.caught), won = caught || L.isClear(cells, stage.goal);
+  if (caught) { S.moves = []; S.caught = 1; }              // もう一度、同じ盤面から選び直せる
+  else if (won) { tries.delete(S.n); markDone(S.n); prepare(S.n + 1); }
   save();
   asking.update(false);
   const stuck = !won && !L.moves(cells, stage.w).length;
-  game.update({ run, no: S.n, stage, board, count: S.moves.length, won, stuck, retry, tries: tries.get(S.n) ?? (used(S.n) ? 1 : 0), done: isDone(S.n) });
-  if (won) tell(say('cleared', { n: S.moves.length }));
+  game.update({ run, no: S.n, stage, board, count: steps, won, stuck, retry, tries: tries.get(S.n) ?? (used(S.n) ? 1 : 0), done: isDone(S.n) });
+  if (caught) tell('');
+  else if (won) tell(say('cleared', { n: steps }));
   else if (stuck) tell(say('stuck'));
 }
 
@@ -80,7 +83,9 @@ export function merge(i: number, j: number) {
   S.moves.push([i, j]);
   tell(r ? say('made', { x: NAMES[r - 1] }) : say('gone'));
   show(stage, step(board, i, j, stage.w));
-  if (game.get()!.won) cleared.update({ no: S.n, goal: stage.goal, opens });
+  if (!game.get()!.won) return;
+  const caught = !!S.caught && !S.moves.length;            // つかまえたときだけ、手順が空に戻っている
+  cleared.update({ no: S.n, goal: caught ? stage.caught! : stage.goal, opens: opens && !caught, caught });
 }
 
 // ヒントは1問に3回まで。使うたびに詳しくなり、やり直しても回数は戻らない
@@ -100,4 +105,4 @@ export function hint() {
   } else if (step === 2) tell(say('h2', { x }), true);
   else tell(say('h3', { x, d: say(j === i - 1 ? 'left' : j === i + 1 ? 'right' : j < i ? 'up' : 'down') }), true);
 }
-export const refuse = (why: 'noPair' | 'over') => tell(say(why));
+export const refuse = (why: 'noPair' | 'over' | 'tip5') => tell(say(why));

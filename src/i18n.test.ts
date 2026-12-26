@@ -8,7 +8,7 @@ test('どの言語にも、同じ差し込み口を持つ文がそろってい�
   for (const code in LANGS) {
     const { words } = await LANGS[code].load();
     assert.deepEqual(Object.keys(words).sort(), Object.keys(ja).sort(), code);
-    assert.deepEqual([words.shapes, words.worlds, words.names, words.tale].map(a => new Set(a).size), [3, 6, 27, 15], code);
+    assert.deepEqual([words.shapes, words.worlds, words.names, words.tale].map(a => new Set(a).size), [3, 6, 27, 16], code);
     for (const [k, v] of Object.entries(ja)) if (typeof v === 'string') {
       const text = (words as unknown as Record<string, string>)[k];
       assert.ok(text.trim(), `${code} ${k}`);

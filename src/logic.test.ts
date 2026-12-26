@@ -18,28 +18,49 @@ test('隣同士だけ合成でき、浮いた元素は落ちる', () => {
   assert.deepEqual(L.play(s, 2, 3, 2), [0, 0, el(0, 1), el(2, 1)]);
 });
 
-test('どのステージも解ける', () => {
-  for (const c of L.COURSES) {
-    const N = c === 'basic' ? L.BASIC_COUNT : c === 'hard' ? 25 : 60;
-    let ms = 0, max = 0;
-    for (let no = 1; no <= N; no++) {
-      const t = performance.now(), s = L.stage(c, no), d = performance.now() - t;
-      ms += d; max = Math.max(max, d);
-      const path = L.solve(s.cells, s.w, s.goal);
-      assert.ok(path, `${c} ${no}`);
+test('岩は動かず、合成できず、上に元素が積もる', () => {
+  const s = [el(0, 1), 0, L.ROCK, el(0, 2), el(1, 2), el(1, 3)]; // 2×3
+  assert.equal(L.play(s, 0, 2, 2), null);
+  assert.equal(L.play(s, 4, 2, 2), null);
+  assert.deepEqual(L.fallMap([el(0, 1), 0, L.ROCK, 0, 0, 0], 2), [0, -1, 2, -1, -1, -1]);
+  assert.ok(L.isClear([0, 0, L.ROCK, 0, 0, 0], 0));
+  assert.ok(L.isClear([0, 0, L.ROCK, 0, el(0, 5), 0], el(0, 5)));
+});
+
+test('どの問題も解ける', () => {
+  let max = 0;
+  for (let n = 1; n <= 200; n++) {
+    const t = performance.now(), s = L.stage(n);
+    max = Math.max(max, performance.now() - t);
+    for (const goal of s.caught ? [s.goal, s.caught] : [s.goal]) {
+      const path = L.solve(s.cells, s.w, goal);
+      assert.ok(path, String(n));
       let b = s.cells;
       for (const [i, j] of path) b = L.play(b, i, j, s.w)!;
-      assert.ok(L.isClear(b, s.goal));
+      assert.ok(L.isClear(b, goal));
     }
-    console.log(c, '平均', (ms / N).toFixed(0), 'ms 最大', max.toFixed(0), 'ms');
   }
+  console.log('最大', max.toFixed(0), 'ms');
+});
+
+test('難しさは坂道になり、「全部消す」が混ざる', () => {
+  const all = Array.from({ length: L.LAP * 2 }, (_, k) => L.stage(k + 1));
+  const mean = all.map(s => L.ease(s.cells, s.w).get(s.goal)!);
+  const world = (k: number) => mean.slice(k * L.LEG, (k + 1) * L.LEG).reduce((a, b) => a + b) / L.LEG;
+  for (let k = 1; k < 6; k++) assert.ok(world(k) < world(k - 1) && world(k) > world(k - 1) * .4, `世界${k + 1}`);
+  const none = all.filter(s => !s.goal).length / all.length;
+  assert.ok(none > .2 && none < .45, String(none));
+  assert.deepEqual(all.flatMap((s, k) => s.caught ? [k + 1] : []), [60]);
+  assert.deepEqual(all.flatMap((s, k) => s.cells.includes(L.ROCK) && k % L.LAP >= L.LEG ? [k + 1] : []), []);   // 岩は海だけ
+  for (const s of all) s.cells.forEach((v, i) => assert.ok(v !== L.ROCK || s.cells[i - s.w]));   // 岩の上には元素がある
+  for (const n of [6, 8, 10]) assert.ok(L.stage(n).cells.includes(L.ROCK));
 });
 
 test('同じ番号からは同じ問題ができる', () => {
-  assert.deepEqual(L.stage('normal', 12), L.stage('normal', 12));
+  assert.deepEqual(L.stage(42), L.stage(42));
 });
 
-test('通し番号がコースに割り振られる', () => {
+test('保存に使う名前は、前の版から変わらない', () => {
   const at = (n: number) => Object.values(L.locate(n)).join('-');
   assert.deepEqual([1, 10, 11, 30, 31, 60].map(at), ['basic-1', 'basic-10', 'easy-1', 'easy-20', 'normal-1', 'normal-30']);
   assert.deepEqual([61, 62, 63, 64, 65, 66, 67, 69].map(at),

@@ -3,7 +3,10 @@ import type { Context } from '@kt3k/cell';
 import { NAMES, label, sprite } from '../elements.ts';
 import { asking, game, message, spoken } from '../game.ts';
 import { say } from '../i18n.ts';
+import { egg } from '../lore.ts';
 import * as L from '../logic.ts';
+
+const EGG = `<svg viewBox="-20 -30 40 36" aria-hidden="true">${egg}</svg>`;
 
 export function Nav({ query, subscribe }: Context) {
   subscribe(game, g => { if (g) query('#no')!.textContent = say('stage', { n: g.no }) + (g.done ? ' ✓' : ''); });
@@ -14,8 +17,11 @@ export function Goal({ el, subscribe }: Context) {
   subscribe(game, g => {
     if (!g || g.run === run) return;
     run = g.run;
-    const { goal } = g.stage;
-    el.innerHTML = goal
+    const { goal, caught } = g.stage;
+    el.classList.toggle('fork', !!caught);
+    el.innerHTML = caught
+      ? `<div>${sprite(caught)}<b>${say('take')}</b>${say('only', { x: label(caught) })}</div><div>${EGG}<b>${say('free')}</b>${say('none')}</div>`
+      : goal
       ? `${sprite(goal)}<div>${say('goal')}<b>${say('only', { x: label(goal) })}</b>${NAMES[goal - 1]}</div>`
       : `<div>${say('goal')}<b>${say('none')}</b>${say('noneSub')}</div>`;
   });

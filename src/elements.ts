@@ -28,6 +28,12 @@ const STONES = ['#a35810', '#af2344', '#087767'].map((shadow, f) => {
 <circle r="19" fill="none" stroke-width=".8" opacity=".5"/>
 ${studs}</g>`;
 });
+// 海の岩。元素より暗く、丸くない形にして、動かせないことが見てわかるようにする
+export const ROCK = `<svg viewBox="-40 -40 80 80" aria-hidden="true"><g stroke="#120f18" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-35 28-33 4-21-13-14-30 6-34 19-22 31-9 36 27 20 34H-24Z" fill="#59606f" stroke-width="3"/>
+<path d="M-14-30 6-34 19-22 3-13-21-13Z" fill="#8f98a3" stroke-width="1.4"/><path d="M-33 4-21-13 3-13-6 11Z" fill="#747d8b" stroke-width="1.4"/><path d="M3-13 19-22 31-9 36 27 17 15Z" fill="#444a59" stroke-width="1.4"/>
+<path d="M-6 11 3-13 17 15 9 34H-10Z" fill="#646c7b" stroke-width="1.4"/><path d="M-27 8-20 18M-24 5-15 16M22 0 27 14M10-27-5-24M-2 20 4 28" fill="none" stroke-width="1.5" opacity=".7"/>
+<path d="M-35 28Q-28 19-22 26-15 17-9 27-2 21 3 29 10 21 16 28 25 19 36 27L20 34H-24Z" fill="#3c6a58" stroke-width="1.5"/><circle cx="24" cy="19" r="3.4" fill="#d9ccb0" stroke-width="1.2"/><circle cx="-27" cy="17" r="2.6" fill="#d9ccb0" stroke-width="1.2"/></g></svg>`;
 export function sprite(v: number): string {
   const f = L.fam(v);
   return `<svg viewBox="-40 -40 80 80" aria-hidden="true">${STONES[f]}<text y="12.5" text-anchor="middle" style="font-variant-numeric:lining-nums" font-family="'Grenze Gotisch',serif" font-weight="700" font-size="42" fill="${COLOR[f]}">${L.num(v)}</text></svg>`;

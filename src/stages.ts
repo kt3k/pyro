@@ -1,9 +1,9 @@
 // 問題の用意。一度作ったものは覚えておく
-import { locate, stage, type Stage } from './logic.ts';
+import { stage, type Stage } from './logic.ts';
 
 const made = new Map<number, Stage>();
 export const stageOf = (n: number): Stage => {
-  if (!made.has(n)) { const { course, no } = locate(n); made.set(n, stage(course, no)); }
+  if (!made.has(n)) made.set(n, stage(n));
   return made.get(n)!;
 };
 // 重い問題は、演出が止まらないように裏の Worker で先に作っておく。使えなければ始めるときに作る

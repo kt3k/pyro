@@ -2,7 +2,8 @@
 import type { words as ja } from './locales/ja.ts';
 
 type Text = 'stage' | 'count' | 'play' | 'more' | 'goal' | 'only' | 'none' | 'noneSub' | 'reset' | 'giveUp' | 'toMap' | 'start' | 'skip'
-  | 'rules' | 'r1' | 'r2' | 'r3' | 'nothing' | 'how' | 'tip1' | 'tip2' | 'tip3' | 'tip4'
+  | 'rules' | 'r1' | 'r2' | 'r3' | 'nothing' | 'how' | 'tip1' | 'tip2' | 'tip3' | 'tip4' | 'tip5'
+  | 'choose' | 'take' | 'free' | 'caught' | 'freed'              // 天球の終わりの、2つの結末
   | 'noPair' | 'over' | 'made' | 'gone' | 'cleared' | 'stuck' | 'dead'
   | 'offer' | 'helper' | 'h1' | 'h2' | 'h3' | 'left' | 'right' | 'up' | 'down'      // 錬金術師の言葉
   | 'success' | 'vanished' | 'isDone' | 'isLocked' | 'label' | 'story' | 'sound' | 'close' | 'next' | 'prev';

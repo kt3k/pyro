@@ -1,7 +1,8 @@
 // 錬成陣と盤面。元素を動かして合成する
 import type { Context } from '@kt3k/cell';
-import { COLOR, NAMES, label, sprite } from '../elements.ts';
+import { COLOR, NAMES, ROCK, label, sprite } from '../elements.ts';
 import { game, hinted, merge, refuse as explain, values } from '../game.ts';
+import { say } from '../i18n.ts';
 import * as L from '../logic.ts';
 import { showing } from '../act.ts';
 import { play } from '../sound.ts';
@@ -48,12 +49,14 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     size = Math.floor(side * (Math.max(w, h) > 2 ? .3 : .34));
     el.style.cssText = `width:${side}px;height:${side}px`;
     board.style.cssText = `width:${w * size}px;height:${h * size}px;--s:${size}px`;
-    board.querySelectorAll('.well,.way').forEach(e => e.remove());
+    board.querySelectorAll('.well,.way,.rock').forEach(e => e.remove());
     const { cells } = game.get()!.stage;
     // 隣り合う円をつなぐ線。合成と落下はこの線の上で起きる
     const way = (i: number, j: number, turn: number) => `<div class="way" data-w="${i}-${j}" style="width:${size * .2}px;transform:translate(${(i % w + (turn ? .5 : .9)) * size}px,${(Math.floor(i / w) + (turn ? .9 : .5)) * size}px) rotate(${turn}deg)"></div>`;
-    board.insertAdjacentHTML('afterbegin', cells.map((_, i) =>
-      `<div class="well" style="transform:${pos(i)}"></div>` + (i % w < w - 1 ? way(i, i + 1, 0) : '') + (i + w < cells.length ? way(i, i + w, 90) : '')).join(''));
+    const open = (i: number, j: number) => cells[i] !== L.ROCK && cells[j] !== L.ROCK;   // 岩へは、線がつながらない
+    const rock = (i: number) => `<div class="rock" role="img" aria-label="${say('tip5')}" style="transform:${pos(i)}">${ROCK}</div>`;
+    board.insertAdjacentHTML('afterbegin', cells.map((v, i) =>
+      `<div class="well" style="transform:${pos(i)}"></div>` + (v === L.ROCK ? rock(i) : '') + (i % w < w - 1 && open(i, i + 1) ? way(i, i + 1, 0) : '') + (i + w < cells.length && open(i, i + w) ? way(i, i + w, 90) : '')).join(''));
     draw();
   }
 
@@ -68,7 +71,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     const live = new Set<number>();
     let fell = false;
     game.get()!.board.forEach((p, i) => {
-      if (!p) return;
+      if (!p || p.v === L.ROCK) return;
       live.add(p.id);
       let e = els.get(p.id);
       if (!e) {
@@ -96,7 +99,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     if (fell) play('fall');
   }
 
-  function refuse(i: number, why: 'noPair' | 'over') {
+  function refuse(i: number, why: 'noPair' | 'over' | 'tip5') {
     const e = els.get(game.get()!.board[i]!.id)!;
     e.classList.remove('no'); e.offsetWidth; e.classList.add('no');
     play('no');
@@ -108,6 +111,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     if (won || showing.get()) return;
     sel = -1;
     if (j < 0 || !b || !L.adjacent(i, j, w)) { draw(); return refuse(i, 'noPair'); }
+    if (b.v === L.ROCK) { draw(); return refuse(i, 'tip5'); }
     const r = L.merge(a.v, b.v);
     if (r < 0) { draw(); return refuse(i, 'over'); }
     const e = els.get(a.id)!;
@@ -177,7 +181,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
       layout();
       scrollTo(0, 0);
     } else draw();
-    const all = g.stage.cells.filter(Boolean).length, left = values(g.board).filter(Boolean).length, end = g.stage.goal ? 1 : 0;
+    const all = L.count(g.stage.cells), left = L.count(values(g.board)), end = g.stage.goal ? 1 : 0;
     done.style.strokeDashoffset = String(100 - 100 * (all - left) / (all - end));
     done.style.opacity = left < all ? '1' : '0';
     el.classList.toggle('clear', g.won);

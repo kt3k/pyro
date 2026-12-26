@@ -106,6 +106,10 @@ const PAGES: (() => string)[] = [
   () => sky('#131636', '#2f3468', '#584a78') + stars(70, H) + sparks(40, 0, 410) + ink(oval(180, 214, 158), 1.6, C.goldLight, .65) + ink(oval(180, 214, 128), 24, '#1a1420') + ink(oval(180, 214, 128), 17, '#c7a873') + ink(oval(180, 214, 128), 2, '#f0b93a', .9) + glow(120, .8, 180, 214)
     + ([[180, 366, .5, A.ship()], [64, 306, 1.200, A.pine()], [62, 166, 2, A.sheaf], [298, 166, .4, A.cathedral()], [298, 306, .8, A.peak(44, 62, C.stone, true)]] as const).map(([x, y, s, a]) => flat(oval(x, y - 14, 34), '#2a2450') + ink(oval(x, y - 14, 34), 3, '#d9c08a') + put(x, y, s, a)).join('')
     + put(180, 110, 1.26, O.flyer()) + put(222, 376, 1.200, O.egg, false, 12) + pyro(180, 264, 112),
+  // 15 鳥をつかまえてしまったら。頭巾をかぶり、灯に鳥の火を宿して、終わりのない道へ
+  () => sky('#0b0d22', '#1c2148', '#3f3a5c') + stars(70, 230) + put(286, 92, 1.7, A.moon) + put(60, 262, 2.1, A.peak(60, 84, C.stone, true)) + put(318, 262, 1.8, A.peak(60, 84, C.stone, true)) + flat('M0 258Q120 236 220 252T360 244V420H0Z', '#24304a') + night(.3)
+    + road([[196, 246], [214, 262], [176, 286], [230, 322], [150, 368], [196, 440]], 26) + range(5, k => put([52, 96, 300, 330, 268][k], [300, 344, 308, 372, 278][k], [.9, 1.3, 1, 1.5, .7][k], path('M-11 0V-20Q0-32 11-20V0Z', C.stoneDark, 1.5) + put(0, -14, .62, BONES.cap))).join('')
+    + glow(120, .9, 126, 262) + sparks(18, 200, 120) + master(196, 392, 206, true) + put(262, 404, 1.5, O.fallen(24)) + put(64, 398, 1.7, O.fallen(-34)) + put(318, 336, 1.1, O.fallen(60)),
 ];
 const cache: string[] = [];
 export function page(n: number): string {

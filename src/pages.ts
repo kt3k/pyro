@@ -46,6 +46,13 @@ const grove = (top: number) => range(14, k => put(k * 30 - 10, top + k * 19 % 26
 const wake = (x: number, y: number) => put(x, y, 1, ink('M-104-3Q-84 4-44 0T5 0 56-1 103-3M-82 4Q-55 9-34 5M23 6Q34 1 90 4', 2, '#d1fbec', .76));
 const shell = (x: number, y: number, s: number) => put(x, y, s, path('M0 0Q-24-16-9-22Q-4-30 3-24Q15-24 16-13Z', '#d98164', 1.6)
   + ink('M0-2L-10-20M0-1L-4-23M1-2L4-23M4-4L11-19', 1.3, '#ffe2b0'));
+// 海流になびく昆布。重なる葉ほど暗くする
+const kelp = (x: number, y: number, s: number, flip: boolean, tilt = 0) => put(x, y, s,
+  flat('M-3 0C-5-44 15-47 1-84Q-4-91-1-113C-18-78 5-78 0-54Q-9-31-3 0M1 0C7-42 37-51 19-95C23-74 10-78 13-55Q-2-31 1 0Z', '#1e4946')
+  + path('M0 0Q10-32-3-54C-17-74 5-84-16-120C-6-86-28-91-16-59Q2-36 0 0Z', '#327362', 1.2)
+  + path('M-3 0C12-48 34-23 35-77C30-53 3-61-3 0Z', '#40725b', 1.2)
+  + path('M-1 0Q-31-16-25-64C-17-33-1-35-1 0Z', '#2e6054', 1.2)
+  + ink('M0-14Q2-45-10-59C-20-78-4-85-14-111M1-9Q9-38 22-45L31-56M-5-9Q-19-27-20-44', 1.2, '#8db189', .65), flip, tilt);
 const dust = (y: number, c: string) => flat(range(92, k => oval((k * 57) % W, y + (k * 73) % (H - y), 1 + k % 4, .8 + k % 2)).join(''), c, .42);
 const burst = () => range(36, k => put(179, 244, 1,
   flat(`M0-24L${k % 7 + 3} ${-175 - (k * 41 % 100)}L-7-152Z`, k % 2 ? '#fff9dc' : '#ffab28', .55),
@@ -69,8 +76,9 @@ const PAGES: (() => string)[] = [
   // 4 海の底の帽子
   () => sky('#6f9a96', '#2f6a78', '#0f2c42', '#0a1a28') + flat(`M0 0H${W}V120H0Z`, '#26345c') + sparks(24, 0, 104) + put(315, 47, .82, A.moon) + flat('M0 116Q45 104 90 116T180 116 270 116 360 116V138H0Z', '#7fb0a8') + put(178, 124, 1, sway(pyro(-2, -14, 84) + put(2, -2, 2.300, A.boat), 'bob slow'))
     + wake(178, 131) + ink(range(30, k => oval(21 + k * 73 % 326, 146 + k * 47 % 202, k % 4 + 1)).join(''), 1, '#c7fff4', .52)
-    + range(4, k => flat(`M${70 + k * 60} 128L${30 + k * 84} 380H${84 + k * 84}L${96 + k * 60} 128Z`, '#cfeee6', .07)).join('') + put(74, 196, 2, A.fish(C.red)) + put(292, 236, 1.700, A.fish(C.gold), true) + put(110, 262, 1.400, A.fish(C.gold))
-    + flat('M0 372Q110 344 220 366T360 356V420H0Z', '#5d5340') + ink(range(7, k => { const x = [14, 28, 44, 316, 330, 346, 300][k]; return `M${x} 400Q${x - 14} 360 ${x + 4} 330T${x} ${270 - k * 4}`; }).join(''), 5, '#2f5a4a') + dust(370, C.paper) + shell(51, 389, .85) + shell(265, 404, .58) + put(84, 384, 1.700, BONES.ribs, false, -8) + glow(96, .55, 196, 330) + put(196, 398, 3.800, BONES.cap, false, -10) + put(300, 392, 1.500, BONES.skull, true, 14),
+    + range(4, k => flat(`M${70 + k * 60} 128L${30 + k * 84} 380H${84 + k * 84}L${96 + k * 60} 128Z`, '#cfeee6', .07)).join('') + put(74, 196, 2, A.fish(C.red)) + put(292, 236, 1.700, A.fish(C.gold), true) + put(119, 229, 1.400, A.fish(C.gold), false, -8)
+    + flat('M0 372Q110 344 220 366T360 356V420H0Z', '#5d5340') + kelp(36, 388, 1.06, false, -9) + kelp(322, 392, 1.15, true, 5)
+    + flat(oval(187, 366, 78, 9), '#1b1722', .55) + dust(370, C.paper) + shell(51, 389, .85) + shell(265, 404, .58) + put(84, 384, 1.700, BONES.ribs, false, -8) + glow(96, .55, 196, 330) + put(196, 412, 3.800, BONES.cap, false, -6) + put(300, 392, 1.500, BONES.skull, true, 14),
   // 5 森の骨の手
   () => sky('#0f1c22', '#1f3a34', '#40583a') + grove(248) + range(8, k => put(10 + k * 50, 262 + k % 3 * 8, 1.900, A.pine())).join('') + night(.45, '#0c1a1c') + put(40, 330, 1.900, A.deadOak) + put(262, 272, 1.150, F.traveller) + flat('M0 300Q120 276 240 296T360 288V420H0Z', '#2f3524') + flat('M0 352Q140 326 360 350V420H0Z', '#1d1a14')
     + sparks(48, 64, 262) + dust(360, C.stoneDark) + put(32, 386, 2, A.fern) + put(324, 379, 1.7, A.fern) + A.grass(40, 0, W, 306, 344, '#6a7a48', .7) + glow(110, .7, 168, 290) + put(172, 356, 4, BONES.grasp) + put(58, 396, 1.500, BONES.crossed) + put(318, 398, 1.300, BONES.skull, true, 12) + pyro(302, 356, 128, true),

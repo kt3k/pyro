@@ -12,7 +12,8 @@ TypeScript と Vite、UI は [@kt3k/cell](https://jsr.io/@kt3k/cell) で作っ�
 ```sh
 npm install
 npm run dev     # 手元で動かす
-                # URL に ?debug を付けると、全部の世界と問題が開く（保存データには触らない）
+                # URL に ?debug を付けると、全部の世界と問題が開く（保存データには触らない）。
+                # 左端の🛠から、入場演出、手詰まり、クリアなど、好きな状態へ飛べる
 npm test        # ルールと問題生成のテスト
 npm run build   # 型検査をして dist/ に書き出す
 ```

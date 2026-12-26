@@ -62,6 +62,8 @@ export function load(keep = false) {
     if (!L.play(values(board), i, j, w)) { S.moves = []; board = start(); break; }
     board = step(board, i, j, w);
   }
+  // 手詰まりのまま離れた問題は、割れた陣ではなく、最初の盤面から始める
+  if (keep && S.moves.length && !L.isClear(values(board), stage.goal) && !L.moves(values(board), w).length) { again(); S.moves = []; board = start(); }
   run++; retry = !keep;
   if (!keep) again();
   tell(stage.tip ? say(stage.tip) : '');

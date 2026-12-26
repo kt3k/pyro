@@ -93,6 +93,12 @@ button:disabled{color:#85808a;cursor:default}
 @keyframes call{to{transform:scale(1.5);opacity:0}}
 #debug{position:fixed;right:6px;top:70px;z-index:6;display:grid;gap:4px}
 #debug button{min-height:0;padding:5px 8px;font-size:12px;background:#120f18dd;color:#f0e3bd;border:1px solid var(--gold);border-radius:6px}
+#lab{position:fixed;z-index:50;left:0;top:44%;direction:ltr;font:13px/1.5 sans-serif;color:#f0e3bd}
+#lab button,#lab input,#lab select{font:inherit;min-height:34px;padding:4px 10px;color:inherit;background:#2a2238;border:1px solid var(--gold);border-radius:6px;box-shadow:none}
+#lab-open{opacity:.75}
+#lab-box{position:fixed;left:8px;right:8px;bottom:8px;max-width:480px;max-height:62vh;overflow:auto;padding:10px;background:#120f18f5;border:1px solid var(--gold);border-radius:10px}
+#lab-box p{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 9px}
+#lab-no{width:64px;text-align:center}
 #atlas{position:fixed;inset:0;display:grid;grid-template-columns:repeat(3,max-content);place-content:center;background:#120f18}
 #debug #atlas button{padding:0;border:0;border-radius:0;overflow:hidden;position:relative}
 #atlas button>div{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
@@ -429,6 +435,7 @@ p{margin:0}
 <div id="omen" aria-hidden="true"></div>
 <div id="iris" hidden></div><div id="title" aria-hidden="true"></div>
 <section id="tale" class="js-tale" role="dialog" aria-modal="true" data-label="story" tabindex="-1" hidden></section>
+<div id="lab" class="js-lab" hidden></div>
 <div id="veil" class="js-veil" hidden><span data-t="skip"></span></div>
 <script type="module" src="/src/main.ts"></script>
 </body>

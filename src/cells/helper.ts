@@ -1,6 +1,7 @@
 // 錬金術師。手が止まったときや、やり直しが続いたときに現れ、灯を1つ使うごとに詳しいヒントをくれる
 import type { Context } from '@kt3k/cell';
 import { showing, screen } from '../act.ts';
+import { summon } from '../debug.ts';
 import { HINTS, game, hint, hinted, lights } from '../game.ts';
 import { say } from '../i18n.ts';
 import { hooded } from '../master.ts';
@@ -42,6 +43,7 @@ export function Helper({ el, on, query, subscribe }: Context) {
     plan();
   });
   subscribe(showing, plan);
+  subscribe(summon, n => { if (n) { come(true); play('helper'); } });
   subscribe(hinted, h => { if (h) { paint(); button.disabled = !lights(); } });
   on('click', () => { if (here && !showing.get()) { hint(); paint(); play('hint'); } });
 }

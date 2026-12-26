@@ -23,5 +23,6 @@ export const isDone = (n: number) => !!S.done[keyOf(n)];
 export const markDone = (n: number) => { S.done[keyOf(n)] = 1; delete S.used[keyOf(n)]; };
 export const used = (n: number) => S.used[keyOf(n)] || 0;
 export const use = (n: number) => { S.used[keyOf(n)] = used(n) + 1; save(); };
+export const reach = (n: number) => { S.done = {}; S.used = {}; for (let k = 1; k < n; k++) markDone(k); };   // 開発用。n 問目の手前まで解いたことにする
 export const isOpen = (n: number) => DEBUG || n === 1 || isDone(n) || isDone(n - 1);
 export const frontier = () => { let n = 1; while (isDone(n)) n++; return n; };   // まだ解いていない最初の問題

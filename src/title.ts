@@ -1,7 +1,7 @@
 // タイトル画面の絵と、地図へ飛び込む演出。工房の大釜に元素を投げ込むと、大爆発が起きる
 import { Signal } from '@kt3k/cell';
 import { act, cue, wait } from './act.ts';
-import { DEBUG } from './debug.ts';
+import { DEBUG, START } from './debug.ts';
 import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
 import { figure } from './hero.ts';
@@ -10,7 +10,7 @@ import { DEFS, flare, wash, flat, glow, ink, oval, puff, put, range, reseed, rnd
 import * as L from './logic.ts';
 
 // 開いたときに一度だけ出す。言語を替えて読み直したときは出さない。タイトルで替えたときは、またタイトルへ
-export const front = new Signal(!DEBUG && (!came || came === 'title'));
+export const front = new Signal((!DEBUG || START === 'title') && (!came || came === 'title'));
 
 // 絵は横390、縦700の台の上に置く。台は画面に収まる大きさに伸び縮みする
 const W = 390, H = 700, RIM = 490, OUT = 'cubic-bezier(.2,.8,.3,1)';

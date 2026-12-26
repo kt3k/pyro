@@ -6,6 +6,7 @@ import { Count, Language, Resume, Road } from './cells/map.ts';
 import { Diorama } from './cells/diorama.ts';
 import { Front } from './cells/front.ts';
 import { Goal, Message, Nav, Rules, Tools } from './cells/play.ts';
+import { Lab } from './cells/lab.ts';
 import { Mute } from './cells/mute.ts';
 import { Stuck } from './cells/stuck.ts';
 import { Story, Tale } from './cells/tale.ts';
@@ -47,6 +48,7 @@ register(Language, 'js-language');
 register(Tale, 'js-tale');
 register(Story, 'js-story');
 register(Debug, 'js-debug');
+register(Lab, 'js-lab');
 mount();                                                   // フォントなどの読み込みを待たずに始める
 show();
 // 本を読んでいる途中で言語を替えたときは、その頁を開き直す。始まりの頁なら、もう見たことにする

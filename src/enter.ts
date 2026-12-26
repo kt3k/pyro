@@ -96,6 +96,8 @@ export async function assemble() {
   act($('ring'), { transform: ['rotate(-120deg)', 'none'] }, 1500, { delay: 250, easing: OUT });
   [inner, outer].forEach((e, k) => act(e, { strokeDasharray: ['0 620', '620 620'] }, 1000, { delay: 350 + k * 150 }));
   rest.slice(0, -1).forEach((e, k) => act(e, { opacity: [0, 1], stroke: ['#fff2c4', '#ffe39a', '#a08b5e'] }, 500, { delay: 450 + k * 18 }));
+  const done = rest.at(-1) as SVGElement;                    // 途中から再開したときの進み具合は、輪ができてから光る
+  act(done, { opacity: [0, +done.style.opacity], strokeDashoffset: ['100', done.style.strokeDashoffset] }, 700, { delay: 1500 });
   act(stars, { opacity: [0, 1] }, 700, { delay: 900 });
   fx.querySelectorAll('.arm').forEach((e, k) => act(e, [{ transform: `rotate(${k * 180}deg)`, opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .8 }, { transform: `rotate(${k * 180 + 540}deg)`, opacity: 0 }], 1500, { delay: 350 }));
 

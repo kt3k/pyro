@@ -1,6 +1,6 @@
 import { DEBUG } from './debug.ts';
 import { load } from './game.ts';
-import { S, frontier, isDone, isOpen, save } from './progress.ts';
+import { S, frontier, isDone, isOpen, reach, save } from './progress.ts';
 import { settle, whereabouts } from './hero.ts';
 import { look, node, road } from './road.ts';
 import { begin, scene, screen, showing, stopShow } from './act.ts';
@@ -62,6 +62,18 @@ function enter(n: number) {
   if (n !== S.n || isDone(n)) S.moves = [];                // 解きかけの問題だけ続きから
   S.n = n; save(); grand = true; settle(n);
   if (location.hash === '#play') show(); else location.hash = 'play';
+}
+// 開発用。n 問目を、moves まで進めたところから始める。grandly なら、画面が組み上がる演出から
+export function jump(n: number, moves: typeof S.moves, grandly: boolean) {
+  reach(n); S.n = n; S.moves = moves; grand = grandly; settle(n);
+  if (location.hash === '#play') show(); else location.hash = 'play';
+}
+// 開発用。n 問目まで来た人の地図を、組み上がるところから見せる
+export function visit(n: number) {
+  reach(n); S.n = n; S.moves = []; settle(n);
+  if (location.hash === '#play') return leave();
+  front.update(false);
+  show(); build();
 }
 export const pick = (n: number) => { if (performance.now() > quietUntil && !showing.get() && isOpen(n)) depart(n, enter); };   // 演出をとばす連打で、地図の問題に入らないように
 

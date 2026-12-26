@@ -1,6 +1,6 @@
 // 中央に「最初から」と「諦める」を浮かべる。手詰まりでは陣が割れて元素の光が消え、自分から諦めたときは灯りが静かに落ちる
 import type { Context } from '@kt3k/cell';
-import { showing } from '../act.ts';
+import { screen, showing } from '../act.ts';
 import { $ } from '../dom.ts';
 import { asking, forfeit, game, hinted, load } from '../game.ts';
 import { say } from '../i18n.ts';
@@ -18,6 +18,7 @@ export function Stuck({ el, on, query, subscribe }: Context) {
     const g = game.get();
     clearTimeout(timer);
     if (g?.stuck && !showing.get() && el.hidden) timer = setTimeout(() => {
+      if (screen.get() !== 'play') return;                 // もう地図へ離れている
       const keys = $('board').contains(document.activeElement);
       el.hidden = false; circle.classList.add('dead');
       play('crack');

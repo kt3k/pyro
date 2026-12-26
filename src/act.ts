@@ -9,15 +9,17 @@ export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let showId = 0, skipping = false, veilAt = 0, tempo = 1;
 // これから始める動きと待ち時間の速さ。場面の時刻の割り振りはそのままに、全体を縮める。演出が替わると1に戻る
 export const pace = (rate: number) => { tempo = rate; };
+let clock = 1;                                             // 開発用。演出全体の速さ
+export const speed = (rate: number) => { clock = rate; };
 const cues = new Set<Animation>(), running = new Set<Animation>(), waits = new Set<() => void>();
 export const wait = (ms: number) => skipping ? Promise.resolve() : new Promise<void>(done => {
   const end = () => { clearTimeout(t); waits.delete(end); done(); };
-  const t = setTimeout(end, (calm ? Math.min(ms, 300) : ms) / tempo);
+  const t = setTimeout(end, (calm ? Math.min(ms, 300) : ms) / (tempo * clock));
   waits.add(end);
 });
 export function act(e: Element, frames: Keyframe[] | PropertyIndexedKeyframes, duration: number, opt: KeyframeAnimationOptions = {}): Promise<unknown> {
   const a = e.animate(frames, { duration, fill: 'both', easing: 'ease-in-out', ...opt });
-  a.playbackRate = tempo;
+  a.playbackRate = tempo * clock;
   running.add(a);
   if (skipping || calm) a.finish();
   return a.finished.catch(() => {});
@@ -33,7 +35,7 @@ export function cue(name: Sound, ms = 0, v = 0) {
   if (skipping || calm && ms) return;
   if (!ms) return play(name, v);
   const a = document.documentElement.animate([], { duration: ms });
-  a.playbackRate = tempo;
+  a.playbackRate = tempo * clock;
   cues.add(a);
   a.finished.then(() => { cues.delete(a); play(name, v); }, () => {});
 }

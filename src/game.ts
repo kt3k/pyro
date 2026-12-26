@@ -1,5 +1,6 @@
 // 盤面の状態。画面には触らず、変化は Signal で知らせる
 import { Signal } from '@kt3k/cell';
+import { screen, showing } from './act.ts';
 import { label } from './elements.ts';
 import * as L from './logic.ts';
 import { say } from './i18n.ts';
@@ -31,10 +32,18 @@ export const asking = new Signal(false);                         // 「諦める
 // caught は、天球の終わりで鳥をつかまえてしまったとき。解いたことにはならない
 export const cleared = new Signal<{ no: number; goal: number; opens: boolean; caught: boolean } | null>(null);
 
-// もう、どう動かしても解けない。陣の火が陰って知らせる
+// もう、どう動かしても解けない。陣の火が陰って知らせる。どの手が悪かったかは悟らせないように、解けなくなってからもう1手進み、さらに間を置く。その間に手を進めても、待ち時間は延びない
 export const lost = new Signal(false);
 let judge: ReturnType<typeof setTimeout> | undefined;
 const doomed = (cells: number[], { w, goal, caught }: L.Stage) => !L.solve(cells, w, goal) && !(caught && L.solve(cells, w, caught));
+
+const quiet = () => { clearTimeout(judge); judge = undefined; };
+function darken() {
+  judge = undefined;
+  if (screen.get() !== 'play') return;                     // 地図へ離れたら、戻ったときに数え直す
+  if (showing.get()) { judge = setTimeout(darken, 1000); return; }
+  lost.update(true); tell(say('dead')); play('dim');
+}
 
 let uid = 0, run = 0, retry = false;
 const tries = new Map<number, number>();                   // 問題ごとの、やり直しと諦めの回数。解いたら忘れる
@@ -47,7 +56,8 @@ function step(ps: Board, i: number, j: number, w: number): Board {
   return L.fallMap(values(t), w).map(k => k < 0 ? null : t[k]);
 }
 
-function show(stage: L.Stage, board: Board) {
+// prev は、1手前の盤面
+function show(stage: L.Stage, board: Board, prev?: number[]) {
   const cells = values(board), steps = S.moves.length, caught = !!stage.caught && L.isClear(cells, stage.caught), won = caught || L.isClear(cells, stage.goal);
   if (caught) { S.moves = []; S.caught = 1; }              // もう一度、同じ盤面から選び直せる
   else if (won) { tries.delete(S.n); markDone(S.n); prepare(S.n + 1); }
@@ -55,12 +65,8 @@ function show(stage: L.Stage, board: Board) {
   asking.update(false);
   const stuck = !won && !L.moves(cells, stage.w).length;
   game.update({ run, no: S.n, stage, board, count: steps, won, stuck, retry, tries: tries.get(S.n) ?? (used(S.n) ? 1 : 0), done: isDone(S.n) });
-  clearTimeout(judge);
-  if (won || stuck || !steps) lost.update(false);          // 手詰まりのときは、陣が割れる
-  else if (!lost.get()) judge = setTimeout(() => {         // 合成と落下が終わってから調べる
-    if (!doomed(cells, stage)) return;
-    lost.update(true); tell(say('dead')); play('dim');
-  }, 460);
+  if (won || stuck || !prev) { quiet(); lost.update(false); }   // 手詰まりのときは、陣が割れる
+  else if (!lost.get() && !judge && doomed(prev, stage)) judge = setTimeout(darken, 2000 + Math.random() * 1500);
   if (caught) tell('');
   else if (won) tell(say('cleared', { n: steps }));
   else if (stuck) tell(say('stuck'));
@@ -70,18 +76,20 @@ function show(stage: L.Stage, board: Board) {
 export function load(keep = false) {
   const stage = stageOf(S.n), { w } = stage;
   const start = (): Board => stage.cells.map(v => v ? { id: ++uid, v } : null);
-  let board = start();
+  let board = start(), prev: number[] | undefined;
   if (!keep) S.moves = [];
   for (const [i, j] of S.moves) {
-    if (!L.play(values(board), i, j, w)) { S.moves = []; board = start(); break; }
+    if (!L.play(values(board), i, j, w)) { S.moves = []; board = start(); prev = undefined; break; }
+    prev = values(board);
     board = step(board, i, j, w);
   }
   // 手詰まりのまま離れた問題は、割れた陣ではなく、最初の盤面から始める
-  if (keep && S.moves.length && !L.isClear(values(board), stage.goal) && !L.moves(values(board), w).length) { again(); S.moves = []; board = start(); }
+  if (keep && S.moves.length && !L.isClear(values(board), stage.goal) && !L.moves(values(board), w).length) { again(); S.moves = []; board = start(); prev = undefined; }
+  quiet(); lost.update(false);
   run++; retry = !keep;
   if (!keep) again();
   tell(stage.tip ? say(stage.tip) : '');
-  show(stage, board);
+  show(stage, board, prev);
 }
 
 // 諦める。次に来たときは最初から始まる
@@ -93,7 +101,7 @@ export function merge(i: number, j: number) {
   const opens = !isDone(S.n) && !isDone(S.n + 1), r = L.merge(board[i]!.v, board[j]!.v);
   S.moves.push([i, j]);
   tell(r ? say('made', { x: label(r) }) : say('gone'));
-  show(stage, step(board, i, j, stage.w));
+  show(stage, step(board, i, j, stage.w), values(board));
   if (!game.get()!.won) return;
   const caught = !!S.caught && !S.moves.length;            // つかまえたときだけ、手順が空に戻っている
   cleared.update({ no: S.n, goal: caught ? stage.caught! : stage.goal, opens: opens && !caught, caught });

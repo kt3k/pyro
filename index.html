@@ -235,11 +235,11 @@ button:disabled{color:#85808a;cursor:default}
 #circle.rest .tile{filter:grayscale(.75) brightness(.5)}
 #circle.rest #ring{opacity:.5;rotate:-30deg}
 /* もう解けないとき。金の陣から火の気が引く */
-#circle #ring,#circle .tile>svg,#circle::before{transition:filter .7s,opacity .25s,rotate .5s cubic-bezier(.2,.8,.3,1)}
+#circle #ring,#circle .tile>svg,#circle::before{transition:filter 1.8s,opacity .25s,rotate .5s cubic-bezier(.2,.8,.3,1)}
 #circle.lost:not(.dead,.clear) #ring{filter:grayscale(.85) brightness(.55)}
 #circle.lost:not(.dead,.clear)::before{filter:brightness(.6)}
 #circle.lost:not(.dead,.clear) .tile>svg{filter:saturate(.55) brightness(.78)}
-#circle.lost:not(.dead,.clear) .way{opacity:.5;transition:opacity .7s}
+#circle.lost:not(.dead,.clear) .way{opacity:.5;transition:opacity 1.8s}
 .vine.torn{animation:torn .46s ease-in forwards;transform-box:fill-box;transform-origin:center}
 @keyframes torn{30%{transform:scale(1.18) rotate(-6deg)}to{transform:scale(1.35) translateY(34%) rotate(14deg);opacity:0}}
 #circle.dead .rock,#circle.rest .rock{filter:brightness(.6)}

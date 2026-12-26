@@ -7,9 +7,10 @@ const [page] = await (await fetch('http://127.0.0.1:9333/json')).json();
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((done, fail) => { ws.onopen = done; ws.onerror = fail; });
 let n = 0;
+// CI の描画はソフトウェアなので遅い。返事は気長に待つ
 const run = expression => new Promise((done, fail) => {
   const me = ++n;
-  setTimeout(fail, 15000, new Error(`no answer: ${expression.slice(0, 60)}`));
+  setTimeout(fail, 100000, new Error(`no answer: ${expression.slice(0, 60)}`));
   ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id === me) m.result?.exceptionDetails ? fail(new Error(JSON.stringify(m.result.exceptionDetails))) : done(m.result.result.value); });
   ws.send(JSON.stringify({ id: me, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
 });

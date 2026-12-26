@@ -15,4 +15,12 @@ done
 adb logcat -d > android-log.txt
 grep -E "chromium|gawa|AndroidRuntime|lowmemorykiller|WebViewFactory" android-log.txt | tail -40
 [ -s android-title.png ] && adb shell pidof "$id" || { echo "the app is not running"; exit 1; }
+# タイトルの「はじめる」のボタンが、WebView の中に出ているか
+for try in 1 2 3 4; do
+  adb shell uiautomator dump /sdcard/ui.xml && adb shell cat /sdcard/ui.xml > ui.xml
+  grep -oE '(text|content-desc)="[^"]+"[^>]*bounds="[^"]+"' ui.xml | sed -E 's/ resource-id.*bounds/ bounds/' | head -20
+  grep -q '"Start"' ui.xml && break
+  sleep 8
+done
+grep -q '"Start"' ui.xml || { echo "the title is not on the screen"; exit 1; }
 ! grep -E "FATAL EXCEPTION|Uncaught" android-log.txt

@@ -60,6 +60,8 @@ jobs:
           xcrun simctl launch "$id" io.github.kt3kstudio.pyro
           sleep 25
           xcrun simctl io "$id" screenshot out/ios.png
+          swift read.swift out/ios.png | tee read.txt
+          grep -q "Start" read.txt      # タイトルの「はじめる」のボタン
       - uses: actions/upload-artifact@v4
         with:
           name: ios-screen

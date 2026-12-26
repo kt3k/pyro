@@ -4,3 +4,8 @@ app/ios/Pyro.xcodeproj/
 app/ios/Sources/Info.plist
 app/ios/build/
 app/ios/out/
+ui.xml
+read.txt
+android-*
+Pyro.apk
+Pyro.aab

@@ -48,6 +48,7 @@ npm run build   # 型検査をして dist/ に書き出す
 | `src/show.ts` | クリアから次の問題へ進むまでの演出 |
 | `src/act.ts` | 演出の土台。動きの管理と、タップでとばす処理 |
 | `src/sound.ts` | 効果音。音声ファイルは使わず、その場で合成する。演出の中の音は `act.ts` の `cue()` で時刻を指定する |
+| `src/swap.ts` | 言語を切り替えるときの暗転 |
 | `src/i18n.ts` `src/locales/` | 表示する言語の選択と、15言語の文。言語を足すときは `locales/` にファイルを作り、`LANGS` に1行足す |
 | `src/nav.ts` | 画面の切り替え |
 | `src/main.ts` | 入口。部品の登録 |

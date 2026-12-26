@@ -1,9 +1,10 @@
 // タイトル画面。「はじめる」を押すと、地図へ
 import type { Context } from '@kt3k/cell';
 import { showing } from '../act.ts';
-import { came, setLang } from '../i18n.ts';
+import { came } from '../i18n.ts';
 import { launch } from '../nav.ts';
 import { rise } from '../rise.ts';
+import { swap } from '../swap.ts';
 import { bake, front, picture } from '../title.ts';
 
 export function Front({ el, on, onUnmount, query, subscribe }: Context) {
@@ -22,7 +23,7 @@ export function Front({ el, on, onUnmount, query, subscribe }: Context) {
   addEventListener('resize', fit);
   onUnmount(() => removeEventListener('resize', fit));
   on('click', '#start', () => { if (!showing.get()) launch(); });
-  on('change', '.lang', e => setLang((e.target as HTMLSelectElement).value, 'title'));
+  on('change', '.lang', e => swap((e.target as HTMLSelectElement).value, 'title'));
   el.addEventListener('wheel', e => e.preventDefault(), { passive: false });
   query<HTMLElement>('#start')?.focus({ preventScroll: true });
 }

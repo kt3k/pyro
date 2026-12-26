@@ -3,7 +3,7 @@ import { load } from './game.ts';
 import { S, frontier, isDone, isOpen, reach, save } from './progress.ts';
 import { settle, whereabouts } from './hero.ts';
 import { look, node, road } from './road.ts';
-import { begin, scene, screen, showing, stopShow } from './act.ts';
+import { act, begin, dusk, hurried, scene, screen, showing, stopShow } from './act.ts';
 import { assemble, depart } from './enter.ts';
 import { celebrate } from './show.ts';
 import { PROLOGUE } from './plot.ts';
@@ -16,8 +16,9 @@ let grand = false;                                         // 次に問題の画
 
 // 画面の切り替え。端末の「戻る」でも地図へ帰れるように、URL の # を使う
 export function show() {
+  const play = location.hash === '#play';
+  if (!play && screen.get() === 'play') return retreat();
   stopShow();
-  const back = screen.get() === 'play', play = location.hash === '#play';
   screen.update(play ? 'play' : 'map');
   if (play) {
     front.update(false);
@@ -27,15 +28,30 @@ export function show() {
   } else {
     const now = frontier();
     road.update({ now });
-    look(node(back ? whereabouts(now) : DEBUG ? S.n : now) || node(now)!);   // 戻ったときは、自分のいる円を見せる
-    if (back) build();
+    look(node(DEBUG ? S.n : now) || node(now)!);
   }
   grand = false;
 }
-// 問題から戻ってきたときは、地図が組み上がるところを見せる
-async function build() {
+// 問題から地図へ戻る。その時の画面のまま暗くしてから切り替え、暗がりから巻物を開く
+async function retreat() {
   const live = begin();
-  await unroll(live);
+  grand = false;
+  await act(dusk(), { opacity: [0, 1] }, 260);
+  if (!live()) return;
+  const rushed = hurried();
+  stopShow();
+  const now = frontier();
+  screen.update('map');
+  road.update({ now });
+  look(node(whereabouts(now)) || node(now)!);              // 自分のいる円を見せる
+  if (rushed) { quietUntil = Math.max(quietUntil, performance.now() + 400); return; }
+  build(true);
+}
+// 地図が組み上がるところを見せる
+async function build(dark = false) {
+  const live = begin();
+  if (dark) act(dusk(), { opacity: [1, 0] }, 320);
+  await unroll(live, false, dark ? 200 : 0);
   if (!live()) return;
   stopShow();
   quietUntil = Math.max(quietUntil, performance.now() + 400);

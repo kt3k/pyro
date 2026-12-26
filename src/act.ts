@@ -47,6 +47,13 @@ export function skip() {
   for (const a of running) a.finish();
   for (const end of [...waits]) end();
 }
+// 画面を覆う黒い幕。濃さは呼んだ側が動かす。演出が終わると外れる
+export function dusk(): HTMLElement {
+  const night = document.createElement('div');
+  night.className = 'night';
+  document.body.append(night);
+  return night;
+}
 export function stopShow() {
   showId++; skipping = false; tempo = 1;
   for (const a of running) a.cancel();
@@ -59,7 +66,7 @@ export function stopShow() {
   $('fx').removeAttribute('style'); $('omen').removeAttribute('style');
   $('map').classList.remove('busy');
   $('road').classList.remove('building');
-  for (const e of document.querySelectorAll('.leaf,#night')) e.remove();
+  for (const e of document.querySelectorAll('.leaf,.night')) e.remove();
 }
 export const hurried = () => skipping || calm;
 // 場面を区切る。とばすのは、その場面の終わりまで

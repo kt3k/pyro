@@ -1,12 +1,13 @@
 // 物語の本。紙をめくりながら読む。演出の途中にも、地図の本のボタンからも開く
 import type { Context } from '@kt3k/cell';
 import { calm, showing } from '../act.ts';
-import { picker, say, setLang, words } from '../i18n.ts';
+import { picker, say, words } from '../i18n.ts';
 import { flourish, page } from '../pages.ts';
 import { read } from '../plot.ts';
 import { frontier } from '../progress.ts';
 import { open, tell } from '../tale.ts';
 import { front } from '../title.ts';
+import { swap } from '../swap.ts';
 import { play } from '../sound.ts';
 
 const RTL = document.documentElement.dir === 'rtl', TURN = 620, EASE = 'cubic-bezier(.4,.1,.3,1)';
@@ -40,7 +41,7 @@ export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
     moving.animate(d > 0 ? [flat, up] : [up, flat], { duration: TURN, easing: EASE, fill: 'both' }).finished.then(() => old.remove(), () => {});
   };
   let closing: Animation | undefined;
-  // 演出の中の本は、静かに暗くなって消える。at once なら、すぐに片づける
+  // 静かに消える。地図から開いた本は手早く。at once なら、すぐに片づける
   const close = (atOnce = false) => {
     const book = open.get();
     if (!book || closing && !atOnce) return;
@@ -50,8 +51,8 @@ export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
       book.done();
     };
     if (!closing) play('shut');
-    if (atOnce || calm || !book.cue) return end();
-    closing = el.animate({ opacity: [1, 0] }, { duration: 550, easing: 'ease-in', fill: 'both' });
+    if (atOnce || calm) return end();
+    closing = el.animate({ opacity: [1, 0] }, { duration: book.cue ? 550 : 220, easing: 'ease-in', fill: 'both' });
     closing.finished.then(end, () => {});
   };
   subscribe(open, book => {
@@ -86,7 +87,7 @@ export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
     const button = (e.target as Element).closest('button')?.id;
     if (button === 'shut') close(); else turn(button === 'prev' ? -1 : 1);
   });
-  on('change', '.lang', e => setLang((e.target as HTMLSelectElement).value, `${open.get()!.pages}:${at}`));   // 読み直した後は、同じ頁から
+  on('change', '.lang', e => swap((e.target as HTMLSelectElement).value, `${open.get()!.pages}:${at}`));   // 読み直した後は、同じ頁から
   const key = (e: KeyboardEvent) => {
     if (!open.get() || e.key !== 'Escape' && (e.target as Element).closest?.('.lang')) return;   // 言語の欄では、矢印は選択に使う
     if (e.key === 'Escape') close();

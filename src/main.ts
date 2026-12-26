@@ -16,6 +16,7 @@ import { came, dress } from './i18n.ts';
 import { show } from './nav.ts';
 import { S, save } from './progress.ts';
 import { listen } from './sound.ts';
+import { dawn } from './swap.ts';
 import { tell } from './tale.ts';
 
 // 画面の拡大縮小を止める。iPhone の Safari は viewport の指定だけでは止まらない
@@ -57,3 +58,4 @@ if (spot) {
   S.told = 1; save();
   tell(spot[1].split(',').map(Number), { cue: false, at: +spot[2] });
 }
+dawn();

@@ -1,5 +1,5 @@
 // クリアから次の問題へ進むまでの演出
-import { act, begin, cue, hurried, large, scene, screen, wait } from './act.ts';
+import { act, begin, cue, dusk, hurried, large, scene, screen, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
 import { ignite } from './enter.ts';
@@ -26,8 +26,8 @@ export async function celebrate({ no: n, goal, opens }: NonNullable<ReturnType<t
   const pages = after(n);                                  // 世界の終わりには、物語が一頁進む
   let night: HTMLElement | undefined;
   if (pages.length) {                                      // 画面を暗転させて本を開き、読み終えたら、その暗がりから地図へ
-    document.body.insertAdjacentHTML('beforeend', '<div id="night"></div>');
-    night = $('night');
+    night = dusk();
+    night.style.zIndex = '21';                             // 本の後ろ
     await act(night, { opacity: [0, 1] }, 700);
     await wait(150);
     if (!live()) return;

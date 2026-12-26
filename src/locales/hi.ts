@@ -49,6 +49,7 @@ export const words: Words = {
   isLocked: "अभी बंद है",
   label: "{s} {n}",
   story: "कहानी",
+  sound: "ध्वनि",
   close: "बंद करें",
   next: "आगे",
   prev: "पीछे",

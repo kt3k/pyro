@@ -49,6 +49,7 @@ export const words: Words = {
   isLocked: "ещё закрыта",
   label: "{s} {n}",
   story: "История",
+  sound: "Звук",
   close: "Закрыть",
   next: "Далее",
   prev: "Назад",

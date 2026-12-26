@@ -1,5 +1,5 @@
 // 円に入るまでの、自分の場面
-import { act } from './act.ts';
+import { act, cue } from './act.ts';
 import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
 import { figure } from './hero.ts';
@@ -10,6 +10,7 @@ const OUT = 'cubic-bezier(.2,.8,.3,1)';
 const T = (x: number, y: number) => (dx: number, dy: number, k = '') => `translate(${x + dx}px,${y + dy}px)${k}`;
 // 陣が広がり、光の柱が立ち、沈む。t は陣が出る時刻
 function finish(omen: HTMLElement, x: number, y: number, t: number, hit: number, size: number) {
+  cue('circle', t); cue('pillar', t + 260);
   const at = T(x, y), all = (s: string) => omen.querySelectorAll('#rite ' + s);
   all('.floor path').forEach((e, k) => act(e, { strokeDasharray: ['0 100', '100 100'] }, 420, { delay: t + k * 60 }));
   act(all('.floor')[0], [{ transform: at(0, 6, ' scale(.5,.2) rotate(-60deg)'), opacity: 1 }, { transform: at(0, 6, ` scale(${size},${size * .42}) rotate(20deg)`), opacity: 1, offset: .35 }, { transform: at(0, 6, ` scale(${size},${size * .42}) rotate(70deg)`), opacity: 1 }], hit - t + 100, { delay: t, easing: 'ease-out' });
@@ -134,6 +135,8 @@ const fuse: Scene = {
     act(all('.orb')[0], [{ transform: at(0, peak, ' scale(.1)'), opacity: 0 }, { transform: at(0, peak, ' scale(1.9)'), opacity: 1, offset: .3 }, { transform: at(0, peak, ' scale(1.1)'), opacity: 1, offset: .55, easing: 'ease-in' }, { transform: at(0, 0, ' scale(1.3)'), opacity: 1, offset: .82 }, { transform: at(0, 4, ' scale(3)'), opacity: 0 }], 600, { delay: JOIN - 130, easing: 'linear' });
     act(all('.star')[0], [{ transform: at(0, peak, ' scale(0)'), opacity: 1 }, { transform: at(0, peak, ' scale(2) rotate(50deg)'), opacity: 1, offset: .38 }, { transform: at(0, peak, ' scale(1) rotate(80deg)'), opacity: 1, offset: .64, easing: 'ease-in' }, { transform: at(0, 0, ' scale(1.1) rotate(130deg)'), opacity: 1, offset: .97 }, { transform: at(0, 0, ' scale(0)'), opacity: 0 }], FALL - JOIN + 140, { delay: JOIN - 130, easing: 'linear' });
     all('.shard').forEach((e, k) => { const a = k * 2.4, d = 60 + k * 31 % 90; e.style.setProperty('--c', COLOR[k % 3]); act(e, [{ transform: at(0, peak), opacity: 1 }, { transform: at(Math.cos(a) * d, peak + Math.sin(a) * d, ' scale(.2)'), opacity: 0 }], 640, { delay: JOIN - 20, easing: OUT, fill: 'forwards' }); });
+    cue('hop', 180); for (let k = 0; k < 3; k++) cue('gem', 330 + k * 130, L.el(k, k + 1));
+    cue('wing', 560); cue('cry', 1500); cue('wing', 2300); cue('gather', JOIN - 1150); cue('merge', JOIN);
     visit(all, at, 420, 3720, side, top, open);
     shock(all, at, FALL);
   },

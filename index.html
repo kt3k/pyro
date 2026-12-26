@@ -156,7 +156,8 @@ button:disabled{color:#85808a;cursor:default}
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 @keyframes lamp{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
 #lang,.lang{font:inherit;font-size:14px;color:inherit;background:#120f18aa;border:1px solid var(--gold);border-radius:14px;padding:3px 10px;margin-inline-start:10px;max-width:112px;appearance:none;-webkit-appearance:none;text-align:center}
-@media(max-width:374px){#count{font-size:13px}#top #story{margin-inline-start:6px;width:32px}#top #lang{margin-inline-start:6px;max-width:80px;padding:3px 6px;font-size:13px}}
+#top #lang{width:80px;margin-inline-start:6px;padding:3px 6px;font-size:13px;text-overflow:ellipsis}
+@media(max-width:374px){#count{display:none}}
 #lang option,.lang option{background:#16151b;color:#dcc894}
 #circle,#road,#atlas{direction:ltr}
 :lang(ko){word-break:keep-all}
@@ -275,6 +276,15 @@ body:has(#tale:not([hidden])) #front{visibility:hidden;transition:visibility 0s 
 }
 .plate>svg:last-child{transform:scaleY(-1)}
 .sheet p{margin:0;min-height:7.600em;padding:14px 6px 0;font-size:18px;line-height:1.600;display:grid;place-content:center;text-align:center;text-wrap:balance;word-break:auto-phrase}
+.mute{min-height:0;width:36px;height:32px;padding:5px;flex:none;color:#dcc894;background:#120f18aa;border:1px solid var(--gold);border-radius:14px;box-shadow:none;cursor:pointer}
+.mute svg{display:block;width:100%;height:100%}
+.mute[aria-pressed=false]{color:#a89a86}
+.mute[aria-pressed=false] .wave,.mute[aria-pressed=true] .slash{display:none}
+#top .mute{margin-inline-start:auto}#count{margin-inline:12px 8px}#top .mute+#story{margin-inline-start:6px}
+#play>.mute{position:absolute;z-index:4;left:12px;top:max(10px,env(safe-area-inset-top))}
+#front+.mute{position:fixed;z-index:13;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));height:36px;transition:opacity .3s}
+#front[hidden]+.mute{display:none}
+#front:has(#start:disabled)+.mute{opacity:0;visibility:hidden}
 #front .lang,#tale .lang{position:absolute;z-index:2;margin:0;min-height:36px;cursor:pointer;background:#120f18d9;color:#dcc894}
 #front .lang{right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}
 #tale .lang{position:relative;grid-area:1/1;place-self:start start;margin:5px}
@@ -394,7 +404,7 @@ p{margin:0}
 <svg id="slab" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="shade" r=".75"><stop offset=".45" stop-opacity="0"/><stop offset="1" stop-opacity=".45"/></radialGradient></defs><g fill="none" stroke="#1c1a20" stroke-width="3"><path d="M0 150H400M0 560H400M130 0V150M290 0V150M60 150V560M350 150V560M190 560V800M330 560V800"/><path d="M130 60l-24 22 6 20-18 14M350 430l-16 14 4 22-12 10M190 650l22 16-4 18" stroke-width="1.5"/></g><path fill="url(#shade)" d="M0 0h400v800H0Z"/></svg>
 <main class="js-screens">
   <section id="map">
-    <header id="top"><h1>Pyro</h1><span id="count" class="js-count"></span><button id="story" class="js-story"></button><select id="lang" class="js-language" aria-label="Language"></select></header>
+    <header id="top"><h1>Pyro</h1><span id="count" class="js-count"></span><button class="mute js-mute"></button><button id="story" class="js-story"></button><select id="lang" class="js-language" aria-label="Language"></select></header>
     <div id="debug" class="js-debug" hidden></div>
     <div id="road" class="js-road"></div>
     <div id="foot"><button id="resume" class="js-resume"></button></div>
@@ -403,6 +413,7 @@ p{margin:0}
   <div id="back" aria-hidden="true"></div>
   <div id="heaven" aria-hidden="true"></div>
   <div id="nav" class="js-nav"><span id="no"></span></div>
+  <button class="mute js-mute"></button>
   <div id="goal" class="js-goal"></div>
   <div id="circle" class="js-circle"><svg id="ring" viewBox="-100 -100 200 200" aria-hidden="true"></svg><div id="board"></div><div id="fx" aria-hidden="true"></div><div id="stuck" class="js-stuck" hidden></div></div>
   <p id="msg" class="js-message" role="status"></p>
@@ -414,7 +425,7 @@ p{margin:0}
   </section>
   </section>
 </main>
-<section id="front" class="js-front"></section>
+<section id="front" class="js-front"></section><button class="mute js-mute"></button>
 <div id="omen" aria-hidden="true"></div>
 <div id="iris" hidden></div><div id="title" aria-hidden="true"></div>
 <section id="tale" class="js-tale" role="dialog" aria-modal="true" data-label="story" tabindex="-1" hidden></section>

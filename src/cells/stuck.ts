@@ -5,6 +5,7 @@ import { $ } from '../dom.ts';
 import { asking, forfeit, game, hinted, load } from '../game.ts';
 import { say } from '../i18n.ts';
 import { leave } from '../nav.ts';
+import { play } from '../sound.ts';
 
 const SETTLE = 420;                                        // 最後の合成と落下が終わるまで
 const CRACKS = ['M4-6 12-24 6-38 20-56 16-74 27-94', 'M8 4 26 8 40 0 60 10 76 6 98 14', 'M-2 8-10 26-4 44-20 62-16 78-26 95', 'M-8-2-28-8-42 2-62-8-80-4-97-20', 'M20-56 38-62 48-78', 'M40 0 54-16 72-20', 'M-20 62-40 60-54 74', 'M-42 2-54 20-74 26'];
@@ -19,6 +20,7 @@ export function Stuck({ el, on, query, subscribe }: Context) {
     if (g?.stuck && !showing.get() && el.hidden) timer = setTimeout(() => {
       const keys = $('board').contains(document.activeElement);
       el.hidden = false; circle.classList.add('dead');
+      play('crack');
       if (keys) query('#again')!.focus();                  // キーボードで遊んでいるときは、そのまま押せるように
     }, SETTLE);
     if (!g?.stuck) { el.hidden = !asking.get(); circle.classList.remove('dead'); }
@@ -30,6 +32,7 @@ export function Stuck({ el, on, query, subscribe }: Context) {
   subscribe(asking, yes => {
     const keys = document.activeElement?.matches('#resign:focus-visible');
     plan();
+    if (yes) play('ask');
     if (yes && keys) query('#again')!.focus();
   });
   subscribe(hinted, h => { if (h) asking.update(false); });
@@ -39,7 +42,7 @@ export function Stuck({ el, on, query, subscribe }: Context) {
   document.addEventListener('keydown', escape);
   on('click', '#quit', () => { forfeit(); leave(); });
   on('click', '#again', () => {
-    load();
+    load(); play('relight');
     circle.classList.remove('fresh'); circle.offsetWidth; circle.classList.add('fresh');   // 元素が灯り直す
   });
 }

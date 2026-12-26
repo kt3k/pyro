@@ -4,6 +4,7 @@ import { showing, screen } from '../act.ts';
 import { HINTS, game, hint, hinted, lights } from '../game.ts';
 import { say } from '../i18n.ts';
 import { hooded } from '../master.ts';
+import { play } from '../sound.ts';
 
 // 手が止まってから現れるまで。初めて挑んでいる間は出ず、やり直しが重なるほど早く来る
 const WAIT = [Infinity, 25000, 25000, 8000];
@@ -27,7 +28,7 @@ export function Helper({ el, on, query, subscribe }: Context) {
   const call = (ms: number) => {
     clearTimeout(timer);
     if (ms === Infinity) return;
-    timer = setTimeout(() => { if (screen.get() === 'play' && !showing.get() && !game.get()!.won && lights()) come(true); }, ms);
+    timer = setTimeout(() => { if (screen.get() === 'play' && !showing.get() && !game.get()!.won && lights()) { come(true); play('helper'); } }, ms);
   };
   const plan = () => {
     const g = game.get();
@@ -42,5 +43,5 @@ export function Helper({ el, on, query, subscribe }: Context) {
   });
   subscribe(showing, plan);
   subscribe(hinted, h => { if (h) { paint(); button.disabled = !lights(); } });
-  on('click', () => { if (here && !showing.get()) { hint(); paint(); } });
+  on('click', () => { if (here && !showing.get()) { hint(); paint(); play('hint'); } });
 }

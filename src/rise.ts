@@ -1,7 +1,7 @@
 // タイトルを開いたときの演出。スタジオのロゴのあと、何もない暗がりに石壁が浮かび、窓、梁、棚、道具が次々に収まって工房が組み上がり、
 // 大釜が落ちてきて火が入り、元素と題字と自分がそろう。
 // 絵は title.ts が描いたものを、その場で部品に切り分けて使う。順番と大きさだけで見分けるので、絵を描き直しても動く
-import { act as move, begin, calm, scene, stopShow, wait } from './act.ts';
+import { act as move, begin, calm, cue, scene, stopShow, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { studio } from './studio.ts';
 
@@ -109,6 +109,16 @@ export async function rise() {
 
   // 自分が左から二度跳ねて入ってくる
   act(all('.hero')[0], [{ transform: at(-130, 0), opacity: 0, offset: 0, easing: 'ease-out' }, { opacity: 1, offset: .1 }, { transform: at(-98, -44, ' rotate(-6deg)'), offset: .25, easing: 'ease-in' }, { transform: at(-65, 0, ' scale(1.08,.9)'), offset: .5, easing: 'ease-out' }, { transform: at(-32, -36, ' rotate(5deg)'), offset: .7, easing: 'ease-in' }, { transform: at(0, 0, ' scale(1.12,.86)'), offset: .9 }, { transform: 'none', offset: 1 }], 820, { delay: WORD });
+
+  // 音
+  const ring = (name: Parameters<typeof cue>[0], ms: number, v = 0) => cue(name, HOLD + ms, v);
+  ring('stone', 60); ring('pop', 380); ring('beam', 520);
+  const rows = [...new Set(pieces.filter(p => p.kind === 'board').map(p => p.row))];
+  for (const r of rows) { ring('slide', 540 + r * 120); for (let n = 0; n < 3; n++) ring('clink', 950 + r * 120 + n * 55, r * 3 + n); }
+  ring('circle', 1000); ring('whistle', LAND - 460); ring('kettle', LAND); ring('fire', LAND + 100);
+  for (let n = 0; n < 3; n++) ring('gem', LAND + 300 + n * 120, n * 9 + n + 2);
+  all('.letter').forEach((_, n) => ring('beam', WORD + n * 130 + 280));
+  ring('ready', READY + 60);
 
   act(start, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], 360, { delay: READY });
   if (picker) act(picker, { opacity: [0, 1] }, 300, { delay: READY });

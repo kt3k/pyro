@@ -50,6 +50,7 @@ export const words: Words = {
   isLocked: "jeszcze zamknięta",
   label: "{s} {n}",
   story: "Opowieść",
+  sound: "Dźwięk",
   close: "Zamknij",
   next: "Dalej",
   prev: "Wstecz",

@@ -7,6 +7,7 @@ import { read } from '../plot.ts';
 import { frontier } from '../progress.ts';
 import { open, tell } from '../tale.ts';
 import { front } from '../title.ts';
+import { play } from '../sound.ts';
 
 const RTL = document.documentElement.dir === 'rtl', TURN = 620, EASE = 'cubic-bezier(.4,.1,.3,1)';
 const sheet = (n: number) => `<article class="sheet"><div class="plate">${flourish}${page(n)}${flourish}</div><p>${words.tale[n]}</p></article>`;
@@ -25,6 +26,7 @@ export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
     if (to < 0) return;
     if (to >= book.pages.length) return close();
     at = to;
+    play('page');
     for (const e of [...sheets.children]) if (e !== now) e.remove();   // めくりかけの紙は片づける
     const old = now!;
     old.getAnimations().forEach(a => a.cancel());
@@ -40,6 +42,7 @@ export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
     const book = open.get();
     if (!book) return;
     open.update(null);
+    play('shut');
     book.done();
   };
   subscribe(open, book => {
@@ -51,6 +54,7 @@ export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
       from = null;
       return;
     }
+    play('open');
     at = book.at; since = performance.now(); from = book.cue ? null : document.activeElement;
     el.innerHTML = `<button id="shut" aria-label="${say('close')}">✕</button>${picker()}<div id="sheets" aria-live="polite">${sheet(book.pages[at])}</div>
 <div id="turn"><button id="prev" aria-label="${say('prev')}">‹</button><span id="leaf"></span><button id="next" aria-label="${say('next')}">›</button></div>`;

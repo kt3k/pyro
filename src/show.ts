@@ -1,5 +1,5 @@
 // クリアから次の問題へ進むまでの演出
-import { act, begin, hurried, large, scene, screen, wait } from './act.ts';
+import { act, begin, cue, hurried, large, scene, screen, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
 import { ignite } from './enter.ts';
@@ -54,6 +54,7 @@ async function sceneClear(goal: number) {
     act(e, [{ transform: 'translate(0,0) scale(.4)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: to + ' scale(1)', opacity: 1, offset: .65 }, { transform: to + ' scale(0)', opacity: 0 }], 1300, { delay: 500 + k % 4 * 90, easing: 'cubic-bezier(.1,.7,.3,1)' });
   });
   act($('banner'), [{ opacity: 0, transform: 'scale(1.6)' }, { opacity: 1, transform: 'scale(1)' }], 450, { delay: 650, easing: 'cubic-bezier(.2,1.3,.4,1)' });
+  cue('gather'); cue('clear', hurried() ? 0 : 620);
   await wait(2500);
 }
 
@@ -82,25 +83,29 @@ async function sceneRoad(n: number, goal: number, live: () => boolean) {
   walker.style.transform = at(x0, y0);
   $('road').append(walker);
   act(walker, { transform: [at(x0, y0, .12), at(x0, y0 - 104)] }, 500, { easing: 'cubic-bezier(.3,1.3,.5,1)' });   // 円から頭の上へ
+  cue('pop', 0, 3);
   await wait(430);
   if (!live()) return;
   from.classList.replace('now', 'clear'); flash(n);
   act(walker, [{ transform: at(x0, y0 - 104), opacity: 1 }, { transform: at(x0, y0 - 112, .88), offset: .4 }, { transform: at(x0, y0 - 24, .12), opacity: 1, offset: .98 }, { transform: at(x0, y0 - 24, 0), opacity: 0 }], 560);
-  cheer(430);
+  cue('stow', 430); cheer(430);
   await wait(1050);
   if (!live()) return;
 
   $('road').querySelector(':scope>svg')!.insertAdjacentHTML('beforeend', `<path id="step" d="${step(n + 1)}"/>`);
   const line = document.querySelector<SVGPathElement>('#step')!, len = line.getTotalLength();
   line.style.strokeDasharray = `${len} ${len}`;
+  cue('thread');
   await act(line, { strokeDashoffset: [len, 0] }, 650);
   if (!live()) return;
   const lock = to.querySelector('.lock')!;
   act(to, { transform: ['translateX(0)', 'translateX(-5px)', 'translateX(5px)', 'translateX(-4px)', 'translateX(0)'] }, 320);
+  cue('rattle');
   await wait(320);
   if (!live()) return;
   act(lock.querySelector('.bow')!, { transform: ['rotate(0)', 'rotate(50deg)'] }, 200);
   act(lock, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-10px)', opacity: 1, offset: .35 }, { transform: 'translateY(46px) rotate(35deg)', opacity: 0 }], 650, { delay: 180, easing: 'ease-in' });
+  cue('unlock', 60);
   await wait(260);
   if (!live()) return;
   to.disabled = false; to.classList.add('now'); flash(n + 1);

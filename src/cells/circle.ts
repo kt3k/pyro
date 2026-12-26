@@ -4,6 +4,7 @@ import { COLOR, NAMES, label, sprite } from '../elements.ts';
 import { game, hinted, merge, refuse as explain, values } from '../game.ts';
 import * as L from '../logic.ts';
 import { showing } from '../act.ts';
+import { play } from '../sound.ts';
 
 // 外周の輪。done の弧が、クリアまでの進み具合だけ光る
 const A = 8, H = A * Math.sqrt(3);                        // 陣の中を埋める六芒星の網目
@@ -65,6 +66,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
 
   function draw() {
     const live = new Set<number>();
+    let fell = false;
     game.get()!.board.forEach((p, i) => {
       if (!p) return;
       live.add(p.id);
@@ -81,6 +83,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
       // 合成が済んでから、光る線を伝って落ちる
       const from = +(e.dataset.i ?? p.born ?? i);
       e.style.transitionDelay = from === i ? '' : '.24s';
+      fell ||= from !== i;
       for (let k = from; k < i; k += w) light(k, k + w, p.v, .2);
       e.dataset.i = String(i);
       e.style.transform = pos(i);
@@ -90,11 +93,13 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     for (const [id, e] of els) if (!live.has(id)) {
       els.delete(id); e.classList.add('gone'); e.disabled = true; setTimeout(() => e.remove(), 300);
     }
+    if (fell) play('fall');
   }
 
   function refuse(i: number, why: 'noPair' | 'over') {
     const e = els.get(game.get()!.board[i]!.id)!;
     e.classList.remove('no'); e.offsetWidth; e.classList.add('no');
+    play('no');
     explain(why);
   }
 
@@ -108,6 +113,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     const e = els.get(a.id)!;
     e.style.zIndex = '3'; e.style.transitionDelay = '0s,.14s'; e.style.transform = pos(j);
     light(i, j, a.v);
+    play(r ? 'fuse' : 'vanish', r);
     const burst = document.createElement('div');
     burst.className = 'burst'; burst.style.transform = pos(j);
     burst.style.setProperty('--c', r ? COLOR[L.fam(r)] : '#e9e2ff');
@@ -148,6 +154,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     const i = +t.dataset.i!;
     if (sel >= 0 && sel !== i && L.adjacent(sel, i, w)) return tryMerge(sel, i);
     sel = sel === i ? -1 : i; draw();
+    if (sel < 0) play('drop'); else play('pick', game.get()!.board[i]!.v);
   });
   on('keydown', e => {
     const d = ARROWS[e.key];

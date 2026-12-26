@@ -49,6 +49,7 @@ export const words: Words = {
   isLocked: "لم تُفتح بعد",
   label: "{s} {n}",
   story: "الحكاية",
+  sound: "الصوت",
   close: "إغلاق",
   next: "التالي",
   prev: "السابق",

@@ -1,5 +1,5 @@
 // 地図を出すときの演出。巻物が開き、飛び出す絵本のように景色が起き上がって、道と番号がつながる
-import { act, hurried, wait } from './act.ts';
+import { act, cue, hurried, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { arrive } from './hero.ts';
 import { DOWN, UP } from './world.ts';
@@ -51,6 +51,9 @@ export async function unroll(live: () => boolean, bare = false) {
   if (!bare) omen.innerHTML = '<div class="roll up"></div><div class="roll down"></div>';
   omen.querySelectorAll('.roll').forEach((e, k) => act(e, { transform: ['none', `translateY(${k ? '' : '-'}${H / 2 + 60}px)`] }, 1000, { delay: 120, easing: 'cubic-bezier(.6,0,.2,1)' }));
 
+  cue(bare ? 'puff' : 'scroll', 120);
+  for (let k = 0; k < 6; k++) cue('flap', 480 + k * 170, k);
+
   // 2. 地面ははじめから描いてあり、景色が根元を軸に起き上がる
   for (const { e, bottom, ground } of sheets) {
     if (!ground) act(e, [{ transform: 'perspective(700px) rotateX(-92deg)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'perspective(700px) rotateX(16deg)', opacity: 1, offset: .62 }, { transform: 'perspective(700px) rotateX(-6deg)', offset: .82 }, { transform: 'perspective(700px) rotateX(0)', opacity: 1 }], 720, { delay: late(bottom, 620, 1150), easing: 'ease-out' });
@@ -63,6 +66,7 @@ export async function unroll(live: () => boolean, bare = false) {
   act(route, { clipPath: [reveal(H + 30), reveal(-30)] }, 1250, { delay: 1050, fill: 'backwards' });
   for (const { e, b } of nodes) act(e, [{ transform: 'translateY(-46px) scale(.2) rotate(-120deg)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }], 480, { delay: late(b.bottom, 1150, 1150), easing: POP });
   for (const { e, b } of names) act(e, { transform: ['translateX(-240px)', 'none'] }, 520, { delay: late(b.top, 1300, 1000), easing: POP });
+  nodes.forEach(({ b }, k) => cue('peg', late(b.bottom, 1150, 1150) + 280, k));
   // いつも動いている船や風車は transform を使っているので、scale で重ねる
   for (const { e, b } of alive) act(e, { scale: ['0', '1'], opacity: [0, 1] }, 600, { delay: late(b.bottom, 1250, 900), easing: POP });
   arrive(1900);                                            // 最後に自分が足もとから生えてくる

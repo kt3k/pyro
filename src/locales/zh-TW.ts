@@ -49,6 +49,7 @@ export const words: Words = {
   isLocked: "尚未開啟",
   label: "{s}{n}",
   story: "故事",
+  sound: "音效",
   close: "關閉",
   next: "下一頁",
   prev: "上一頁",

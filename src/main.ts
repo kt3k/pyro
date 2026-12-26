@@ -6,6 +6,7 @@ import { Count, Language, Resume, Road } from './cells/map.ts';
 import { Diorama } from './cells/diorama.ts';
 import { Front } from './cells/front.ts';
 import { Goal, Message, Nav, Rules, Tools } from './cells/play.ts';
+import { Mute } from './cells/mute.ts';
 import { Stuck } from './cells/stuck.ts';
 import { Story, Tale } from './cells/tale.ts';
 import { Screens, Veil } from './cells/screens.ts';
@@ -13,6 +14,7 @@ import { DEFS } from './ink.ts';
 import { came, dress } from './i18n.ts';
 import { show } from './nav.ts';
 import { S, save } from './progress.ts';
+import { listen } from './sound.ts';
 import { tell } from './tale.ts';
 
 // 画面の拡大縮小を止める。iPhone の Safari は viewport の指定だけでは止まらない
@@ -24,6 +26,7 @@ history.replaceState(null, '', location.pathname + location.search);   // 開い
 
 document.body.insertAdjacentHTML('afterbegin', `<div class="inks" aria-hidden="true">${DEFS}</div>`);   // どの画面の絵からも使う柄
 dress();
+listen();
 register(Screens, 'js-screens');
 register(Front, 'js-front');
 register(Veil, 'js-veil');
@@ -39,6 +42,7 @@ register(Tools, 'js-tools');
 register(Rules, 'js-rules');
 register(Stuck, 'js-stuck');
 register(Helper, 'js-helper');
+register(Mute, 'js-mute');
 register(Language, 'js-language');
 register(Tale, 'js-tale');
 register(Story, 'js-story');

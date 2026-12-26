@@ -1,6 +1,6 @@
 // タイトル画面の絵と、地図へ飛び込む演出。工房の大釜に元素を投げ込むと、大爆発が起きる
 import { Signal } from '@kt3k/cell';
-import { act, wait } from './act.ts';
+import { act, cue, wait } from './act.ts';
 import { DEBUG } from './debug.ts';
 import { $ } from './dom.ts';
 import { COLOR, sprite } from './elements.ts';
@@ -226,6 +226,8 @@ export async function blast() {
   $('omen').innerHTML = '<div class="haze"></div>' + range(cols * rows, n => `<svg class="smoke" width="${S}" height="${S}" viewBox="-70 -70 140 140" style="margin:${-S / 2}px">${line(puff(0, 0, 58, 50, 9), CLOUDS[(n * 7 + Math.floor(n / cols)) % 4], 1.6)}${ink('M-30 8Q-22-18 0-14 16-8 8 4 0 10-4 2M14 26Q34 24 34 6', 2, '#5b4a68', .45)}</svg>`).join('');
   act($('omen').firstElementChild!, { opacity: [0, 1] }, 250, { delay: BOOM + 760 });
   puffs(cols, rows).forEach(({ e, x, y, d }, n) => act(e, [{ transform: `translate(${x0}px,${y0}px) scale(0) rotate(-60deg)`, opacity: 1 }, { transform: `translate(${x}px,${y}px) scale(${1.05 + n % 3 * .12}) rotate(${n * 47 % 40 - 20}deg)`, opacity: 1 }], 800, { delay: BOOM + 180 + d * 380, easing: OUT }));
+  cue('hop', 170); cue('step', 630); DROP.forEach((d, n) => { cue('hop', d - 330); cue('splash', d, L.el(n, n + 2)); });
+  cue('rumble', DROP[2] + 60); cue('blast', BOOM - 20);
   await wait(BOOM + 1050);
 }
 let grid = { cols: 1, rows: 1 };

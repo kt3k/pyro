@@ -1,6 +1,6 @@
 // 開いて最初に出る、KT3K STUDIO のロゴ。黒い画面に浮かんで、消える。
 // 字形は GitHub の組織のアイコン（460 × 460）を写したもの。黒地に置くので、アイコンの地の銀色を文字のほうに使う
-import { act, wait } from './act.ts';
+import { act, cue, wait } from './act.ts';
 
 const GLYPHS = [
   'M94 145H121.7L121 187.5 137 145H166L144 194 171.5 246.5H139.5L121 200 121.7 246.5H87Z',
@@ -21,6 +21,7 @@ export async function studio(front: HTMLElement): Promise<HTMLElement> {
   front.insertAdjacentHTML('beforeend', `<div id="studio">${LOGO}</div>`);
   const night = front.lastElementChild as HTMLElement;
   act(night.firstElementChild!, [{ opacity: 0, transform: 'scale(.97)', offset: 0, easing: 'ease-out' }, { opacity: 1, offset: .32 }, { opacity: 1, offset: .72, easing: 'ease-in' }, { opacity: 0, transform: 'scale(1.03)', offset: 1 }], 2000, { delay: 200, easing: 'linear' });
+  cue('logo', 260);
   await wait(2300);
   return night;
 }

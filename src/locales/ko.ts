@@ -49,6 +49,7 @@ export const words: Words = {
   isLocked: "아직 열리지 않음",
   label: "{s} {n}",
   story: "이야기",
+  sound: "효과음",
   close: "닫기",
   next: "다음",
   prev: "이전",

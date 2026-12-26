@@ -1,5 +1,5 @@
 // 地図の上の「自分」。火の鳥の羽根を帽子に挿した、旅の錬金術師の見習い
-import { act } from './act.ts';
+import { act, cue } from './act.ts';
 import { $ } from './dom.ts';
 import { INK, flat, glow, ink, oval, path } from './ink.ts';
 import { node, road, shape } from './road.ts';
@@ -82,6 +82,7 @@ export async function travel(n: number, ms?: number) {
   e.style.transform = at([x(n), y(n)]);
   e.classList.add('walk');
   const time = ms ?? Math.min(2600, 500 + steps * 380);
+  for (let k = 0; k * 360 + 100 < time; k++) cue('step', k * 360 + 100, k);
   // 曲がり道では、進む方へ向き直る
   const face = inner()!.firstElementChild!, turn = way.map((_, k) => { const q = way[Math.min(N, k + 2)], o = way[Math.max(0, k - 2)]; return q[0] < o[0] ? '-1 1' : '1 1'; });
   act(face, turn.map(scale => ({ scale, easing: 'steps(1)' })), time, { easing: 'linear', fill: 'none' });
@@ -89,11 +90,12 @@ export async function travel(n: number, ms?: number) {
   e.classList.remove('walk');
   e.classList.toggle('left', left(n, x));
 }
-export const cheer = (delay = 0) => { const e = inner(); if (e) act(e, { transform: ['none', 'scale(1.1,.88)', 'translateY(-20px) rotate(-7deg)', 'none', 'translateY(-11px) rotate(6deg)', 'none'] }, 720, { delay }); };
+export const cheer = (delay = 0) => { const e = inner(); cue('hop', delay + 180); cue('hop', delay + 480); if (e) act(e, { transform: ['none', 'scale(1.1,.88)', 'translateY(-20px) rotate(-7deg)', 'none', 'translateY(-11px) rotate(6deg)', 'none'] }, 720, { delay }); };
 // 足もとの円から生えてくる。帽子だけ出してようすを見てから、ニョキッと伸び上がる
 export const arrive = (delay: number) => {
   const e = inner(), spot = node(+(me()?.dataset.n ?? 0)), up = (y: number, k = '') => ({ transform: `translateY(${y}px)${k}`, clipPath: `inset(-60px -40px ${y > 0 ? y + 3 : -40}px)` });
   if (!e || !spot) return;
   act(e, [{ ...up(74), opacity: 0 }, { ...up(72), opacity: 1, offset: .01 }, { ...up(44), offset: .16, easing: 'ease-out' }, { ...up(48), offset: .22 }, { ...up(47, ' rotate(-7deg)'), offset: .32 }, { ...up(47, ' rotate(7deg)'), offset: .44 }, { ...up(54), offset: .54, easing: 'ease-in' }, { ...up(0, ' scale(.86,1.2)'), offset: .68, easing: 'ease-out' }, { ...up(-20, ' scale(.93,1.1)'), offset: .78, easing: 'ease-in' }, { ...up(0, ' scale(1.17,.8)'), offset: .9 }, { ...up(0), opacity: 1 }], 1150, { delay });
+  cue('pop', delay + 60, 0); cue('hop', delay + 560);
   act(spot, { transform: ['none', 'scale(1.1)', 'none', 'none', 'scale(.94)', 'scale(1.16)', 'none'] }, 900, { delay, fill: 'none' });
 };

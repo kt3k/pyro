@@ -1,5 +1,5 @@
 // 問題に入るまでの演出。地図で円が光に包まれ、錬成陣の画面が部品ごとに組み上がる
-import { act, begin, hurried, large, pace, stopShow, wait } from './act.ts';
+import { act, begin, cue, hurried, large, pace, stopShow, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { COLOR, label } from './elements.ts';
 import { game } from './game.ts';
@@ -52,6 +52,7 @@ export async function ignite(n: number, live: () => boolean) {
   });
   act(to, { transform: ['scale(1)', 'scale(1.5)', 'scale(1.25)'], boxShadow: ['0 0 0 0 #ffe39a00', '0 0 50px 24px #ffd36bcc', '0 0 34px 14px #ffd36b99'] }, 480, { delay: hit, fill: 'forwards' });
 
+  cue('boom', hit);
   await wait(hit + 420);
   if (!live()) return;
   pace(CREST);
@@ -68,6 +69,7 @@ export async function ignite(n: number, live: () => boolean) {
   title.querySelectorAll('path').forEach((e, k) => act(e, { strokeDasharray: ['0 100', '100 100'] }, 750, { delay: 260 + k * 120 }));
   act(title.querySelector('b')!, { opacity: [0, 1], transform: ['scale(2)', 'scale(1)'] }, 380, { delay: 650, easing: POP });
   act(title.querySelector('span')!, { opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, 350, { delay: 900 });
+  cue('puff', 60); cue('crest', 680);
   await act(iris, { transform: [`${pos} scale(.2)`, `${pos} scale(${Math.hypot(innerWidth, innerHeight) / 38})`] }, 520, { easing: 'ease-in' });
   await wait(1180);
 }
@@ -97,13 +99,18 @@ export async function assemble() {
   act(stars, { opacity: [0, 1] }, 700, { delay: 900 });
   fx.querySelectorAll('.arm').forEach((e, k) => act(e, [{ transform: `rotate(${k * 180}deg)`, opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .8 }, { transform: `rotate(${k * 180 + 540}deg)`, opacity: 0 }], 1500, { delay: 350 }));
 
+  cue('ring', 350);
+
   // 穴と線は中央から外へ
   const far = (i: number) => Math.hypot(i % w - (w - 1) / 2, Math.floor(i / w) - (h - 1) / 2);
   box.querySelectorAll<HTMLElement>('.well').forEach((e, i) => act(e, { transform: [`${e.style.transform} scale(0)`, `${e.style.transform} scale(1)`], opacity: [0, 1] }, 420, { delay: 1000 + far(i) * 170, easing: POP }));
   box.querySelectorAll<HTMLElement>('.way').forEach(e => act(e, { transform: [`${e.style.transform} scaleX(0)`, `${e.style.transform} scaleX(1)`], background: ['#fff2c4', '#ffe39a', '#a08b5e'] }, 450, { delay: 1200 + far(+e.dataset.w!.split('-')[0]) * 170 }));
 
+  [...new Set(stage.cells.map((_, i) => far(i)))].sort((a, b) => a - b).forEach((r, k) => cue('peg', 1200 + r * 170, k + 2));
+
   // お題の印が中央に大きく現れてから、上の札へ収まる
   const G = 1700, sign = $('goal').querySelector('svg');
+  cue('goal', G + 220, goal);
   if (sign) {
     const r = sign.getBoundingClientRect(), to = `translate(${cx - r.x - r.width / 2}px,${cy - r.y - r.height / 2}px)`, K = 3.2, opt = { delay: G, easing: 'linear', fill: 'backwards' } as const;
     large(sign, r.width, K, 1500, opt);
@@ -121,6 +128,7 @@ export async function assemble() {
     const drop = document.createElement('div');
     drop.className = 'drop'; drop.style.cssText = `width:${size}px;height:${size}px;left:${(side - w * size) / 2 + tx}px;top:${(side - h * size) / 2 + ty}px;--c:${COLOR[L.fam(board[i]!.v)]}`;
     fx.append(drop);
+    cue('set', delay + 340, board[i]!.v);
     act(drop, [{ transform: 'scale(.6)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], 450, { delay: delay + 340, easing: 'ease-out', fill: 'forwards' });
   });
 
@@ -134,6 +142,8 @@ export async function assemble() {
   $('heaven').querySelectorAll('.sky').forEach((e, k) => act(e, { opacity: [0, 1], transform: ['translateY(-40px)', 'none'] }, 600, { delay: 3500 + k * 150, easing: OUT }));
   act(scene.querySelector('.hero')!, { transform: ['translateY(90px)', 'none'] }, 450, { delay: 3900, easing: POP });
   slide($('msg'), 'translateY(16px)', 3950); slide($('resign'), 'translateY(80px)', 4000); slide($('book'), 'translateY(80px)', 4200);
+  for (let k = 0; k < 4; k++) cue('pop', 3300 + k * 160, k);
+  cue('ready', 4250);
   act(circle, { transform: ['scale(1)', 'scale(1.045)', 'scale(1)'] }, 420, { delay: 4250 });
   await wait(4720);
   if (live()) stopShow();                                  // 動きをすべて外すと、ふだんの見た目に重なる

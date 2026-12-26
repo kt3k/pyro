@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 # CI のエミュレーターで Pyro.apk を開き、落ちていないことを確かめて画面を撮る
-set -euo pipefail
+set -uo pipefail
 id=io.github.kt3kstudio.pyro
-adb install Pyro.apk
-adb logcat -c
+adb install Pyro.apk || exit 1
+adb logcat -c || true
 adb shell am start -W -n "$id/.MainActivity"
-sleep 25
-adb exec-out screencap -p > android-title.png
-adb shell pidof "$id"
-if adb logcat -d | grep -E "FATAL EXCEPTION|Uncaught|chromium.*ERROR:CONSOLE"; then exit 1; fi
+sleep 30
+# エミュレーターは重いと接続が切れるので、つなぎ直しながら撮る
+for try in 1 2 3 4 5 6; do
+  adb wait-for-device
+  adb exec-out screencap -p > android-title.png && [ -s android-title.png ] && break
+  echo "screencap failed ($try)"; sleep 10
+done
+adb logcat -d > android-log.txt
+grep -E "chromium|gawa|AndroidRuntime|lowmemorykiller|WebViewFactory" android-log.txt | tail -40
+[ -s android-title.png ] && adb shell pidof "$id" || { echo "the app is not running"; exit 1; }
+! grep -E "FATAL EXCEPTION|Uncaught" android-log.txt

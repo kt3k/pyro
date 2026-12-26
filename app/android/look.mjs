@@ -18,10 +18,13 @@ const until = async (what, expression) => {
   for (let k = 0; k < 40; k++) { if (await run(expression)) return console.log('ok', what); await new Promise(r => setTimeout(r, 1500)); }
   throw new Error(`never: ${what}`);
 };
-const native = (method, params = null) => `new Promise(done => { gawa.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id === 'look-${method}') done(JSON.stringify(m)); }); gawa.postMessage(JSON.stringify({ gawa: 1, id: 'look-${method}', method: '${method}', params: ${JSON.stringify(params)} })); })`;
+let call = 900000;                                         // ページが使う番号と重ならないように
+const native = (method, params = null) => { const id = ++call; return `new Promise(done => { gawa.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id === ${id}) done(e.data); }); gawa.postMessage('${JSON.stringify({ gawa: 1, id, method, params })}'); })`; };
 console.log(await run('[navigator.userAgent, location.href, navigator.languages, innerWidth, innerHeight, devicePixelRatio].join(" | ")'));
 await until('the title is ready', `document.querySelector('#start') && !document.querySelector('#start').disabled`);
 await until('fonts', `[...document.fonts].filter(f => f.status === 'loaded').length >= 2`);
-console.log(await run(native('save.put', { json: '{"n":1}' })), await run(native('save.get')));
-await until('the native save comes back', `${native('save.get')}.then(m => m.includes('"n'))`);
+console.log(await run(native('save.put', { json: 'kept' })));
+const kept = await run(native('save.get'));
+if (JSON.parse(kept).result !== 'kept') throw new Error(`save.get: ${kept}`);
+console.log('ok the native save comes back');
 ws.close();

@@ -194,7 +194,13 @@ export const oreCart = shadow(12) + path('M-12-5L-14-18H14L12-5Z', C.wood, 1.4) 
 
 // 都の堀割と、道の通る石橋、小舟
 export const bridge = path('M-40 12V-8Q0-24 40-8V12H26Q22-4 0-5-22-4-26 12Z', C.stone, 1.6) + tex('M-40 12V-8Q0-24 40-8V12H26Q22-4 0-5-22-4-26 12Z', 'brick', .8);
-export const boat = path('M-20-6Q-14 4-8 4H10Q18 3 22-7 0-1-20-6Z', C.wood, 1.3) + tex('M-20-6Q-14 4-8 4H10Q18 3 22-7 0-1-20-6Z', 'plank') + path('M-8-3V-10H8V-3Z', C.ochre, .9) + path(oval(-4, -11, 3) + oval(3, -11, 3), C.red, .8);
+const hull = 'M-21-9Q1-4 22-10Q18 0 10 4H-10Q-18 1-21-9Z';
+export const boat = path(hull, C.wood, 1.3) + tex(hull, 'plank', .65)
+  + flat('M-16-2Q0 2 16-1L10 4H-10Z', C.woodDark, .85)
+  + path('M-22-10Q1-5 22-11L21-8Q1-2-21-7Z', C.ochre, 1)
+  + ink('M-15-3Q-2 1 14-3M-10-6L-8 1M-7-6L-5 1M15-7L12-1', .75)
+  + flat(oval(-17, -7.5, .75) + oval(-2, -6, .75) + oval(18, -8, .75), INK)
+  + path('M-1-11L12-3 16-2 21 2 19 4 13 1 11-2-2-9Z', C.stone, .85);
 export const whirl = flat(oval(0, 0, 34, 16), C.blueDark, .4) + ink(range(3, k => { const o = k * 2.09; return curve(range(22, (i): P => { const r = 4 + i * 1.75, t = o + i * .42; return [Math.cos(t) * r, Math.sin(t) * r * .5]; }), false, 0); }).join(''), 2.6, C.cream, .8) + ink(range(3, k => { const o = k * 2.09 + .5; return curve(range(22, (i): P => { const r = 4 + i * 1.75, t = o + i * .42; return [Math.cos(t) * r, Math.sin(t) * r * .5]; }), false, 0); }).join(''), 1.3) + path(oval(0, 0, 7, 3.500), '#16243c', 1);
 // 間口の狭い家が軒を接して並ぶ、運河沿いや広場の家並み。破風の形と壁の色が1軒ずつ違う
 export function terrace(n: number, walls: string[], roofs: string[], lit = false): string {
@@ -309,7 +315,13 @@ export function ship(): string {
     + path('M0-81L12-66 0-52-12-66Z', C.gold, 1.1) + path(oval(0, -66, 6), C.blueDark, 1) + flat('M0-72L2-67 6-66 2-65 0-60-2-65-6-66-2-67Z', C.goldLight)
     + castle(-56, -22, 24) + castle(36, -23, 24) + solid(hull, C.wood, 'plank', .9, 2.1) + tex('M-44-6Q-40 4-36 8H36Q46 4 52-6Q0 4-44-6Z', 'hatch', .9) + ink('M-52-11Q0 1 56-14', 2) + ink('M-52-18Q0-5 55-20M-41 0Q0 10 46-3', 1.4, C.goldLight) + range(6, k => path(oval(-32 + k * 13, -10 + Math.abs(k - 2.5) * .6, 3.6), k % 2 ? C.red : C.gold, 1) + ink(`M${-35.5 + k * 13}-10h7m-3.5-3.5v7`, .6)).join('');
 }
-export const fish = (f: string) => path('M-13 0Q-2-9 11-1L19-7Q17 0 19 7L11 1Q-2 9-13 0Z', f, 1) + tex('M-6-5Q4-6 11-1 4 6-6 5Z', 'scale', .8) + path(oval(-8, -1, 1.5), C.cream, .7) + ink('M-5-5q2 5 0 9M0-6q3-5 7-2', .8);
+export const fish = (f: string) => path('M-5-3Q-1-10 7-9L5-6 8-6 6-3M-1 4L4 8 5 4M10 0Q13-5 19-7L17-1 20 6Q14 5 10 1Z', f, .9)
+  + ink('M0-4L3-7M2-4L5-7M12 0L17-4M13 1L17 4', .6)
+  + path('M-13 0Q-7-8 2-5Q10-1 13-1V1C5 2-2 11-13 0Z', f, 1)
+  + flat('M-12 0Q-4 4 7 2Q-4 9-12 0Z', C.cream, .8)
+  + ink('M-5-5Q-1 0-5 4M-12 1L-10 1M0-4Q3-3 1-1M3-3Q6-2 4 0M6-2Q9-1 7 1M1-1Q4 0 2 2M4 0Q7 1 5 2', .6)
+  + path(oval(-8, -1, 1.8), C.cream, .6) + flat(oval(-8.4, -1, .95), INK)
+  + path('M-3 0Q-1-1 2 2L-2 3Z', C.ochre, .6);
 export const splash = ink('M-22 2q5-7 10 0t10 0 10 0 10 0M-16 6q5-6 10 0t10 0 10 0', 1.2, C.cream) + ink('M-24 0q5-7 10 0t10 0 10 0 12 0', .8);
 
 // ---- 天と図 ----

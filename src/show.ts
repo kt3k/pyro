@@ -23,10 +23,19 @@ export async function celebrate({ no: n, goal, opens }: NonNullable<ReturnType<t
   await sceneClear(goal);
   if (!live()) return;
   if (!opens) return rest(n);                              // 解き直しのときは地図で止まる
-  await tell(after(n));                                    // 世界の終わりには、物語が一頁進む
-  if (!live()) return;
+  const pages = after(n);                                  // 世界の終わりには、物語が一頁進む
+  let night: HTMLElement | undefined;
+  if (pages.length) {                                      // 画面を暗転させて本を開き、読み終えたら、その暗がりから地図へ
+    document.body.insertAdjacentHTML('beforeend', '<div id="night"></div>');
+    night = $('night');
+    await act(night, { opacity: [0, 1] }, 700);
+    await wait(150);
+    if (!live()) return;
+    await tell(pages);
+    if (!live()) return;
+  }
   scene();
-  await sceneRoad(n, goal, live);
+  await sceneRoad(n, goal, live, night);
   if (!live()) return;
   scene();
   await ignite(n + 1, live);
@@ -59,8 +68,8 @@ async function sceneClear(goal: number) {
 }
 
 // 2. 地図に戻り、できた元素を荷物にしまう。光が道を走って錠を外し、自分が次の円まで歩く
-async function sceneRoad(n: number, goal: number, live: () => boolean) {
-  await act($('play'), { opacity: [1, 0] }, 260);
+async function sceneRoad(n: number, goal: number, live: () => boolean, night?: HTMLElement) {
+  if (!night) await act($('play'), { opacity: [1, 0] }, 260);   // 本を読んでいたなら、もう暗い
   if (!live()) return;
   screen.update('map');
   $('map').classList.add('busy');
@@ -72,7 +81,8 @@ async function sceneRoad(n: number, goal: number, live: () => boolean) {
     act(e, [{ transform: 'scale(.7)', opacity: 1 }, { transform: 'scale(2.2)', opacity: 0 }], 700, { easing: 'ease-out' });
   };
   look(from);
-  await unroll(live);
+  if (night) act(night, { opacity: [1, 0] }, 650);         // 閉じた巻物が浮かび上がり、そのまま開いていく
+  await unroll(live, false, night ? 500 : 0);
   if (!live()) return;
   scene();                                                 // とばしたのは地図の組み立てまで
   const walker = document.createElement('div');

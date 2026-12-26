@@ -1,5 +1,5 @@
 // 地図を出すときの演出。巻物が開き、飛び出す絵本のように景色が起き上がって、道と番号がつながる
-import { act, cue, hurried, wait } from './act.ts';
+import { act as move, cue as ring, hurried, wait } from './act.ts';
 import { $ } from './dom.ts';
 import { arrive } from './hero.ts';
 import { DOWN, UP } from './world.ts';
@@ -38,8 +38,11 @@ function leaves(): { e: SVGSVGElement; bottom: number; ground: boolean }[] {
 }
 
 // bare なら巻物を出さない。タイトルから来たときは、煙が巻物の代わりになる
-export async function unroll(live: () => boolean, bare = false) {
+// after は、始めるまでの間。暗転が明けるのを待つ
+export async function unroll(live: () => boolean, bare = false, after = 0) {
   if (hurried()) return;
+  const act: typeof move = (e, frames, ms, opt = {}) => move(e, frames, ms, { ...opt, delay: after + (opt.delay as number ?? 0) });
+  const cue: typeof ring = (name, ms = 0, v) => ring(name, after + ms, v);
   const road = $('road'), H = innerHeight, omen = $('omen');
   const seen = (s: string) => [...road.querySelectorAll<HTMLElement>(s)].map(e => ({ e, b: e.getBoundingClientRect() })).filter(({ b }) => b.bottom > -20 && b.top < H + 20);
   const nodes = seen('.node'), names = seen('.name'), alive = seen('.alive'), sheets = leaves();
@@ -69,10 +72,10 @@ export async function unroll(live: () => boolean, bare = false) {
   nodes.forEach(({ b }, k) => cue('peg', late(b.bottom, 1150, 1150) + 280, k));
   // いつも動いている船や風車は transform を使っているので、scale で重ねる
   for (const { e, b } of alive) act(e, { scale: ['0', '1'], opacity: [0, 1] }, 600, { delay: late(b.bottom, 1250, 900), easing: POP });
-  arrive(1900);                                            // 最後に自分が足もとから生えてくる
+  arrive(after + 1900);                                            // 最後に自分が足もとから生えてくる
   act($('top'), { transform: ['translateY(-110%)', 'none'] }, 450, { delay: 2250, easing: OUT });
   act($('foot'), { transform: ['translateY(120%)', 'none'] }, 450, { delay: 2400, easing: OUT });
-  await wait(2900);
+  await wait(after + 2900);
   if (!live()) return;
   // 元の絵を下に出してから層を外し、入れ替わりが見えないようにする
   road.classList.remove('building');

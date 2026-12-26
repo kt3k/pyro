@@ -22,6 +22,7 @@ export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
   };
   // 進むときは今の紙をめくり上げ、戻るときは前の紙をかぶせる
   const turn = (d: 1 | -1) => {
+    if (closing) return;
     const book = open.get()!, sheets = query('#sheets')!, to = at + d;
     if (to < 0) return;
     if (to >= book.pages.length) return close();
@@ -38,16 +39,25 @@ export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
     const moving = d > 0 ? old : now!;
     moving.animate(d > 0 ? [flat, up] : [up, flat], { duration: TURN, easing: EASE, fill: 'both' }).finished.then(() => old.remove(), () => {});
   };
-  const close = () => {
+  let closing: Animation | undefined;
+  // 演出の中の本は、静かに暗くなって消える。at once なら、すぐに片づける
+  const close = (atOnce = false) => {
     const book = open.get();
-    if (!book) return;
-    open.update(null);
-    play('shut');
-    book.done();
+    if (!book || closing && !atOnce) return;
+    const end = () => {
+      if (open.get() !== book) return;
+      open.update(null);
+      book.done();
+    };
+    if (!closing) play('shut');
+    if (atOnce || calm || !book.cue) return end();
+    closing = el.animate({ opacity: [1, 0] }, { duration: 550, easing: 'ease-in', fill: 'both' });
+    closing.finished.then(end, () => {});
   };
   subscribe(open, book => {
     el.hidden = !book;
     main.inert = !!book || front.get();                    // 後ろの画面には、触れないようにしておく
+    closing?.cancel(); closing = undefined;
     if (!book) {
       el.innerHTML = '';
       if (from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
@@ -61,9 +71,16 @@ export function Tale({ el, on, onUnmount, query, subscribe }: Context) {
     now = query('#sheets')!.firstElementChild;
     paint();
     if (!calm) el.animate({ opacity: [0, 1] }, 500);
+    if (!calm && book.cue) {                               // 本が起き上がり、挿絵、文、ボタンの順に現れる
+      const rise = (s: string, frames: Keyframe[], delay: number, duration: number) => { for (const e of el.querySelectorAll(s)) e.animate(frames, { delay, duration, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }); };
+      rise('#sheets', [{ transform: 'perspective(1200px) translateY(90px) rotateX(38deg) scale(.86)', opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'perspective(1200px) translateY(0) rotateX(0) scale(1)', opacity: 1 }], 200, 850);
+      rise('.plate', [{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'none' }], 700, 600);
+      rise('.sheet p', [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 1050, 500);
+      rise('#turn,#shut,.lang', [{ opacity: 0 }, { opacity: 1 }], 1250, 400);
+    }
     el.focus({ preventScroll: true });
   });
-  subscribe(showing, v => { if (!v && open.get()?.cue) close(); });   // 途中で「戻る」が押されたら、本も閉じる
+  subscribe(showing, v => { if (!v && open.get()?.cue) close(true); });   // 途中で「戻る」が押されたら、本も閉じる
   on('click', e => {
     if (performance.now() - since < 350 || (e.target as Element).closest('.lang')) return;           // 開く前の勢いで押したぶんは無視
     const button = (e.target as Element).closest('button')?.id;

@@ -90,7 +90,7 @@ const PAGES: (() => string)[] = [
   // 9 天の炉と、地の骨
   () => sky('#15133c', '#33337a', '#6d64ac') + stars(80, 260) + sparks(64, 0, 306) + put(180, 128, 3.200, A.rays(28, 34, 70)) + put(180, 262, 3, O.athanor) + put(180, 119, 1.43, O.firebird()) + range(6, k => put(10 + k * 70, 286 + k % 2 * 12, 1.700, A.cloud())).join('')
     + flat('M0 312Q90 298 180 310T360 304V420H0Z', '#2a1e1c') + flat('M0 340Q120 326 360 338V420H0Z', '#191210') + dust(344, C.wood) + put(44, 368, 1.700, BONES.capped, false, -10) + put(112, 384, 1.600, BONES.ribs) + put(186, 356, 1.700, BONES.grasp, false, 8) + put(250, 386, 1.600, BONES.crossed) + put(316, 370, 1.800, BONES.capped, true, 12) + put(182, 408, 1.300, BONES.skull, true, -20),
-  // 10 頭巾の下の顔
+  // 10 古い帽子をかぶった師匠
   () => sky('#0d0b1e', '#231f44', '#3a3060') + stars(30, 160) + sparks(36, 0, 310) + glow(210, .9, 176, 268) + range(6, k => put(6 + k * 72, 414 + k % 2 * 8, 1.900, A.cloud())).join('') + stand(elder, 246, 392, 318, true) + pyro(74, 394, 196),
   // 11 千年の旅
   () => sky('#1b1838', '#5b3f5e', '#c98a5c') + sparks(42, 0, 247) + ink(oval(180, 206, 146, 160), 1, C.goldLight, .44) + range(9, k => { const a = Math.PI * (1 - (k + .5) / 9), x = 180 + Math.cos(a) * 146, y = 206 - Math.sin(a) * 160, w = Math.cos(k / 8 * Math.PI * 2); return flat(oval(x, y, 15), '#f4e6b8') + (k === 4 ? '' : flat(oval(x + (k < 4 ? -1 : 1) * (4 + 11 * (1 + w) / 2 * -.2 + 5), y, 14.500), '#4a3a5a')); }).join('')

@@ -65,7 +65,7 @@ export const words: Words = {
     "Un vecchio libro nel campanile elenca i viaggiatori. Il nome più antico è «Pyro». Chi sarà mai?",
     "Sulla vetta c'era il maestro, che doveva essere lontano. «Vai ancora avanti? Anch'io feci così».",
     "L'uccello ardeva nella fornace del cielo. Le ossa nella terra erano di alchimisti che lo inseguirono per non morire mai.",
-    "Il maestro si tolse il cappuccio. Sotto c'erano un cappello rosso sbiadito e il volto di Pyro, ormai vecchio.",
+    "Il maestro si tolse il cappuccio, tirò fuori dalla veste un cappello rosso sbiadito e se lo mise. Era il volto di Pyro, ormai vecchio.",
     "«Presi l'uccello, e ora non posso morire. Cammino da mille anni, senza nessuno».",
     "Pyro abbassò la mano. L'uccello si spense in silenzio e diventò un uovo.",
     "L'uovo cadde verso il mare, e Pyro lo seguì. Questa volta non per prenderlo, ma per vegliare su di lui.",

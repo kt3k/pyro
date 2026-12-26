@@ -65,7 +65,7 @@ export const words: Words = {
     "Un viejo libro del campanario guarda los nombres de los viajeros. El más antiguo es «Pyro». ¿Quién será?",
     "En la cima estaba el maestro, a quien todos creían lejos. «¿Aún sigues? Yo también seguí».",
     "El pájaro ardía en el horno del cielo. Los huesos de la tierra eran de alquimistas que lo persiguieron para no morir jamás.",
-    "El maestro se quitó la capucha. Debajo había un sombrero rojo descolorido y la cara de Pyro, ya anciana.",
+    "El maestro se quitó la capucha, sacó de la túnica un sombrero rojo descolorido y se lo puso. Era la cara de Pyro, ya anciana.",
     "«Atrapé al pájaro y ya no puedo morir. Llevo mil años caminando a solas».",
     "Pyro bajó la mano. El pájaro se consumió en silencio y se convirtió en un huevo.",
     "El huevo cayó hacia el mar, y Pyro fue detrás. Esta vez no para atraparlo, sino para cuidarlo.",

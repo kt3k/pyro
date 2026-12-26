@@ -65,7 +65,7 @@ export const words: Words = {
     "Stara księga w dzwonnicy wymienia wędrowców. Najstarsze imię to „Pyro”. Kto to może być?",
     "Na szczycie stoi mistrz, który miał być daleko stąd. „Idziesz dalej? Ja też tak szedłem”.",
     "Ognisty ptak płonie w niebiańskim piecu. Kości w ziemi to alchemicy, którzy gonili go, by żyć wiecznie.",
-    "Mistrz zdejmuje kaptur. Pod nim jest wyblakły czerwony kapelusz i twarz Pyro, tylko że stara.",
+    "Mistrz zdejmuje kaptur, wyjmuje zza pazuchy wyblakły czerwony kapelusz i wkłada go. To twarz Pyro, tylko że stara.",
     "„Złapałem ptaka i nie mogę umrzeć. Od tysiąca lat wędruję sam”.",
     "Pyro opuszcza wyciągniętą dłoń. Ptak cicho dogasa i zamienia się w jajo.",
     "Jajo spada do morza, a Pyro rusza za nim. Tym razem nie po to, by je złapać, lecz by nad nim czuwać.",

@@ -65,7 +65,7 @@ export const words: Words = {
     "Een oud boek in de klokkentoren noemt de reizigers. De oudste naam is ‘Pyro’. Wie zou dat zijn?",
     "Op de top stond de meester, die toch ver weg hoorde te zijn. “Ga je nog verder? Dat deed ik ook.”",
     "De vuurvogel brandde in de oven van de hemel. De botten in de aarde waren alchemisten die hem volgden om eeuwig te leven.",
-    "De meester deed de kap af. Daaronder zaten een verbleekte rode hoed en het gezicht van Pyro, oud geworden.",
+    "De meester deed de kap af, haalde een verbleekte rode hoed uit de mantel en zette die op. Het was het gezicht van Pyro, oud geworden.",
     "“Ik ving de vogel, en nu kan ik niet sterven. Al duizend jaar loop ik alleen.”",
     "Pyro liet de uitgestoken hand zakken. De vogel doofde stil uit en werd een ei.",
     "Het ei viel naar de zee, en Pyro ging erachteraan. Nu niet om het te vangen, maar om erover te waken.",

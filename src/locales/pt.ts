@@ -65,7 +65,7 @@ export const words: Words = {
     "Um velho livro na torre do sino guarda os nomes dos viajantes. O mais antigo é “Pyro”. Quem será?",
     "No pico estava o mestre, que devia estar longe. “Ainda vai em frente? Eu também fui.”",
     "O pássaro ardia na fornalha do céu. Os ossos na terra eram de alquimistas que o perseguiram para viver para sempre.",
-    "O mestre tirou o capuz. Embaixo havia um chapéu vermelho desbotado e o rosto de Pyro, já velho.",
+    "O mestre tirou o capuz, puxou do manto um chapéu vermelho desbotado e o pôs na cabeça. Era o rosto de Pyro, já velho.",
     "“Peguei o pássaro, e agora não posso morrer. Há mil anos caminho sem ninguém.”",
     "Pyro baixou a mão. O pássaro se apagou em silêncio e virou um ovo.",
     "O ovo caiu em direção ao mar, e Pyro foi atrás. Desta vez não para pegá-lo, mas para cuidar dele.",

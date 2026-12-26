@@ -65,7 +65,7 @@ export const words: Words = {
     "Ein altes Buch im Glockenturm nennt die Reisenden. Der älteste Name ist „Pyro“. Wer mag das sein?",
     "Auf dem Gipfel stand der Meister, der doch weit fort sein sollte. „Du gehst weiter? Das tat ich auch.“",
     "Der Feuervogel brannte im Ofen des Himmels. Die Knochen in der Erde waren Alchemisten, die ihm nachjagten, um ewig zu leben.",
-    "Der Meister nahm die Kapuze ab. Darunter waren ein verblichener roter Hut und Pyros eigenes, alt gewordenes Gesicht.",
+    "Der Meister nahm die Kapuze ab, zog einen verblichenen roten Hut aus dem Gewand und setzte ihn auf. Es war Pyros Gesicht, alt geworden.",
     "„Ich fing den Vogel, und nun kann ich nicht sterben. Seit tausend Jahren wandere ich allein.“",
     "Pyro ließ die Hand sinken. Der Vogel brannte still aus und wurde zu einem Ei.",
     "Das Ei fiel zum Meer hinab, und Pyro folgte ihm. Diesmal nicht, um es zu fangen, sondern um es zu behüten.",

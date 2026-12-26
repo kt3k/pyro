@@ -65,7 +65,7 @@ export const words: Words = {
     "Dans le clocher, un vieux livre garde les noms des voyageurs. Le plus ancien est « Pyro ». Qui est-ce donc ?",
     "Au sommet se tient le maître, que l'on croyait bien loin. « Tu continues ? Moi aussi, j'ai continué. »",
     "L'oiseau brûle dans le fourneau du ciel. Les os sous la terre sont ceux d'alchimistes qui le suivaient pour ne jamais mourir.",
-    "Le maître ôte son capuchon. Dessous, un chapeau rouge fané, et le visage de Pyro, devenu vieux.",
+    "Le maître ôte son capuchon, tire de sa robe un chapeau rouge fané et s'en coiffe. C'est le visage de Pyro, devenu vieux.",
     "« J'ai attrapé l'oiseau, et je ne peux plus mourir. Depuis mille ans, je marche sans personne. »",
     "Pyro baisse la main. L'oiseau s'éteint doucement et devient un œuf.",
     "L'œuf tombe vers la mer, et Pyro le suit. Non plus pour l'attraper, mais pour veiller sur lui.",

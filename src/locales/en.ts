@@ -65,7 +65,7 @@ export const words: Words = {
     "An old book in the bell tower lists the travellers. The oldest name is “Pyro”. Who could that be?",
     "On the peak stood the master, who should have been far away. “Still going on? So did I, once.”",
     "The firebird burned in the furnace of the heavens. The bones in the earth were alchemists who chased it to live forever.",
-    "The master took off the hood. Under it were a faded red hat and Pyro's own face, grown old.",
+    "The master took off the hood, drew a faded red hat from the robe, and put it on. It was Pyro's own face, grown old.",
     "“I caught the bird, and now I cannot die. I have walked alone for a thousand years.”",
     "Pyro lowered the outstretched hand. The bird burned out quietly and became an egg.",
     "The egg fell towards the sea, and Pyro followed. Not to catch it this time, but to watch over it.",

@@ -1,4 +1,5 @@
 // 表示する言語。端末の設定に合わせ、地図の右上で選び直せる。使う言語の文だけを読み込む
+import { fontOf } from './fonts/list.ts';
 import type { words as ja } from './locales/ja.ts';
 
 type Text = 'stage' | 'count' | 'play' | 'more' | 'goal' | 'only' | 'none' | 'noneSub' | 'reset' | 'giveUp' | 'toMap' | 'start' | 'skip'
@@ -9,23 +10,22 @@ type Text = 'stage' | 'count' | 'play' | 'more' | 'goal' | 'only' | 'none' | 'no
   | 'success' | 'vanished' | 'isDone' | 'isLocked' | 'label' | 'story' | 'sound' | 'close' | 'next' | 'prev';
 export type Words = Record<Text, string> & { shapes: string[]; worlds: string[]; tale: string[] };
 
-const LATIN = 'Alegreya:wght@500;800';
-export const LANGS: Record<string, { name: string; font: string; load: () => Promise<{ words: typeof ja }> }> = {
-  ja: { name: '日本語', font: 'Kaisei+Tokumin:wght@500;800', load: () => import('./locales/ja.ts') },
-  en: { name: 'English', font: LATIN, load: () => import('./locales/en.ts') },
-  ko: { name: '한국어', font: 'Gowun+Batang:wght@400;700', load: () => import('./locales/ko.ts') },
-  'zh-CN': { name: '简体中文', font: 'Noto+Serif+SC:wght@500;800', load: () => import('./locales/zh-CN.ts') },
-  'zh-TW': { name: '繁體中文', font: 'Noto+Serif+TC:wght@500;800', load: () => import('./locales/zh-TW.ts') },
-  es: { name: 'Español', font: LATIN, load: () => import('./locales/es.ts') },
-  fr: { name: 'Français', font: LATIN, load: () => import('./locales/fr.ts') },
-  de: { name: 'Deutsch', font: LATIN, load: () => import('./locales/de.ts') },
-  it: { name: 'Italiano', font: LATIN, load: () => import('./locales/it.ts') },
-  pt: { name: 'Português', font: LATIN, load: () => import('./locales/pt.ts') },
-  nl: { name: 'Nederlands', font: LATIN, load: () => import('./locales/nl.ts') },
-  pl: { name: 'Polski', font: LATIN, load: () => import('./locales/pl.ts') },
-  ru: { name: 'Русский', font: LATIN, load: () => import('./locales/ru.ts') },
-  hi: { name: 'हिन्दी', font: 'Noto+Serif+Devanagari:wght@500;800', load: () => import('./locales/hi.ts') },
-  ar: { name: 'العربية', font: 'Noto+Naskh+Arabic:wght@500;700', load: () => import('./locales/ar.ts') },
+export const LANGS: Record<string, { name: string; load: () => Promise<{ words: typeof ja }> }> = {
+  ja: { name: '日本語', load: () => import('./locales/ja.ts') },
+  en: { name: 'English', load: () => import('./locales/en.ts') },
+  ko: { name: '한국어', load: () => import('./locales/ko.ts') },
+  'zh-CN': { name: '简体中文', load: () => import('./locales/zh-CN.ts') },
+  'zh-TW': { name: '繁體中文', load: () => import('./locales/zh-TW.ts') },
+  es: { name: 'Español', load: () => import('./locales/es.ts') },
+  fr: { name: 'Français', load: () => import('./locales/fr.ts') },
+  de: { name: 'Deutsch', load: () => import('./locales/de.ts') },
+  it: { name: 'Italiano', load: () => import('./locales/it.ts') },
+  pt: { name: 'Português', load: () => import('./locales/pt.ts') },
+  nl: { name: 'Nederlands', load: () => import('./locales/nl.ts') },
+  pl: { name: 'Polski', load: () => import('./locales/pl.ts') },
+  ru: { name: 'Русский', load: () => import('./locales/ru.ts') },
+  hi: { name: 'हिन्दी', load: () => import('./locales/hi.ts') },
+  ar: { name: 'العربية', load: () => import('./locales/ar.ts') },
 };
 
 // 端末の希望を上から見て、最初に合うもの。合うものがなければ英語
@@ -60,11 +60,9 @@ export const choices = () => Object.entries(LANGS).map(([code, { name }]) => `<o
 export const picker = () => `<select class="lang" aria-label="Language">${choices()}</select>`;
 // ページ全体を言語に合わせる。HTML の data-t の所に文を入れる
 export function dress() {
-  const root = document.documentElement, { font } = LANGS[lang], link = document.createElement('link');
+  const root = document.documentElement;
   root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  root.style.setProperty('--font', `"${font.split(':')[0].replaceAll('+', ' ')}"`);
-  link.rel = 'stylesheet'; link.href = `https://fonts.googleapis.com/css2?family=${font}&display=swap`;
-  document.head.append(link);
+  root.style.setProperty('--font', `"${fontOf(lang)}"`);
   for (const e of document.querySelectorAll<HTMLElement>('[data-t]')) e.textContent = say(e.dataset.t as Text);
   for (const e of document.querySelectorAll<HTMLElement>('[data-label]')) e.setAttribute('aria-label', say(e.dataset.label as Text));
 }

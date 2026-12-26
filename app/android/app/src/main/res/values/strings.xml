@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Pyro</string>
+  <color name="night">#120E1F</color>
+  <style name="Theme.Pyro" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/night</item>
+  </style>
+</resources>

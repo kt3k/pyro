@@ -1,0 +1,62 @@
+name: android app
+
+# Android 版をビルドし、そのまま端末に入れられる Pyro.apk(デバッグ署名)を成果物に残す。docs/app.md を参照
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "*.md", "app/ios/**", "store/**"]
+  pull_request:
+    paths: ["app/android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm test && npm run build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build (debug APK)
+        working-directory: app/android
+        run: ./gradlew assembleDebug --console=plain
+      - run: cp app/android/app/build/outputs/apk/debug/app-debug.apk Pyro.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pyro-apk-${{ github.sha }}
+          path: Pyro.apk
+          retention-days: 30
+          if-no-files-found: error
+      # エミュレーターで開き、画面を撮って残す
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Launch in the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: bash app/android/smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-screen
+          path: android*.png
+          retention-days: 30

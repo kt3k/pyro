@@ -1,5 +1,6 @@
 // 進み具合の保存と、どの問題が開いているか
 import { DEBUG } from './debug.ts';
+import { keep, recover } from './host.ts';
 import { locate, type Move } from './logic.ts';
 
 // 保存。moves を持っておき、再読み込みしても途中から続けられる
@@ -15,11 +16,16 @@ interface Save {
 const KEY = 'pyro-2', MADE = 3;
 export const S: Save = { n: 1, done: {}, moves: [], used: {}, made: MADE };
 if (!DEBUG) try {
-  const old = JSON.parse(localStorage.getItem(KEY) ?? 'null') || {};
+  const old = JSON.parse(localStorage.getItem(KEY) ?? await recover() ?? 'null') || {};
   const same = old.made === MADE;
   Object.assign(S, { n: old.n || 1, done: old.done || {}, moves: same && old.moves || [], used: same && old.used || {}, told: old.told, caught: old.caught });
 } catch {}
-export const save = () => { if (!DEBUG) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+export const save = () => {
+  if (DEBUG) return;
+  const json = JSON.stringify(S);
+  try { localStorage.setItem(KEY, json); } catch {}
+  keep(json);
+};
 
 const keyOf = (n: number) => { const { course, no } = locate(n); return `${course}-${no}`; };
 export const isDone = (n: number) => !!S.done[keyOf(n)];

@@ -1,0 +1,67 @@
+name: ios app
+
+# iOS 版をビルドし、署名なしの Pyro.ipa を成果物に残す。端末に入れるときに自分の Apple ID で署名する。docs/app.md を参照
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "*.md", "app/android/**", "store/**"]
+  pull_request:
+    paths: ["app/ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm test && npm run build
+      - name: Generate the Xcode project
+        working-directory: app/ios
+        run: brew install xcodegen && xcodegen generate
+      - name: Build for devices, unsigned
+        working-directory: app/ios
+        run: |
+          xcodebuild build -project Pyro.xcodeproj -scheme Pyro \
+            -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -quiet
+      - name: Package Pyro.ipa
+        working-directory: app/ios
+        run: |
+          app=build/Build/Products/Release-iphoneos/Pyro.app
+          test -f "$app/Pyro" && test -f "$app/dist/index.html" && test -f "$app/PrivacyInfo.xcprivacy"
+          mkdir -p out/Payload && cp -R "$app" out/Payload/
+          cd out && zip -qry Pyro.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pyro-ipa-${{ github.sha }}
+          path: app/ios/out/Pyro.ipa
+          retention-days: 30
+          if-no-files-found: error
+      # シミュレーターで開き、画面を撮って残す
+      - name: Launch in the simulator
+        working-directory: app/ios
+        run: |
+          xcodebuild build -project Pyro.xcodeproj -scheme Pyro -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')][-1])")
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/Pyro.app
+          xcrun simctl launch "$id" io.github.kt3kstudio.pyro
+          sleep 25
+          xcrun simctl io "$id" screenshot out/ios.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-screen
+          path: app/ios/out/ios.png
+          retention-days: 30

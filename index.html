@@ -5,16 +5,18 @@
 <title>Pyro</title>
 <meta name="claude:search" content="Pyro は、架空の元素を隣同士で合成するスマホ向けパズルゲームの試作。3種の形と1〜9の数字を持つ元素をスワイプで重ね、指定の元素を1つだけ残すか、全部消すとクリア。合成すると上の元素が落ちてくる。海・森・村・都・竜の山・天球と登っていく中世写本風の絵地図からステージを選び、クリアすると次が開く。ステージは際限なく続く。暗い石板に刻まれた錬成陣が盤面で、合成すると円をつなぐ線が光り、丸・六角・八角の印が線を伝って重なる。Element merge puzzle game, medieval alchemy, transmutation circle.">
 <meta name="theme-color" content="#1f1c24">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Pirata+One&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="./src/fonts/fonts.css">
 <script>try{if(sessionStorage.getItem('pyro-in'))document.documentElement.classList.add('dark')}catch{}</script>
 <style>
-:root{color-scheme:dark;--slab:#26232b;--ink:#dcc894;--dark:#16151b;--line:#57525c;--gold:#a08b5e;--lit:#ffe39a}
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);color-scheme:dark;--slab:#26232b;--ink:#dcc894;--dark:#16151b;--line:#57525c;--gold:#a08b5e;--lit:#ffe39a}
 *{box-sizing:border-box;min-width:0}
 html,body,main{touch-action:pan-y}
 body{margin:0;background:var(--slab);color:var(--ink);font:500 16px/1.5 var(--font),"Hiragino Mincho ProN","Yu Mincho",serif;overflow-x:clip}
 #slab{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-main{overflow:clip;min-height:100vh;min-height:100dvh;align-content:start;max-width:440px;margin:auto;padding:10px 16px 40px;display:grid;gap:8px}
+main{overflow:clip;min-height:100vh;min-height:100dvh;align-content:start;max-width:440px;margin:auto;padding:calc(10px + var(--sat)) 16px calc(40px + var(--sab));display:grid;gap:8px}
 h1{font:400 40px/1 "Pirata One","Grenze Gotisch",serif;margin:0;flex:1}
 button{font:inherit;font-weight:800;color:inherit;border:0;background:none;min-height:44px;border-radius:6px;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
@@ -24,7 +26,7 @@ button:disabled{color:#85808a;cursor:default}
 #tools button{background:linear-gradient(#2c2337,#13101f);border:1px solid #9e7c50;box-shadow:0 2px 0 #170e23}
 #no::before,#no::after{content:"✦";font-size:13px;color:#eeb356;margin:0 10px;vertical-align:middle}
 #no{display:inline-block;font-size:20px;font-weight:800}
-#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;margin:-10px -16px 0;padding:10px 16px 22px;background:linear-gradient(#100c1cf7 0%,#100c1ce6 45%,#100c1c99 65%,#100c1c00);text-shadow:0 1px 4px #070412}
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;margin:calc(-10px - var(--sat)) -16px 0;padding:calc(10px + var(--sat)) 16px 22px;background:linear-gradient(#100c1cf7 0%,#100c1ce6 45%,#100c1c99 65%,#100c1c00);text-shadow:0 1px 4px #070412}
 #map{gap:0;position:relative}
 #map::after{content:"";position:absolute;left:-16px;right:-16px;bottom:-40px;height:160px;z-index:-1;background:#1b2748}
 #road{position:relative;margin:-66px -16px 0;overflow:hidden}
@@ -97,14 +99,14 @@ button:disabled{color:#85808a;cursor:default}
 #lab{position:fixed;z-index:50;left:0;top:44%;direction:ltr;font:13px/1.5 sans-serif;color:#f0e3bd}
 #lab button,#lab input,#lab select{font:inherit;min-height:34px;padding:4px 10px;color:inherit;background:#2a2238;border:1px solid var(--gold);border-radius:6px;box-shadow:none}
 #lab-open{opacity:.75}
-#lab-box{position:fixed;left:8px;right:8px;bottom:8px;max-width:480px;max-height:62vh;overflow:auto;padding:10px;background:#120f18f5;border:1px solid var(--gold);border-radius:10px}
+#lab-box{position:fixed;left:8px;right:8px;bottom:calc(8px + var(--sab));max-width:480px;max-height:62vh;overflow:auto;padding:10px;background:#120f18f5;border:1px solid var(--gold);border-radius:10px}
 #lab-box p{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 9px}
 #lab-no{width:64px;text-align:center}
 #atlas{position:fixed;inset:0;display:grid;grid-template-columns:repeat(3,max-content);place-content:center;background:#120f18}
 #debug #atlas button{padding:0;border:0;border-radius:0;overflow:hidden;position:relative}
 #atlas button>div{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
 #more{position:absolute;left:0;right:0;top:90px;z-index:2;width:max-content;margin:auto;padding:3px 16px;border-radius:20px;background:#120f18cc;font-size:14px}
-#foot{position:sticky;bottom:0;z-index:5;margin:0 -16px -40px;padding:18px 16px 16px;background:linear-gradient(#120f1800,#120f18cc 45%);display:grid}
+#foot{position:sticky;bottom:0;z-index:5;margin:0 -16px calc(-40px - var(--sab));padding:18px 16px calc(16px + var(--sab));background:linear-gradient(#120f1800,#120f18cc 45%);display:grid}
 #foot button,#start{color:#351625;text-shadow:0 1px #ffeb94;border:2px solid #ffe699;background:linear-gradient(#ffe594,#ffc657 49%,#f2ab47 51%,#facc64);border-radius:7px;box-shadow:inset 0 0 0 2px #8c4524,inset 0 0 0 4px #ffe692,0 3px 0 #9a4c2c,0 5px 0 2px #201120,0 6px 15px #0009}
 #foot button{position:relative;min-height:54px;font-size:18px}
 #goal,#no{text-shadow:0 0 6px #14121c,0 1px 2px #14121c}
@@ -177,7 +179,7 @@ button:disabled{color:#85808a;cursor:default}
 /* 問題の画面の舞台。盤面の邪魔をしないよう、少し暗くして下に敷く */
 #play{position:relative;grid-template-rows:repeat(5,auto)}
 /* 夜空は地面の下の端まで。そこから下は、地の底が画面の終わりまで続く */
-#back{position:absolute;grid-row:1/6;inset:-10px -16px 0;z-index:-1;pointer-events:none}
+#back{position:absolute;grid-row:1/6;inset:calc(-10px - var(--sat)) -16px 0;z-index:-1;pointer-events:none}
 #back svg{position:absolute;inset:0;width:100%;height:100%;stroke-linecap:round;stroke-linejoin:round}
 #back .view{position:absolute;inset:0;overflow:hidden}
 #back .soil{position:absolute;left:0;right:0;top:calc(100% - 1px);height:2200px;overflow:hidden}
@@ -305,7 +307,7 @@ body:has(#tale:not([hidden])) #front{visibility:hidden;transition:visibility 0s 
 .mute[aria-pressed=false]{color:#a89a86}
 .mute[aria-pressed=false] .wave,.mute[aria-pressed=true] .slash{display:none}
 #top .mute{margin-inline-start:auto}#count{margin-inline:12px 8px}#top .mute+#story{margin-inline-start:6px}
-#play>.mute{position:absolute;z-index:4;left:12px;top:max(10px,env(safe-area-inset-top))}
+#play>.mute{position:absolute;z-index:4;left:12px;top:10px}
 #front+.mute{position:fixed;z-index:13;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));height:36px;transition:opacity .3s}
 #front[hidden]+.mute{display:none}
 #front:has(#start:disabled)+.mute{opacity:0;visibility:hidden}

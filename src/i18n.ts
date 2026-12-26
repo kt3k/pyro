@@ -2,12 +2,12 @@
 import type { words as ja } from './locales/ja.ts';
 
 type Text = 'stage' | 'count' | 'play' | 'more' | 'goal' | 'only' | 'none' | 'noneSub' | 'reset' | 'giveUp' | 'toMap' | 'start' | 'skip'
-  | 'rules' | 'r1' | 'r2' | 'r3' | 'nothing' | 'how' | 'tip1' | 'tip2' | 'tip3' | 'tip4' | 'tip5'
+  | 'rules' | 'r1' | 'r2' | 'r3' | 'nothing' | 'how' | 'tip1' | 'tip2' | 'tip3' | 'tip4' | 'tip5' | 'tip6' | 'tip7' | 'tied'
   | 'choose' | 'take' | 'free' | 'caught' | 'freed'              // 天球の終わりの、2つの結末
   | 'noPair' | 'over' | 'made' | 'gone' | 'cleared' | 'stuck' | 'dead'
   | 'offer' | 'helper' | 'h1' | 'h2' | 'h3' | 'left' | 'right' | 'up' | 'down'      // 錬金術師の言葉
   | 'success' | 'vanished' | 'isDone' | 'isLocked' | 'label' | 'story' | 'sound' | 'close' | 'next' | 'prev';
-export type Words = Record<Text, string> & { shapes: string[]; worlds: string[]; names: string[]; tale: string[] };
+export type Words = Record<Text, string> & { shapes: string[]; worlds: string[]; tale: string[] };
 
 const LATIN = 'Alegreya:wght@500;800';
 export const LANGS: Record<string, { name: string; font: string; load: () => Promise<{ words: typeof ja }> }> = {

@@ -27,6 +27,23 @@ test('岩は動かず、合成できず、上に元素が積もる', () => {
   assert.ok(L.isClear([0, 0, L.ROCK, 0, el(0, 5), 0], el(0, 5)));
 });
 
+test('蔦のからんだ元素は動かせず、隣の合成でほどける', () => {
+  const t = el(1, 3) + L.VINE;
+  assert.deepEqual(L.moves([t, el(0, 1)], 2), []);
+  assert.deepEqual(L.play([el(0, 1), el(0, 2), t], 0, 1, 3), [0, el(0, 3), el(1, 3)]);   // 重ねた先の隣だけ
+  assert.deepEqual(L.play([el(0, 1), el(0, 2), t], 1, 0, 3), [el(0, 3), 0, t]);
+  assert.deepEqual(L.fallMap([t, 0], 1), [-1, 0]);           // 落ちはする
+  assert.ok(!L.isClear([t], el(1, 3)));
+});
+
+test('水銀は、相手と同じ形になって足し算になる', () => {
+  const q = (n: number) => el(L.QUICK, n);
+  assert.equal(L.merge(q(2), el(1, 3)), el(1, 5));
+  assert.equal(L.merge(el(2, 3), q(3)), el(2, 6));
+  assert.equal(L.merge(q(1), q(2)), q(3));
+  assert.equal(L.merge(q(6), el(0, 5)), -1);
+});
+
 test('どの問題も解ける', () => {
   let max = 0;
   for (let n = 1; n <= 200; n++) {
@@ -52,6 +69,11 @@ test('難しさは坂道になり、「全部消す」が混ざる', () => {
   assert.ok(none > .2 && none < .45, String(none));
   assert.deepEqual(all.flatMap((s, k) => s.caught ? [k + 1] : []), [60]);
   assert.deepEqual(all.flatMap((s, k) => s.cells.includes(L.ROCK) && k % L.LAP >= L.LEG ? [k + 1] : []), []);   // 岩は海だけ
+  const has = (test: (v: number) => boolean) => new Set(all.flatMap((s, k) => s.cells.some(test) ? [Math.floor(k % L.LAP / L.LEG)] : []));
+  assert.deepEqual([...has(L.tied)], [1]);                  // 蔦は森、水銀は都だけ
+  assert.deepEqual([...has(v => v < L.ROCK && L.fam(v) === L.QUICK)], [3]);
+  assert.ok(all.every(s => !s.goal || L.fam(s.goal) < L.QUICK));
+  assert.deepEqual([6, 12, 32].map(n => L.stage(n).tip), ['tip5', 'tip6', 'tip7']);
   for (const s of all) s.cells.forEach((v, i) => assert.ok(v !== L.ROCK || s.cells[i - s.w]));   // 岩の上には元素がある
   for (const n of [6, 8, 10]) assert.ok(L.stage(n).cells.includes(L.ROCK));
 });

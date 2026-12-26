@@ -1,10 +1,8 @@
 import type { Words } from '../i18n.ts';
-import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["círculo", "hexágono", "octágono"],
+  shapes: ["círculo", "hexágono", "octágono", "mercurio"],
   worlds: ["Mar de bestias", "Bosque de caza", "Aldea del trigo", "Ciudad campana", "Pico del dragón", "Los cielos"],
-  names: LATIN,
   stage: "Nivel {n}",
   count: "Superados: {n}",
   play: "Jugar el nivel {n}",
@@ -29,6 +27,9 @@ export const words: Words = {
   tip3: "Formas distintas con el mismo número: ambos desaparecen.",
   tip4: "El orden de las fusiones cambia el resultado.",
   tip5: "Las rocas no se mueven ni se combinan. Los elementos se apilan encima.",
+  tip6: "La hiedra sujeta el elemento. Combina justo al lado para soltarlo.",
+  tip7: "El mercurio toma la forma de su pareja y los números se suman.",
+  tied: "enredado en hiedra",
   choose: "¿Atrapar al pájaro de fuego o dejarlo ir?",
   take: "Atraparlo",
   free: "Dejarlo ir",
@@ -36,7 +37,7 @@ export const words: Words = {
   freed: "Pájaro libre",
   noPair: "Ahí no hay nada con lo que fusionar.",
   over: "Darían 10 o más, así que no se pueden fusionar.",
-  made: "Has creado {x}.",
+  made: "Has creado: {x}.",
   gone: "Se han anulado entre sí.",
   cleared: "¡Superado en {n} movimientos!",
   stuck: "No queda nada que fusionar. Vuelve a empezar.",

@@ -1,10 +1,8 @@
 import type { Words } from '../i18n.ts';
-import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["circle", "hexagon", "octagon"],
+  shapes: ["circle", "hexagon", "octagon", "quicksilver"],
   worlds: ["Sea of Beasts", "Hunting Wood", "Wheat Village", "City of Bells", "Dragon Peak", "The Heavens"],
-  names: LATIN,
   stage: "Stage {n}",
   count: "Cleared: {n}",
   play: "Play stage {n}",
@@ -29,6 +27,9 @@ export const words: Words = {
   tip3: "Different shapes with the same number both vanish.",
   tip4: "The order of fusions changes the result.",
   tip5: "Rocks never move or merge. Elements pile up on them.",
+  tip6: "Vines hold an element still. Merge right beside it to break them.",
+  tip7: "Quicksilver takes its partner's shape, and the numbers add.",
+  tied: "tangled in vines",
   choose: "Catch the firebird, or let it go?",
   take: "Catch it",
   free: "Let it go",

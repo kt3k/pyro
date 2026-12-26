@@ -1,10 +1,8 @@
 import type { Words } from '../i18n.ts';
-import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["Kreis", "Sechseck", "Achteck"],
+  shapes: ["Kreis", "Sechseck", "Achteck", "Quecksilber"],
   worlds: ["Meer der Bestien", "Jagdwald", "Weizendorf", "Glockenstadt", "Drachengipfel", "Das Firmament"],
-  names: LATIN,
   stage: "Rätsel {n}",
   count: "Gelöst: {n}",
   play: "Rätsel {n} spielen",
@@ -29,6 +27,9 @@ export const words: Words = {
   tip3: "Verschiedene Formen mit gleicher Zahl verschwinden beide.",
   tip4: "Die Reihenfolge verändert das Ergebnis.",
   tip5: "Felsen bewegen sich nicht und verschmelzen nicht. Elemente stapeln sich darauf.",
+  tip6: "Efeu hält ein Element fest. Verschmilz direkt daneben, um es zu lösen.",
+  tip7: "Quecksilber nimmt die Form des Partners an, und die Zahlen werden addiert.",
+  tied: "von Efeu umrankt",
   choose: "Den Feuervogel fangen oder freilassen?",
   take: "Fangen",
   free: "Freilassen",

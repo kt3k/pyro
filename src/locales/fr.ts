@@ -1,10 +1,8 @@
 import type { Words } from '../i18n.ts';
-import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["cercle", "hexagone", "octogone"],
+  shapes: ["cercle", "hexagone", "octogone", "mercure"],
   worlds: ["Mer des monstres", "Bois de chasse", "Village des blés", "Cité des cloches", "Pic du dragon", "Les cieux"],
-  names: LATIN,
   stage: "Niveau {n}",
   count: "Réussis : {n}",
   play: "Jouer le niveau {n}",
@@ -29,6 +27,9 @@ export const words: Words = {
   tip3: "Formes différentes, même nombre : les deux disparaissent.",
   tip4: "L'ordre des fusions change le résultat.",
   tip5: "Les rochers ne bougent pas et ne fusionnent pas. Les éléments s'empilent dessus.",
+  tip6: "Le lierre retient l'élément. Fusionne juste à côté pour le libérer.",
+  tip7: "Le mercure prend la forme de l'autre, et les nombres s'additionnent.",
+  tied: "pris dans le lierre",
   choose: "Attraper l'oiseau de feu, ou le laisser partir ?",
   take: "L'attraper",
   free: "Le libérer",

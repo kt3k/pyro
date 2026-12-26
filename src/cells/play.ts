@@ -1,6 +1,6 @@
 // 問題の画面のうち、陣のまわりの部品
 import type { Context } from '@kt3k/cell';
-import { NAMES, label, sprite } from '../elements.ts';
+import { label, sprite } from '../elements.ts';
 import { asking, game, message, spoken } from '../game.ts';
 import { say } from '../i18n.ts';
 import { egg } from '../lore.ts';
@@ -22,7 +22,7 @@ export function Goal({ el, subscribe }: Context) {
     el.innerHTML = caught
       ? `<div>${sprite(caught)}<b>${say('take')}</b>${say('only', { x: label(caught) })}</div><div>${EGG}<b>${say('free')}</b>${say('none')}</div>`
       : goal
-      ? `${sprite(goal)}<div>${say('goal')}<b>${say('only', { x: label(goal) })}</b>${NAMES[goal - 1]}</div>`
+      ? `${sprite(goal)}<div>${say('goal')}<b>${say('only', { x: label(goal) })}</b></div>`
       : `<div>${say('goal')}<b>${say('none')}</b>${say('noneSub')}</div>`;
   });
 }

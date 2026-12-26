@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pyro</title>
-<meta name="claude:search" content="Pyro は、架空の元素を隣同士で合成するスマホ向けパズルゲームの試作。3種の形と1〜9の数字を持つ元素をスワイプで重ね、指定の元素を1つだけ残すか、全部消すとクリア。合成すると上の元素が落ちてくる。海・森・村・都・竜の山・天球と登っていく中世写本風の絵地図からステージを選び、クリアすると次が開く。ステージは際限なく続く。暗い石板に刻まれた錬成陣が盤面で、合成すると円をつなぐ線が光り、丸・三角・四角の印が線を伝って重なる。Element merge puzzle game, medieval alchemy, transmutation circle.">
+<meta name="claude:search" content="Pyro は、架空の元素を隣同士で合成するスマホ向けパズルゲームの試作。3種の形と1〜9の数字を持つ元素をスワイプで重ね、指定の元素を1つだけ残すか、全部消すとクリア。合成すると上の元素が落ちてくる。海・森・村・都・竜の山・天球と登っていく中世写本風の絵地図からステージを選び、クリアすると次が開く。ステージは際限なく続く。暗い石板に刻まれた錬成陣が盤面で、合成すると円をつなぐ線が光り、丸・六角・八角の印が線を伝って重なる。Element merge puzzle game, medieval alchemy, transmutation circle.">
 <meta name="theme-color" content="#1f1c24">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Pirata+One&display=swap">
@@ -233,8 +233,15 @@ button:disabled{color:#85808a;cursor:default}
 /* 諦めるか聞くときは、割らずに灯りを落とすだけ */
 #circle.rest #board{pointer-events:none}
 #circle.rest .tile{filter:grayscale(.75) brightness(.5)}
-#circle #ring{transition:opacity .25s,rotate .5s cubic-bezier(.2,.8,.3,1)}
 #circle.rest #ring{opacity:.5;rotate:-30deg}
+/* もう解けないとき。金の陣から火の気が引く */
+#circle #ring,#circle .tile>svg,#circle::before{transition:filter .7s,opacity .25s,rotate .5s cubic-bezier(.2,.8,.3,1)}
+#circle.lost:not(.dead,.clear) #ring{filter:grayscale(.85) brightness(.55)}
+#circle.lost:not(.dead,.clear)::before{filter:brightness(.6)}
+#circle.lost:not(.dead,.clear) .tile>svg{filter:saturate(.55) brightness(.78)}
+#circle.lost:not(.dead,.clear) .way{opacity:.5;transition:opacity .7s}
+.vine.torn{animation:torn .46s ease-in forwards;transform-box:fill-box;transform-origin:center}
+@keyframes torn{30%{transform:scale(1.18) rotate(-6deg)}to{transform:scale(1.35) translateY(34%) rotate(14deg);opacity:0}}
 #circle.dead .rock,#circle.rest .rock{filter:brightness(.6)}
 #circle.rest .way{opacity:.45}
 #stuck.asked>svg{display:none}

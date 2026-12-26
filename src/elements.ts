@@ -1,23 +1,22 @@
-// 元素の名前と見た目
+// 元素の呼び方と見た目
 import { say, words } from './i18n.ts';
 import { flat, ink, oval } from './ink.ts';
 import * as L from './logic.ts';
 
-export const NAMES = words.names;
 export const label = (v: number) => say('label', { s: words.shapes[L.fam(v)], n: L.num(v) });
 
-export const COLOR = ['#ffc94d', '#ff7070', '#54dcb8'];
+export const COLOR = ['#ffc94d', '#ff7070', '#54dcb8', '#d5deee'];
 type Spot = [r: number, turn: number];                     // 中心からの距離と、上から時計回りの角度（1で一周）
 const dot = ([r, t]: Spot) => `${+(r * Math.sin(t * 2 * Math.PI)).toFixed(1)} ${+(-r * Math.cos(t * 2 * Math.PI)).toFixed(1)}`;
 const ring = (r: number) => `M${-r} 0A${r} ${r} 0 1 1 ${r} 0 ${r} ${r} 0 1 1 ${-r} 0Z`;
 const poly = (n: number, r: number, t = 0) => 'M' + Array.from({ length: n }, (_, k) => dot([r, (k + t) / n])).join('L') + 'Z';
 // 角を1つおきに結んだ2枚の多角形で、星の紋を作る
 const star = (n: number, r: number, t = 0) => poly(n / 2, r, t / 2) + poly(n / 2, r, (1 + t) / 2);
-const SIGN = [ring(31), poly(6, 35), poly(8, 34, .5)];
-const CREST = [ring(24) + Array.from({ length: 24 }, (_, k) => `M${dot([24, k / 24])}L${dot([30, k / 24])}`).join(''), star(6, 33), star(8, 33, .5)];
+const SIGN = [ring(31), poly(6, 35), poly(8, 34, .5), 'M0-37C11-37 9-26 19-25 32-24 36-12 32-2 30 6 37 12 31 22 24 34 12 27 3 33-8 40-22 34-27 25-31 17-24 11-31 2-38-8-33-22-20-24-10-26-12-37 0-37Z'];
+const CREST = [ring(24) + Array.from({ length: 24 }, (_, k) => `M${dot([24, k / 24])}L${dot([30, k / 24])}`).join(''), star(6, 33), star(8, 33, .5), 'M-25-12Q-17-21-7-22M25 9Q22 20 11 23M-23 17Q-18 24-9 26M14-20Q23-18 26-10'];
 // 台座の面取りと、紋の頂点に打った鋲。数字の背後には模様を入れない
-const STONES = ['#a35810', '#af2344', '#087767'].map((shadow, f) => {
-  const c = COLOR[f], d = SIGN[f], n = [4, 6, 8][f];
+const STONES = ['#a35810', '#af2344', '#087767', '#4a5674'].map((shadow, f) => {
+  const c = COLOR[f], d = SIGN[f], n = [4, 6, 8, 0][f];
   const studs = Array.from({ length: n }, (_, k) =>
     `<path transform="translate(${dot([f ? 30 : 27, (k + (f === 2 ? .5 : 0)) / n])})" d="M0-3L2.5 0 0 3-2.5 0Z" fill="#fff5cf" stroke="${shadow}" stroke-width=".8"/>`).join('');
   return `<g stroke-linejoin="round" stroke="${c}">
@@ -59,7 +58,12 @@ const surf = flat('M-37 17Q-33 21-29 18T-18 18Q-13 22-5 20T11 19Q18 21 23 17T36 
   + flat(oval(-34, 12, 1.3) + oval(-31, 8, .8) + oval(32, 8, 1.4) + oval(35, 11, .8) + 'M-33 5Q-37 2-35 1T-33 5ZM29 4Q29-1 31 0T29 4Z', '#d3e4d8');
 export const ROCK = `<svg viewBox="-40 -40 80 80" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">${reef}${shelf}${surf}</g></svg>`;
 
+// からんだ蔦。数字は隠さない
+const stem = 'M-38 20C-28 30-20 14-26 2S-22-28-6-31 20-38 34-24M38-14C26-16 34 4 28 14S10 36-4 31-26 34-34 34M-36-10C-30-20-20-14-24-4M20 34C24 24 34 28 38 22';
+const bine = (d: string) => `<path d="${d}" fill="#5f9a4c" stroke="#10200f" stroke-width="1.6"/>`;
+const VINES = `<g class="vine" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${stem}" stroke="#10200f" stroke-width="8"/><path d="${stem}" stroke="#4d7a3c" stroke-width="4.6"/><path d="${stem}" stroke="#93bf6a" stroke-width="1.2" stroke-dasharray="7 6"/>
+${[[-27, 2, -60], [-8, -31, 20], [16, -34, -20], [29, 12, 70], [6, 32, 200], [-20, 31, 150], [33, -18, 60], [-33, 24, 240]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a})">${bine('M0 0C-9-3-10-12 0-18 10-12 9-3 0 0Z')}<path d="M0-2V-13" stroke="#c4df93" stroke-width="1"/></g>`).join('')}</g>`;
 export function sprite(v: number): string {
   const f = L.fam(v);
-  return `<svg viewBox="-40 -40 80 80" aria-hidden="true">${STONES[f]}<text y="12.5" text-anchor="middle" style="font-variant-numeric:lining-nums" font-family="'Grenze Gotisch',serif" font-weight="700" font-size="42" fill="${COLOR[f]}">${L.num(v)}</text></svg>`;
+  return `<svg viewBox="-40 -40 80 80" aria-hidden="true">${STONES[f]}<text y="12.5" text-anchor="middle" style="font-variant-numeric:lining-nums" font-family="'Grenze Gotisch',serif" font-weight="700" font-size="42" fill="${COLOR[f]}">${L.num(v)}</text>${L.tied(v) ? VINES : ''}</svg>`;
 }

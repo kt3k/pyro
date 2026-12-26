@@ -12,7 +12,7 @@ interface Save {
   caught?: 1;                     // 天球の終わりで、鳥をつかまえたことがあるか
   made: number;                   // 問題の作りの版。変わると、解きかけの手順とヒントは捨てる
 }
-const KEY = 'pyro-2', MADE = 2;
+const KEY = 'pyro-2', MADE = 3;
 export const S: Save = { n: 1, done: {}, moves: [], used: {}, made: MADE };
 if (!DEBUG) try {
   const old = JSON.parse(localStorage.getItem(KEY) ?? 'null') || {};

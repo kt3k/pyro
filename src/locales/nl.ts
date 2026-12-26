@@ -1,10 +1,8 @@
 import type { Words } from '../i18n.ts';
-import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["cirkel", "zeshoek", "achthoek"],
+  shapes: ["cirkel", "zeshoek", "achthoek", "kwikzilver"],
   worlds: ["Zee der monsters", "Jachtwoud", "Tarwedorp", "Klokkenstad", "Drakenpiek", "De hemelsfeer"],
-  names: LATIN,
   stage: "Puzzel {n}",
   count: "Opgelost: {n}",
   play: "Speel puzzel {n}",
@@ -29,6 +27,9 @@ export const words: Words = {
   tip3: "Andere vormen met hetzelfde getal verdwijnen allebei.",
   tip4: "De volgorde verandert het resultaat.",
   tip5: "Rotsen bewegen niet en smelten niet samen. Elementen stapelen zich erop.",
+  tip6: "Klimop houdt een element vast. Smelt er vlak naast samen om het los te maken.",
+  tip7: "Kwikzilver neemt de vorm van de ander aan en de getallen tellen op.",
+  tied: "verstrikt in klimop",
   choose: "De vuurvogel vangen of laten gaan?",
   take: "Vangen",
   free: "Laten gaan",

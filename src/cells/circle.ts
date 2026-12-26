@@ -1,7 +1,7 @@
 // 錬成陣と盤面。元素を動かして合成する
 import type { Context } from '@kt3k/cell';
-import { COLOR, NAMES, ROCK, label, sprite } from '../elements.ts';
-import { game, hinted, merge, refuse as explain, values } from '../game.ts';
+import { COLOR, ROCK, label, sprite } from '../elements.ts';
+import { game, hinted, lost, merge, refuse as explain, values } from '../game.ts';
 import { say } from '../i18n.ts';
 import * as L from '../logic.ts';
 import { showing } from '../act.ts';
@@ -60,6 +60,17 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     draw();
   }
 
+  const name = (e: HTMLElement, v: number) => e.setAttribute('aria-label', label(v) + (L.tied(v) ? ' ' + say('tied') : ''));
+  // 隣の合成で蔦がちぎれ、下から元素が出てくる
+  function untie(e: HTMLElement, v: number) {
+    const old = e.querySelector('.vine')!;
+    e.dataset.v = v + '';
+    name(e, v);
+    old.classList.add('torn');
+    setTimeout(() => { if (e.isConnected) e.innerHTML = sprite(v); }, 480);
+    play('untie');
+  }
+
   function light(i: number, j: number, v: number, delay = 0) {
     const e = board.querySelector<HTMLElement>(`[data-w="${Math.min(i, j)}-${Math.max(i, j)}"]`)!;
     e.classList.remove('lit'); e.offsetWidth;
@@ -78,11 +89,13 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
         e = document.createElement('button');
         e.className = 'tile' + (p.born === undefined ? '' : ' born');
         e.innerHTML = sprite(p.v);
-        e.setAttribute('aria-label', `${label(p.v)} ${NAMES[p.v - 1]}`);
+        e.dataset.v = p.v + '';
+        name(e, p.v);
         e.style.transform = pos(p.born ?? i);
         board.append(e); els.set(p.id, e);
         e.offsetWidth;                                       // 合成地点に置いてから落とす
       }
+      if (+e.dataset.v! !== p.v) untie(e, p.v);
       // 合成が済んでから、光る線を伝って落ちる
       const from = +(e.dataset.i ?? p.born ?? i);
       e.style.transitionDelay = from === i ? '' : '.24s';
@@ -99,7 +112,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     if (fell) play('fall');
   }
 
-  function refuse(i: number, why: 'noPair' | 'over' | 'tip5') {
+  function refuse(i: number, why: Parameters<typeof explain>[0]) {
     const e = els.get(game.get()!.board[i]!.id)!;
     e.classList.remove('no'); e.offsetWidth; e.classList.add('no');
     play('no');
@@ -112,6 +125,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     sel = -1;
     if (j < 0 || !b || !L.adjacent(i, j, w)) { draw(); return refuse(i, 'noPair'); }
     if (b.v === L.ROCK) { draw(); return refuse(i, 'tip5'); }
+    if (L.tied(a.v) || L.tied(b.v)) { draw(); return refuse(L.tied(a.v) ? i : j, 'tip6'); }
     const r = L.merge(a.v, b.v);
     if (r < 0) { draw(); return refuse(i, 'over'); }
     const e = els.get(a.id)!;
@@ -156,6 +170,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     if (swiped) { swiped = false; return; }
     if (!t || game.get()!.won) return;
     const i = +t.dataset.i!;
+    if (sel < 0 && L.tied(+t.dataset.v!)) return refuse(i, 'tip6');
     if (sel >= 0 && sel !== i && L.adjacent(sel, i, w)) return tryMerge(sel, i);
     sel = sel === i ? -1 : i; draw();
     if (sel < 0) play('drop'); else play('pick', game.get()!.board[i]!.v);
@@ -186,6 +201,7 @@ export function Circle({ el, on, onUnmount, query, subscribe }: Context) {
     done.style.opacity = left < all ? '1' : '0';
     el.classList.toggle('clear', g.won);
   });
+  subscribe(lost, v => { el.classList.toggle('lost', v); });
   subscribe(hinted, move => {
     if (!game.get()) return;
     sel = -1; draw();

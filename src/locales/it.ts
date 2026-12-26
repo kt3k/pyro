@@ -1,10 +1,8 @@
 import type { Words } from '../i18n.ts';
-import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["cerchio", "esagono", "ottagono"],
+  shapes: ["cerchio", "esagono", "ottagono", "mercurio"],
   worlds: ["Mare dei mostri", "Bosco di caccia", "Borgo del grano", "Città campana", "Picco del drago", "I cieli"],
-  names: LATIN,
   stage: "Livello {n}",
   count: "Superati: {n}",
   play: "Gioca il livello {n}",
@@ -29,6 +27,9 @@ export const words: Words = {
   tip3: "Forme diverse con lo stesso numero spariscono entrambe.",
   tip4: "L'ordine delle fusioni cambia il risultato.",
   tip5: "Le rocce non si muovono e non si fondono. Gli elementi si impilano sopra.",
+  tip6: "L'edera blocca l'elemento. Fondi proprio accanto per liberarlo.",
+  tip7: "Il mercurio prende la forma dell'altro e i numeri si sommano.",
+  tied: "avvolto dall'edera",
   choose: "Catturare l'uccello di fuoco o lasciarlo andare?",
   take: "Catturalo",
   free: "Liberalo",
@@ -36,7 +37,7 @@ export const words: Words = {
   freed: "Uccello libero",
   noPair: "Lì non c'è nulla da fondere.",
   over: "Farebbe 10 o più, quindi non si può fondere.",
-  made: "Hai creato {x}.",
+  made: "Hai creato: {x}.",
   gone: "Si sono annullati a vicenda.",
   cleared: "Superato in {n} mosse!",
   stuck: "Non c'è più nulla da fondere. Ricomincia.",

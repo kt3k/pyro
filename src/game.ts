@@ -1,9 +1,10 @@
 // 盤面の状態。画面には触らず、変化は Signal で知らせる
 import { Signal } from '@kt3k/cell';
-import { NAMES, label } from './elements.ts';
+import { label } from './elements.ts';
 import * as L from './logic.ts';
 import { say } from './i18n.ts';
 import { S, isDone, markDone, save, use, used } from './progress.ts';
+import { play } from './sound.ts';
 import { prepare, stageOf } from './stages.ts';
 
 export interface Piece { id: number; v: number; born?: number }     // born は合成で生まれた地点
@@ -30,6 +31,11 @@ export const asking = new Signal(false);                         // 「諦める
 // caught は、天球の終わりで鳥をつかまえてしまったとき。解いたことにはならない
 export const cleared = new Signal<{ no: number; goal: number; opens: boolean; caught: boolean } | null>(null);
 
+// もう、どう動かしても解けない。陣の火が陰って知らせる
+export const lost = new Signal(false);
+let judge: ReturnType<typeof setTimeout> | undefined;
+const doomed = (cells: number[], { w, goal, caught }: L.Stage) => !L.solve(cells, w, goal) && !(caught && L.solve(cells, w, caught));
+
 let uid = 0, run = 0, retry = false;
 const tries = new Map<number, number>();                   // 問題ごとの、やり直しと諦めの回数。解いたら忘れる
 const again = () => tries.set(S.n, (tries.get(S.n) ?? 0) + 1);
@@ -37,8 +43,7 @@ export const values = (b: Board) => b.map(p => p ? p.v : 0);
 
 // 1手進めた盤面を作る
 function step(ps: Board, i: number, j: number, w: number): Board {
-  const r = L.merge(ps[i]!.v, ps[j]!.v), t = ps.slice();
-  t[i] = null; t[j] = r ? { id: ++uid, v: r, born: j } : null;
+  const t = L.mix(values(ps), i, j, w).map((v, k): Piece | null => !v ? null : k === j ? { id: ++uid, v, born: j } : { ...ps[k]!, v });
   return L.fallMap(values(t), w).map(k => k < 0 ? null : t[k]);
 }
 
@@ -50,6 +55,12 @@ function show(stage: L.Stage, board: Board) {
   asking.update(false);
   const stuck = !won && !L.moves(cells, stage.w).length;
   game.update({ run, no: S.n, stage, board, count: steps, won, stuck, retry, tries: tries.get(S.n) ?? (used(S.n) ? 1 : 0), done: isDone(S.n) });
+  clearTimeout(judge);
+  if (won || stuck || !steps) lost.update(false);          // 手詰まりのときは、陣が割れる
+  else if (!lost.get()) judge = setTimeout(() => {         // 合成と落下が終わってから調べる
+    if (!doomed(cells, stage)) return;
+    lost.update(true); tell(say('dead')); play('dim');
+  }, 460);
   if (caught) tell('');
   else if (won) tell(say('cleared', { n: steps }));
   else if (stuck) tell(say('stuck'));
@@ -81,7 +92,7 @@ export function merge(i: number, j: number) {
   const { stage, board } = game.get()!;
   const opens = !isDone(S.n) && !isDone(S.n + 1), r = L.merge(board[i]!.v, board[j]!.v);
   S.moves.push([i, j]);
-  tell(r ? say('made', { x: NAMES[r - 1] }) : say('gone'));
+  tell(r ? say('made', { x: label(r) }) : say('gone'));
   show(stage, step(board, i, j, stage.w));
   if (!game.get()!.won) return;
   const caught = !!S.caught && !S.moves.length;            // つかまえたときだけ、手順が空に戻っている
@@ -105,4 +116,4 @@ export function hint() {
   } else if (step === 2) tell(say('h2', { x }), true);
   else tell(say('h3', { x, d: say(j === i - 1 ? 'left' : j === i + 1 ? 'right' : j < i ? 'up' : 'down') }), true);
 }
-export const refuse = (why: 'noPair' | 'over' | 'tip5') => tell(say(why));
+export const refuse = (why: 'noPair' | 'over' | 'tip5' | 'tip6') => tell(say(why));

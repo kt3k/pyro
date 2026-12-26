@@ -1,10 +1,8 @@
 import type { Words } from '../i18n.ts';
-import { LATIN } from './latin.ts';
 
 export const words: Words = {
-  shapes: ["koło", "sześciokąt", "ośmiokąt"],
+  shapes: ["koło", "sześciokąt", "ośmiokąt", "rtęć"],
   worlds: ["Morze potworów", "Las łowów", "Wioska zbóż", "Miasto dzwonów", "Smoczy szczyt", "Niebiosa"],
-  names: LATIN,
   stage: "Zagadka {n}",
   count: "Ukończone: {n}",
   play: "Zagraj: zagadka {n}",
@@ -29,6 +27,9 @@ export const words: Words = {
   tip3: "Różne kształty z tą samą liczbą znikają.",
   tip4: "Kolejność łączenia zmienia wynik.",
   tip5: "Skały się nie ruszają i nie łączą. Pierwiastki układają się na nich.",
+  tip6: "Bluszcz trzyma pierwiastek. Połącz inne tuż obok, aby go uwolnić.",
+  tip7: "Rtęć przyjmuje kształt drugiego pierwiastka, a liczby się dodają.",
+  tied: "oplątany bluszczem",
   choose: "Złapać ognistego ptaka czy puścić go wolno?",
   take: "Złap",
   free: "Puść wolno",

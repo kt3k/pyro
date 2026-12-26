@@ -8,7 +8,7 @@ adb shell am start -W -n "$id/.MainActivity"
 sleep 30
 # エミュレーターは重いと接続が切れるので、つなぎ直しながら撮る
 for try in 1 2 3 4 5 6; do
-  adb wait-for-device
+  timeout 40 adb wait-for-device || { echo 'the emulator is gone'; exit 1; }
   adb exec-out screencap -p > android-title.png && [ -s android-title.png ] && break
   echo "screencap failed ($try)"; sleep 10
 done
